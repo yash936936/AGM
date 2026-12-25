@@ -1,5 +1,17 @@
 # Status log — AGM prototype
 
+## 2026-12-26 — Add task execution workflow
+
+**Did:** added `docs/script.md` with the ten-state task execution procedure, task-ledger and implementation-loop discipline, structured debug review, verification matrix, documentation/PR gates, and final completion requirements. Updated `context.md` to make the workflow discoverable and `docs/STATE.md` to record the current documentation state. The procedure explicitly reconciles generic record names with the repository's D-050 convention: absent event-log/failure-ledger files are not silently introduced.
+
+**Checks:** documentation review against `context.md`, `AGENTS.md`, D-050, current state, decisions, debug history, component index, roadmap, and build plan. Automated documentation checks and application tests: NOT RUN. No development command was run in the host environment. PR CI is the verification path.
+
+**Branch/PR:** [`PR #69`](https://github.com/yash936936/AGM/pull/69), open as draft from `docs/script-execution-workflow` to `main`.
+
+**CI:** exact-head run [#837](https://github.com/yash936936/AGM/actions/runs/51841183649) was created for commit `ed0d277c04352c71665d98eb0b30b4163c23d791`. At review, all eight Ubuntu/Windows Python 3.11–3.14 pytest jobs were queued and `retrieval-benchmark` was skipped. No CI job had passed yet; exact-head CI is NOT VERIFIED. Automated docs checks and application tests remain NOT RUN.
+
+**Next:** inspect PR checks when GitHub Actions starts; keep pending, skipped, or missing checks unverified.
+
 ## 2026-11-20 — Fix historical location answer-slot CI failures
 **Did:** inspected CI run #780. All eight OS/Python jobs failed the same two temporal-location tests (322 passed per job). The graph answer-slot detector still mapped the word `location` to `region`; this disagreed with stored `location` facts and caused historical queries to abstain. Commit `d7816d9` split the graph mapping to match the flat mapping.
 **Tests:** exact-head run #781 on `d7816d9` passed all eight Ubuntu/Windows Python 3.11–3.14 jobs. The pytest job also completed repository hygiene, REST smoke and package inspection. The paired benchmark job was skipped because the event was a push, not a labelled pull request. No final-head paired benchmark artifact exists yet.
