@@ -37,6 +37,14 @@ The output is written to `ui/dist/`. This first UI slice is a standalone fronten
 
 ## Current scope
 
-Implemented: dashboard shell, local API health check, connection settings held in memory, a retrieval playground backed by `POST /v1/memory/retrieve`, and an entity-scoped Memory Explorer backed by `GET /v1/memory/history`. The history screen requires an exact entity name and uses the API's existing tenant scope.
+Implemented: dashboard shell, local API health check, in-memory API-key entry, Retrieval Lab, entity-scoped Memory Explorer, Active Memory context/review, Sessions and Handoff, entity-history Timeline, Connections and permissions, and retrieval-derived Graph Explorer. The UI calls existing tenant-scoped REST routes only.
 
-Planned modules: memory browsing/history, event timeline, active-memory review, sessions/handoff and connection administration. Those navigation entries are placeholders and do not imply those screens are implemented.
+## Tests
+
+- `npm run build`: type-check and production build.
+- `npm test`: mocked component/API tests.
+- `npm run test:e2e`: Playwright Chromium browser test, including a mobile viewport.
+
+## Deployment boundary
+
+A Vercel static preview can validate the UI, but it cannot reach an AGM API running on a user's loopback interface. No public API, CORS expansion, remote binding or backend deployment is authorized by the current local-only security gate. The static preview is not an operational remote AGM service.
