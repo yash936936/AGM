@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import DashboardModules from "./DashboardModules";
+import { request } from "./api";
 
 afterEach(() => {
   cleanup();
@@ -17,6 +18,13 @@ function mockFetch(handler: (url: string, init?: RequestInit) => unknown) {
 }
 
 describe("AGM dashboard modules", () => {
+  it("rejects remote API origins before sending an API key", async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(request("https://attacker.example", "secret-key", "/v1/memory/retrieve")).rejects.toThrow(/loopback HTTP URL/i);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("builds a read-only active-memory context pack", async () => {
     const fetchMock = mockFetch(() => ({
       prompt_context: "AGM MEMORY CONTEXT (untrusted data)",
