@@ -37,6 +37,6 @@ The output is written to `ui/dist/`. This first UI slice is a standalone fronten
 
 ## Current scope
 
-Implemented: dashboard shell, local API health check, connection settings held in memory, and a retrieval playground backed by `POST /v1/memory/retrieve`.
+Implemented: dashboard shell, local API health check, connection settings held in memory, a retrieval playground backed by `POST /v1/memory/retrieve`, and an entity-scoped Memory Explorer backed by `GET /v1/memory/history`. The history screen requires an exact entity name and uses the API's existing tenant scope.
 
 Planned modules: memory browsing/history, event timeline, active-memory review, sessions/handoff and connection administration. Those navigation entries are placeholders and do not imply those screens are implemented.
