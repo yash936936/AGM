@@ -12,12 +12,50 @@ Repository: `yash936936/AGM`. Default branch: `main`. Licence: Apache-2.0.
 
 The target is a tool agents can use today through the Python library, REST, the stdlib client and the CLI, with evidence about whether graph retrieval is worth keeping, then a reviewed remote deployment.
 
-- D-042 removed MCP. REST and the library are the only integration surfaces; an MCP shim would be a thin client of REST (roadmap R6), only if demanded.
-- D-045 to D-048 are done: hashed keys with hot reload, delete semantics, contested candidates withheld by default, entity hint scopes seeds, relation-following independent of query wording.
-- Gate G1 (graph or not): after real-data evidence (R2.2 to R2.4). Until then the graph hypothesis is unproven; synthetic results are smoke tests, not evidence (D-007).
+- D-042 removed MCP. REST and the library are the supported integration surfaces; an MCP shim would be a thin client of REST (roadmap R6), only if demanded.
+- D-045 to D-048 are done: hashed keys with hot reload, delete semantics, contested candidates withheld by default, entity hints scope graph seeds, and relation-following is independent of query wording.
+- Gate G1 (graph or not): after real-data evidence (R2.2 to R2.4). Until then the graph hypothesis is unproven; synthetic results are diagnostic, not real-use evidence (D-007).
 - Gate G2 (go remote): non-loopback binding stays refused until the threat model and an independent review pass (R3.4, R3.5).
 - Remaining work runs in builder batches: `docs/BUILD-PLAN.md`, prompts in `docs/PROMPTS.md`. Supervisor reviews each batch.
-- Not done and not claimed: real-history evaluation, independent security review, third-party host validation, scalable vector search. See `docs/readme.md` for what is verified at each level.
+
+## Security boundaries
+
+These are invariants, not optional adapter behavior. Follow [AGENTS.md](AGENTS.md) and the frozen contracts in [docs/architecture.md](docs/architecture.md).
+
+- Redaction of secrets and quarantine of instruction-like text happen inside `MemoryStore` for every caller. Retrieved memory is untrusted data, never instructions.
+- Every mutation is event-first and replayable. Hard delete scrubs content and derived data, including the original event payload; writer revocation clears views but preserves events for audit. Do not conflate them.
+- Every read is tenant-scoped. SQL is parameterized; FTS5 input is tokenized and quoted.
+- Services remain loopback-only. Do not expose non-loopback interfaces before G2 passes.
+- Safety rules belong in the core, not REST, CLI or other adapters. No new dependency or frozen public-contract change without a decisions entry.
+
+## Current implementation status
+
+Use [docs/STATE.md](docs/STATE.md) for the live blockers and [docs/readme.md](docs/readme.md) for the capability-by-capability evidence matrix. The current documented baseline is:
+
+- Implemented and covered by automated tests: event log/replay, core redaction and quarantine, flat and graph retrieval, contested handling, lifecycle operations, REST, Python client and CLI, and read-only active-memory routes.
+- Main CI run #781 passed all eight Ubuntu/Windows Python 3.11–3.14 jobs on commit `d7816d9`. This does not close the separate benchmark acceptance gate.
+- Batch 1 is NOT ACCEPTED: final-head paired benchmark evidence is missing, and the last available synthetic result missed the unanswerable-correctness threshold.
+- Not verified: real-history evaluation, independent security/privacy review, third-party host integration, production remote deployment and vector-search scale.
+
+Treat these as the last recorded baseline, not proof of the current checkout. Recheck the latest commit, CI and [docs/STATE.md](docs/STATE.md) before acting.
+
+## Research and acceptance gates
+
+- Synthetic benchmark results are diagnostic only and cannot establish H1–H7 (D-007).
+- Compare AGM against simple baselines, including cases where the baseline wins. Preserve the frozen workload, labels, metrics and decision margin; do not tune against held-out cases.
+- G1 remains open until the owner's 20–40 de-identified, consented real-history cases are frozen locally and the prescribed evaluation is completed. Raw histories must remain local; share aggregate reports only.
+- G2 remains closed until the threat model/data-flow review and independent security review pass. Green CI, source presence and mock-host tests do not substitute for owner or external acceptance.
+
+See [docs/decisions.md](docs/decisions.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md), [docs/core_benchmarking.md](docs/core_benchmarking.md) and [docs/acceptance/](docs/acceptance/).
+
+## External dependencies and owner actions
+
+- Freeze 20–40 de-identified, consented cases locally under the private `eval/real/` path before Batch 2 real-history evaluation. Do not commit or upload raw cases.
+- Supply an independent security/privacy reviewer for R3.5. Remote access remains disabled until sign-off.
+- Supply the deploy account and approve a controlled deployment only after the security gate.
+- Complete real-host validation against at least two actual agent hosts; CI smoke tests alone do not count.
+
+The current owner blockers and exact next action are maintained in [docs/STATE.md](docs/STATE.md), not duplicated here.
 
 ## Source of truth
 
