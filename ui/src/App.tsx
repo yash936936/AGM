@@ -1,12 +1,14 @@
 import { useEffect, useState } from "react";
 import { ApiError, checkHealth, fetchMemoryHistory, retrieveMemories, type ApiHealth, type MemoryHistoryItem, type RetrieveResponse } from "./api";
+import DashboardModules from "./DashboardModules";
 
-type Page = "Overview" | "Memory explorer" | "Retrieval lab" | "Event timeline" | "Active memory" | "Sessions" | "Connections";
+type Page = "Overview" | "Memory explorer" | "Retrieval lab" | "Event timeline" | "Active memory" | "Sessions" | "Connections" | "Graph explorer";
 
 const navigation: { label: Page; icon: string; group: string }[] = [
   { label: "Overview", icon: "◫", group: "Workspace" },
   { label: "Memory explorer", icon: "▤", group: "Workspace" },
   { label: "Retrieval lab", icon: "⌕", group: "Workspace" },
+  { label: "Graph explorer", icon: "⌘", group: "Workspace" },
   { label: "Event timeline", icon: "◷", group: "Workspace" },
   { label: "Active memory", icon: "✳", group: "Operations" },
   { label: "Sessions", icon: "▣", group: "Operations" },
@@ -168,7 +170,7 @@ function App() {
               <div className="results-panel"><div className="results-heading"><div><h3>Retrieved context</h3><p>{result ? `${result.items.length} item(s) returned` : "Results will appear here"}</p></div>{result && <span className={result.abstain ? "status-tag warn" : "status-tag good"}>{result.abstain ? "ABSTAINED" : "ANSWERABLE"}</span>}</div>{result ? <><div className="route-summary"><span>Seeds <b>{result.route.seed_n}</b></span><span>Expanded <b>{result.route.expanded_n}</b></span><span>Graph <b>{result.route.expand_used ? "Used" : "Off"}</b></span></div>{result.abstain && <div className="abstain-note">AGM abstained{result.abstain_reason ? `: ${result.abstain_reason}` : "."}</div>}{result.items.map(item => <article className="memory-result" key={item.id}><div className="result-meta"><span>{item.kind}</span><span>{item.via ?? "seed"}</span>{item.trust_tier && <span>{item.trust_tier}</span>}</div><p>{item.text}</p><div className="result-footer"><span>{item.entity ? `${item.entity}${item.attribute ? ` · ${item.attribute}` : ""}` : "Unscoped memory"}</span><code>{item.id.slice(0, 12)}</code></div>{item.contested_with && <div className="contested-note">Conflict flagged: {item.contested_with}</div>}</article>)}<div className="untrusted-notice">◇ {result.notice}</div></> : <div className="empty-results"><div className="empty-symbol">⌕</div><strong>No retrieval run yet</strong><p>Enter a question to inspect the memories AGM selects and the route it takes.</p></div>}</div>
             </section>
           ) : (
-            <section className="panel coming-soon"><div className="coming-icon">{navigation.find(item => item.label === page)?.icon}</div><div className="eyebrow">DASHBOARD MODULE</div><h2>{page}</h2><p>{pageDescription(page)}</p><div className="coming-status"><span className="status-dot" /> UI module planned for the next implementation slice</div><button className="secondary-button" onClick={() => setPage("Overview")}>Back to overview</button></section>
+            <DashboardModules page={page as "Active memory" | "Sessions" | "Event timeline" | "Connections" | "Graph explorer"} baseUrl={baseUrl} apiKey={apiKey} />
           )}
           <footer className="footer"><span>AGM · Adaptive Graph Memory</span><span>Local-first · Loopback only</span></footer>
         </div>
@@ -185,7 +187,8 @@ function pageDescription(page: Page): string {
     "Event timeline": "Review event metadata without exposing raw event payloads.",
     "Active memory": "Inspect context assembly and proposal review decisions.",
     "Sessions": "Manage local sessions and model handoff packets.",
-    "Connections": "Review connected agents, scopes and access boundaries."
+    "Connections": "Review connected agents, scopes and access boundaries.",
+    "Graph explorer": "Explore seed and expanded memory records grouped by entity."
   };
   return descriptions[page];
 }
