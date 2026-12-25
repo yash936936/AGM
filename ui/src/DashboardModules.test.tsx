@@ -111,4 +111,32 @@ describe("AGM dashboard modules", () => {
     await waitFor(() => expect(screen.getByText(/Reachable/)).toBeTruthy());
   });
 
+
+  it("resumes a saved handoff and verifies the target model readback", async () => {
+    const session = { id: "s_2", label: "Agent transfer", status: "active", created_at: "2026-12-26T00:00:00Z", updated_at: "2026-12-26T00:00:00Z" };
+    mockFetch((url, init) => {
+      if (url.includes("/v1/sessions")) return [session];
+      if (url.endsWith("/v1/handoff")) return { id: "p_2", tenant_id: "tenant-a", session_id: "s_2" };
+      if (url.endsWith("/v1/handoff/p_2/resume")) return {
+        packet_id: "p_2", goal: "Ship graph retrieval", context: "Bounded handoff context",
+        readback_prompt: "Confirm goal and decisions.", target_model: "model-b",
+        token_budget: 4000, estimated_tokens: 42
+      };
+      if (url.endsWith("/v1/handoff/p_2/readback")) return { passed: true, mismatches: [] };
+      return {};
+    });
+    render(<DashboardModules page="Sessions" baseUrl="http://127.0.0.1:8765" apiKey="test-key" />);
+    await waitFor(() => expect(screen.getByText("Agent transfer")).toBeTruthy());
+    fireEvent.change(screen.getByLabelText("SESSION"), { target: { value: "s_2" } });
+    fireEvent.change(screen.getByLabelText("GOAL"), { target: { value: "Ship graph retrieval" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save handoff/ }));
+    await waitFor(() => expect(screen.getByText("p_2")).toBeTruthy());
+    fireEvent.change(screen.getByLabelText("Target model"), { target: { value: "model-b" } });
+    fireEvent.click(screen.getByRole("button", { name: /Resume packet/ }));
+    await waitFor(() => expect(screen.getByText("Bounded handoff context")).toBeTruthy());
+    fireEvent.change(screen.getByLabelText("READBACK GOAL"), { target: { value: "Ship graph retrieval" } });
+    fireEvent.click(screen.getByRole("button", { name: /Compare readback/ }));
+    await waitFor(() => expect(screen.getByText("READBACK PASSED")).toBeTruthy());
+  });
+
 });
