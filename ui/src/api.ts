@@ -43,7 +43,27 @@ export async function request<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<T> {
-  const url = new URL(path, baseUrl.endsWith("/") ? baseUrl : baseUrl + "/");
+  let base: URL;
+  try {
+    base = new URL(baseUrl);
+  } catch {
+    throw new ApiError("AGM API address must be a local loopback HTTP URL.");
+  }
+  const host = base.hostname.toLowerCase();
+  if (
+    base.protocol !== "http:" ||
+    !["localhost", "127.0.0.1", "[::1]"].includes(host) ||
+    base.username ||
+    base.password ||
+    base.search ||
+    base.hash
+  ) {
+    throw new ApiError("AGM API address must be a local loopback HTTP URL. API keys are never sent to remote hosts.");
+  }
+  const url = new URL(path, base.href.endsWith("/") ? base.href : base.href + "/");
+  if (url.origin !== base.origin) {
+    throw new ApiError("AGM API requests must stay on the configured loopback origin.");
+  }
   const headers = new Headers(init.headers);
   headers.set("Accept", "application/json");
   if (apiKey) headers.set("X-API-Key", apiKey);
