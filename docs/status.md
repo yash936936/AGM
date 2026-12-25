@@ -8,7 +8,7 @@
 
 **Branch/PR:** [`PR #69`](https://github.com/yash936936/AGM/pull/69), open as draft from `docs/script-execution-workflow` to `main`.
 
-**CI:** no pull-request workflow run was returned when checked; exact-head CI is NOT VERIFIED. Automated docs checks and application tests remain NOT RUN.
+**CI:** exact-head run [#837](https://github.com/yash936936/AGM/actions/runs/51841183649) was created for commit `ed0d277c04352c71665d98eb0b30b4163c23d791`. At review, all eight Ubuntu/Windows Python 3.11–3.14 pytest jobs were queued and `retrieval-benchmark` was skipped. No CI job had passed yet; exact-head CI is NOT VERIFIED. Automated docs checks and application tests remain NOT RUN.
 
 **Next:** inspect PR checks when GitHub Actions starts; keep pending, skipped, or missing checks unverified.
 
