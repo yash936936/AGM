@@ -1,3 +1,8 @@
+## 2026-12-26 — Add tenant-scoped Memory Explorer
+**Did:** added a typed client for the existing `GET /v1/memory/history` route and implemented the Memory Explorer with exact-entity and optional attribute filters. The view shows returned history metadata, valid-time bounds, trust tier, writer and conflict flags. The API continues to hide quarantined records and enforce the caller's tenant scope. No backend route or contract changed.
+**Tests:** NOT RUN. UI build and browser validation remain pending the GitHub Actions workflow. No local npm environment was available.
+**Next:** inspect the frontend CI run, then add timeline/session views against existing read-only routes.
+
 # Status log — AGM prototype
 
 ## 2026-12-26 — Start AGM dashboard foundation
