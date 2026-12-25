@@ -4,28 +4,32 @@ Last updated 2026-12-26. Entry point: [`context.md`](../context.md).
 
 ## Where we are
 
-AGM remains a v0.7.x local-only prototype. Batch 1 is NOT ACCEPTED: final-head paired synthetic benchmark evidence and the unanswerable-correctness target remain unresolved. Batch 2 remains blocked until 20–40 de-identified, consented cases are frozen locally under `eval/real/`. See the preceding history and evidence details in this file's prior main revision and `docs/status.md`.
+AGM remains a v0.7.x local-only prototype. Batch 1 is NOT ACCEPTED: final-head paired synthetic benchmark evidence and the unanswerable-correctness target remain unresolved. Batch 2 remains blocked until 20–40 de-identified, consented cases are frozen locally under `eval/real/`. Do not commit or upload raw histories.
 
-The owner has reprioritized the dashboard ahead of the remaining roadmap batches. Decision D-054 authorizes a separate React + TypeScript frontend under `ui/`, without changing the Python core or REST contracts.
+PR #69 merged as `6cc5cd8`, adding the repository task workflow at [`docs/script.md`](script.md) and the expanded project context. Its exact-head CI run #841 passed all eight Python matrix jobs; the retrieval benchmark was skipped.
 
 ## UI implementation status
 
-- Dashboard foundation is on branch `ui/dashboard-foundation`.
-- Implemented in this slice: responsive navigation shell, local API health check, in-memory API-key entry, retrieval playground using `POST /v1/memory/retrieve`, and entity-scoped Memory Explorer using `GET /v1/memory/history`.
-- Event timeline, active-memory, sessions and connections screens remain placeholders, not implemented features.
-- Frontend build and browser validation are NOT RUN in this environment. No merge or CI acceptance is claimed.
-- Production hosting is unresolved. Vite dev proxy targets the loopback API; built assets are not served by FastAPI.
+The owner-prioritized standalone React + TypeScript dashboard is on branch `ui/dashboard-foundation`, PR #68. D-054 keeps the frontend separate from the Python core and frozen REST contracts. D-055 adds component and browser-test tooling.
+
+- Implemented: responsive dashboard shell, API health and in-memory key entry, Memory Explorer, Retrieval Lab, Active Memory context/review, Sessions/Handoff, entity-history Timeline, Connections/permissions, and retrieval-derived Graph Explorer.
+- The timeline uses the existing entity-history projection, not raw event payloads. The graph view groups retrieved records by entity and seed/expanded status; the REST API does not expose a full edge list.
+- Frontend tests are added with Vitest and Playwright. The UI CI workflow now runs build, component tests and Chromium browser tests.
+- Earlier exact-head run #827 failed because literal escaped newline characters corrupted `ui/src/App.tsx`. The source was corrected. The latest run on the current UI head is pending; do not claim the fix is accepted until it passes.
+- PR #68 needs its base updated after PR #69 merged. Review and merge only after the branch is synchronized and exact-head checks pass.
 
 ## Safety and deployment boundary
 
-The frontend is a REST client. Core policy, trust, tenant isolation and authorization remain server-side. API keys must not be persisted in browser storage. AGM remains loopback-only; this UI does not authorize CORS expansion or remote access.
+The frontend uses existing authenticated REST routes. API keys remain in React memory only. The backend continues to enforce tenant scope, permissions and loopback-only access. Connections accept only literal loopback HTTP endpoints. Active-memory review is advisory and never writes.
+
+A Vercel project named `agm-dashboard` is linked to this repository with root directory `ui/`; no deployment has been created. A static Vercel preview can validate the UI, but it cannot reach an AGM API running on the user's loopback interface. Do not present it as an operational remote service. Public API deployment, CORS expansion and non-loopback binding remain blocked by G2 until the threat model and independent security review pass.
 
 ## Next work
 
-1. Run `npm install && npm run build` in `ui/`, fix any TypeScript/build failures and add focused UI/API-client tests.
-2. Review the dashboard visually in a browser at desktop and mobile widths.
-3. Implement the Memory Explorer using existing tenant-scoped REST routes; do not add summary endpoints without a separate contract decision.
-4. Implement the remaining UI modules before returning to the blocked roadmap batches, without running real-history evaluation before cases are frozen.
+1. Inspect the latest PR #68 UI CI run, fix any build/test/browser failures and rerun on the exact head.
+2. Synchronize PR #68 with the merged main branch, review the complete diff and merge only when checks pass.
+3. Create a Vercel preview for the static UI after frontend CI is green; verify the deployed page and state clearly that API features need a local AGM instance.
+4. Keep Batch 1/2 and G1/G2 blockers unchanged.
 
 ---
-**Next:** Return to [`context.md`](../context.md) before starting a new task.
+**Next:** Follow [`AGENTS.md`](../AGENTS.md).
