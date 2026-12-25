@@ -73,4 +73,42 @@ describe("AGM dashboard modules", () => {
     await waitFor(() => expect(screen.getByText("Atlas owns ingestion")).toBeTruthy());
     expect(screen.getByText(/retrieval-derived graph view/)).toBeTruthy();
   });
+
+  it("creates a session and saves a model handoff packet", async () => {
+    let created = false;
+    const session = { id: "s_1", label: "Research", status: "active", created_at: "2026-12-26T00:00:00Z", updated_at: "2026-12-26T00:00:00Z" };
+    const fetchMock = mockFetch((url, init) => {
+      if (url.endsWith("/v1/sessions") && init?.method === "POST") { created = true; return session; }
+      if (url.includes("/v1/sessions")) return created ? [session] : [];
+      if (url.endsWith("/v1/handoff")) return { id: "p_1", tenant_id: "tenant-a", session_id: "s_1" };
+      return {};
+    });
+    render(<DashboardModules page="Sessions" baseUrl="http://127.0.0.1:8765" apiKey="test-key" />);
+    fireEvent.change(screen.getByLabelText("Session label"), { target: { value: "Research" } });
+    fireEvent.click(screen.getByRole("button", { name: /Create session/ }));
+    await waitFor(() => expect(screen.getByText("Research")).toBeTruthy());
+    fireEvent.change(screen.getByLabelText("GOAL"), { target: { value: "Compare retrieval baselines" } });
+    fireEvent.click(screen.getByRole("button", { name: /Save handoff/ }));
+    await waitFor(() => expect(screen.getByText("p_1")).toBeTruthy());
+    const handoffCall = fetchMock.mock.calls.find(call => String(call[0]).endsWith("/v1/handoff"));
+    expect(JSON.parse(String(handoffCall?.[1]?.body)).task_state.goal).toBe("Compare retrieval baselines");
+  });
+
+  it("registers a loopback connection with explicit scopes and tests its health", async () => {
+    let created = false;
+    const connection = { id: "c_1", name: "Local API", transport: "rest", endpoint: "http://127.0.0.1:8765", scopes: ["memory:read"], created_at: "2026-12-26T00:00:00Z", updated_at: "2026-12-26T00:00:00Z" };
+    mockFetch((url, init) => {
+      if (url.endsWith("/v1/connections/c_1/test")) return { connection_id: "c_1", ok: true, status_code: 200, latency_ms: 2.4, error: null };
+      if (url.endsWith("/v1/connections") && init?.method === "POST") { created = true; return connection; }
+      if (url.endsWith("/v1/connections")) return created ? [connection] : [];
+      return {};
+    });
+    render(<DashboardModules page="Connections" baseUrl="http://127.0.0.1:8765" apiKey="admin-key" />);
+    fireEvent.change(screen.getByLabelText("CONNECTION NAME"), { target: { value: "Local API" } });
+    fireEvent.click(screen.getByRole("button", { name: /Add connection/ }));
+    await waitFor(() => expect(screen.getByText("Local API")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Test" }));
+    await waitFor(() => expect(screen.getByText(/Reachable/)).toBeTruthy());
+  });
+
 });
