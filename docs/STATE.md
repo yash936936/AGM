@@ -35,7 +35,7 @@ The owner-prioritized standalone React + TypeScript dashboard is on branch `ui/d
 - Implemented: responsive dashboard shell, API health and in-memory key entry, Memory Explorer, Retrieval Lab, Active Memory context/review, Sessions/Handoff, entity-history Timeline, Connections/permissions, and retrieval-derived Graph Explorer.
 - The timeline uses the existing entity-history projection, not raw event payloads. The graph view groups retrieved records by entity and seed/expanded status; the REST API does not expose a full edge list.
 - Frontend tests use Vitest and Playwright. The UI CI workflow runs build, component tests and Chromium browser tests.
-- Earlier exact-head run #827 failed because literal escaped newline characters corrupted `ui/src/App.tsx`. That source was corrected. Current exact-head run #873 is queued, so the latest build, component tests and browser tests remain unverified.
+- Earlier exact-head run #827 failed because literal escaped newline characters corrupted `ui/src/App.tsx`. That source was corrected. Current exact-head run #879 is queued, so the latest build, component tests and browser tests remain unverified.
 - PR #68 is one commit behind `main` after PR #69 merged. Synchronize, inspect the merge result and require green exact-head CI before merging.
 
 ## Safety and deployment boundary
