@@ -1,3 +1,17 @@
+## D-054 — Start a separate React dashboard before the remaining roadmap UI trigger
+
+**Decision:** Build the AGM operator UI as a standalone React + TypeScript application under `ui/`, using Vite for development and static production builds. The frontend calls the existing authenticated REST API and does not access SQLite directly or duplicate core memory policy. The first slice includes the navigation shell, local API health/connection panel and a real retrieval playground. API keys remain in in-memory component state and are not persisted by the UI. Built assets are not mounted by FastAPI in this decision.
+
+**Why:** The owner has reprioritized the UI to precede further roadmap implementation. A separate frontend keeps the Python memory core and frozen REST contracts independent, supports a faster UI iteration loop, and makes the eventual deployment choice explicit.
+
+**Limits:** This is a local prototype UI, not a production-ready administration console. The dashboard must not imply that placeholder modules are implemented. The health endpoint is public and does not authenticate a key; only protected API requests verify scopes. Development proxy is loopback-only. No remote binding, CORS expansion, static serving, browser persistence, telemetry or new backend endpoint is authorized here.
+
+**Dependencies:** React, React DOM, Vite, TypeScript and the Vite React plugin are isolated to `ui/package.json`; no Python runtime dependency is added.
+
+**Affects:** `ui/`, `docs/components/ui.md`, `docs/components/README.md`, `docs/STATE.md`, `docs/status.md`, `docs/BUILD-PLAN.md`.
+
+---
+
 ## D-053 — Use a longer duration window for the Windows REST benchmark smoke test — 2026-11-19
 
 **Decision:** Increase the duration-mode REST benchmark test window from 0.5 seconds to 2.0 seconds. Keep the separate test that simulates an RSS probe slower than the original window and asserts that request workers still progress.
