@@ -11,8 +11,8 @@ The owner has reprioritized the dashboard ahead of the remaining roadmap batches
 ## UI implementation status
 
 - Dashboard foundation is on branch `ui/dashboard-foundation`.
-- Implemented in this slice: responsive navigation shell, local API health check, in-memory API-key entry and a retrieval playground using `POST /v1/memory/retrieve`.
-- Memory explorer, event timeline, active-memory, sessions and connections screens are placeholders, not implemented features.
+- Implemented in this slice: responsive navigation shell, local API health check, in-memory API-key entry, retrieval playground using `POST /v1/memory/retrieve`, and entity-scoped Memory Explorer using `GET /v1/memory/history`.
+- Event timeline, active-memory, sessions and connections screens remain placeholders, not implemented features.
 - Frontend build and browser validation are NOT RUN in this environment. No merge or CI acceptance is claimed.
 - Production hosting is unresolved. Vite dev proxy targets the loopback API; built assets are not served by FastAPI.
 
@@ -25,7 +25,7 @@ The frontend is a REST client. Core policy, trust, tenant isolation and authoriz
 1. Run `npm install && npm run build` in `ui/`, fix any TypeScript/build failures and add focused UI/API-client tests.
 2. Review the dashboard visually in a browser at desktop and mobile widths.
 3. Implement the Memory Explorer using existing tenant-scoped REST routes; do not add summary endpoints without a separate contract decision.
-4. Continue the remaining UI modules before returning to the blocked roadmap batches, without running real-history evaluation before cases are frozen.
+4. Implement the remaining UI modules before returning to the blocked roadmap batches, without running real-history evaluation before cases are frozen.
 
 ---
 **Next:** Return to [`context.md`](../context.md) before starting a new task.
