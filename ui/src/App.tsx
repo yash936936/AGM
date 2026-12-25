@@ -1,0 +1,165 @@
+import { useEffect, useState } from "react";
+import { ApiError, checkHealth, retrieveMemories, type ApiHealth, type RetrieveResponse } from "./api";
+
+type Page = "Overview" | "Memory explorer" | "Retrieval lab" | "Event timeline" | "Active memory" | "Sessions" | "Connections";
+
+const navigation: { label: Page; icon: string; group: string }[] = [
+  { label: "Overview", icon: "◫", group: "Workspace" },
+  { label: "Memory explorer", icon: "▤", group: "Workspace" },
+  { label: "Retrieval lab", icon: "⌕", group: "Workspace" },
+  { label: "Event timeline", icon: "◷", group: "Workspace" },
+  { label: "Active memory", icon: "✳", group: "Operations" },
+  { label: "Sessions", icon: "▣", group: "Operations" },
+  { label: "Connections", icon: "⌘", group: "Administration" }
+];
+
+function App() {
+  const [page, setPage] = useState<Page>("Overview");
+  const [baseUrl, setBaseUrl] = useState(() => window.location.origin);
+  const [apiKey, setApiKey] = useState("");
+  const [health, setHealth] = useState<ApiHealth | null>(null);
+  const [connectionError, setConnectionError] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [query, setQuery] = useState("");
+  const [expand, setExpand] = useState(true);
+  const [includeContested, setIncludeContested] = useState(false);
+  const [result, setResult] = useState<RetrieveResponse | null>(null);
+  const [searchError, setSearchError] = useState("");
+  const [searching, setSearching] = useState(false);
+
+  const connect = async () => {
+    setChecking(true);
+    setConnectionError("");
+    try {
+      const normalized = baseUrl.trim().replace(/\/$/, "");
+      const value = await checkHealth(normalized);
+      setBaseUrl(normalized);
+      setHealth(value);
+    } catch (error) {
+      setHealth(null);
+      setConnectionError(error instanceof Error ? error.message : "Connection failed.");
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  useEffect(() => {
+    void connect();
+    // Initial health check only. Credentials are never persisted by the dashboard.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const runSearch = async () => {
+    if (!query.trim()) return;
+    if (!apiKey.trim()) {
+      setSearchError("Add an AGM API key in the connection panel before retrieving memories.");
+      return;
+    }
+    setSearching(true);
+    setSearchError("");
+    setResult(null);
+    try {
+      setResult(await retrieveMemories(baseUrl, apiKey, {
+        query: query.trim(), k: 8, expand, include_contested: includeContested
+      }));
+    } catch (error) {
+      setSearchError(error instanceof ApiError ? error.message : "Retrieval failed.");
+    } finally {
+      setSearching(false);
+    }
+  };
+
+  const groups = ["Workspace", "Operations", "Administration"];
+
+  return (
+    <div className="app-shell">
+      <aside className="sidebar">
+        <div className="brand">
+          <div className="brand-mark">A</div>
+          <div><strong>AGM</strong><span>ADAPTIVE GRAPH MEMORY</span></div>
+        </div>
+        <div className="workspace-switch"><span className="workspace-dot" /> Local workspace <span className="chevron">⌄</span></div>
+        <nav>
+          {groups.map(group => (
+            <div className="nav-group" key={group}>
+              <div className="nav-heading">{group}</div>
+              {navigation.filter(item => item.group === group).map(item => (
+                <button key={item.label} className={page === item.label ? "nav-item active" : "nav-item"} onClick={() => setPage(item.label)}>
+                  <span className="nav-icon">{item.icon}</span>{item.label}
+                  {item.label === "Retrieval lab" && <span className="nav-badge">LAB</span>}
+                </button>
+              ))}
+            </div>
+          ))}
+        </nav>
+        <div className="sidebar-bottom">
+          <div className="privacy-note"><span className="privacy-icon">◇</span><div><strong>Local-first by design</strong><p>Memory stays in your AGM instance.</p></div></div>
+          <div className="sidebar-version"><span>AGM dashboard</span><span>UI preview · 0.1</span></div>
+        </div>
+      </aside>
+
+      <main className="main-area">
+        <header className="topbar">
+          <div className="breadcrumbs"><span>Workspace</span><b>/</b><strong>{page}</strong></div>
+          <div className="top-actions">
+            <div className={health ? "connection-pill online" : "connection-pill offline"}><span />{health ? "API connected" : "API disconnected"}</div>
+            <button className="icon-button" title="Refresh API status" onClick={() => void connect()}>↻</button>
+            <div className="avatar">Y</div>
+          </div>
+        </header>
+
+        <div className="content">
+          <section className="page-heading">
+            <div><div className="eyebrow">AGM CONTROL CENTER</div><h1>{page === "Overview" ? "Memory overview" : page}</h1><p>{page === "Overview" ? "A clear view of your local memory system." : pageDescription(page)}</p></div>
+            <div className="heading-meta"><span className="live-dot" /> LOCAL INSTANCE</div>
+          </section>
+
+          {page === "Overview" ? (
+            <>
+              <section className="hero-card">
+                <div className="hero-copy"><div className="hero-kicker"><span className="spark">✳</span> YOUR MEMORY LAYER</div><h2>Context that stays<br /><em>connected.</em></h2><p>AGM stores facts, links them through a graph, and retrieves relevant context for your agents. Explore the system from one place.</p><button className="primary-button" onClick={() => setPage("Retrieval lab")}>Try memory retrieval <span>↗</span></button></div>
+                <div className="hero-visual" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="core-node">AGM</div><div className="graph-node node-a">fact</div><div className="graph-node node-b">entity</div><div className="graph-node node-c">event</div><div className="graph-node node-d">link</div><div className="graph-line line-a" /><div className="graph-line line-b" /><div className="graph-line line-c" /><div className="graph-line line-d" /></div>
+              </section>
+
+              <div className="section-title-row"><div><h2>System status</h2><p>Live checks from your local AGM API</p></div><button className="text-button" onClick={() => void connect()}>Refresh status ↻</button></div>
+              <section className="status-grid">
+                <article className="status-card"><div className="card-top"><span className="metric-icon purple">⌘</span><span className={health ? "status-tag good" : "status-tag warn"}>{health ? "ONLINE" : "NOT CONNECTED"}</span></div><div className="metric-label">REST API</div><div className="metric-value">{health ? "Healthy" : "Awaiting connection"}</div><div className="metric-foot">{health ? `${health.service} · ${baseUrl}` : "Start AGM with agm serve-api"}</div></article>
+                <article className="status-card"><div className="card-top"><span className="metric-icon blue">▤</span><span className="status-tag neutral">API READY</span></div><div className="metric-label">Memory store</div><div className="metric-value">SQLite core</div><div className="metric-foot">Event log with rebuildable views</div></article>
+                <article className="status-card"><div className="card-top"><span className="metric-icon amber">◇</span><span className="status-tag neutral">ENFORCED IN CORE</span></div><div className="metric-label">Privacy & trust</div><div className="metric-value">Scoped access</div><div className="metric-foot">Tenant isolation · trust tiers · quarantine</div></article>
+                <article className="status-card"><div className="card-top"><span className="metric-icon green">⌕</span><span className="status-tag neutral">AVAILABLE</span></div><div className="metric-label">Retrieval</div><div className="metric-value">Hybrid search</div><div className="metric-foot">Keyword · vector · optional graph expansion</div></article>
+              </section>
+
+              <div className="lower-grid">
+                <section className="panel connection-panel"><div className="panel-heading"><div><h3>Connect to AGM</h3><p>Use your local REST API endpoint.</p></div><span className="panel-icon">⌁</span></div><label>API base URL</label><input value={baseUrl} onChange={event => setBaseUrl(event.target.value)} placeholder="http://127.0.0.1:8765" /><label>API key <span className="optional">OPTIONAL FOR HEALTH CHECK</span></label><input type="password" value={apiKey} onChange={event => setApiKey(event.target.value)} placeholder="Paste your AGM API key" autoComplete="off" /><div className="form-foot"><span>Key is held in memory only.</span><button className="secondary-button" onClick={() => void connect()} disabled={checking}>{checking ? "Checking…" : "Check connection"}</button></div>{connectionError && <div className="inline-error">{connectionError}</div>}</section>
+                <section className="panel quick-panel"><div className="panel-heading"><div><h3>Explore AGM</h3><p>Tools for inspecting memory behavior.</p></div></div>{navigation.slice(1, 5).map(item => <button className="quick-link" key={item.label} onClick={() => setPage(item.label)}><span className="quick-icon">{item.icon}</span><span>{item.label}</span><b>↗</b></button>)}</section>
+              </div>
+            </>
+          ) : page === "Retrieval lab" ? (
+            <section className="retrieval-layout">
+              <div className="panel query-panel"><div className="panel-heading"><div><h3>Query memory</h3><p>Send a real retrieval request to your AGM instance.</p></div><span className="panel-icon">⌕</span></div><label htmlFor="memory-query">YOUR QUESTION</label><textarea id="memory-query" rows={4} value={query} onChange={event => setQuery(event.target.value)} placeholder="What do I know about the Atlas project?" onKeyDown={event => { if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void runSearch(); }} /><div className="toggle-row"><label className="switch-label"><input type="checkbox" checked={expand} onChange={event => setExpand(event.target.checked)} /><span className="switch" />Graph expansion</label><label className="switch-label"><input type="checkbox" checked={includeContested} onChange={event => setIncludeContested(event.target.checked)} /><span className="switch" />Include contested</label></div><button className="primary-button full-button" onClick={() => void runSearch()} disabled={searching || !query.trim()}>{searching ? "Retrieving…" : "Run retrieval"} <span>↗</span></button>{searchError && <div className="inline-error">{searchError}</div>}<p className="query-hint">Uses POST /v1/memory/retrieve · Ctrl/⌘ + Enter to run</p></div>
+              <div className="results-panel"><div className="results-heading"><div><h3>Retrieved context</h3><p>{result ? `${result.items.length} item(s) returned` : "Results will appear here"}</p></div>{result && <span className={result.abstain ? "status-tag warn" : "status-tag good"}>{result.abstain ? "ABSTAINED" : "ANSWERABLE"}</span>}</div>{result ? <><div className="route-summary"><span>Seeds <b>{result.route.seed_n}</b></span><span>Expanded <b>{result.route.expanded_n}</b></span><span>Graph <b>{result.route.expand_used ? "Used" : "Off"}</b></span></div>{result.abstain && <div className="abstain-note">AGM abstained{result.abstain_reason ? `: ${result.abstain_reason}` : "."}</div>}{result.items.map(item => <article className="memory-result" key={item.id}><div className="result-meta"><span>{item.kind}</span><span>{item.via ?? "seed"}</span>{item.trust_tier && <span>{item.trust_tier}</span>}</div><p>{item.text}</p><div className="result-footer"><span>{item.entity ? `${item.entity}${item.attribute ? ` · ${item.attribute}` : ""}` : "Unscoped memory"}</span><code>{item.id.slice(0, 12)}</code></div>{item.contested_with && <div className="contested-note">Conflict flagged: {item.contested_with}</div>}</article>)}<div className="untrusted-notice">◇ {result.notice}</div></> : <div className="empty-results"><div className="empty-symbol">⌕</div><strong>No retrieval run yet</strong><p>Enter a question to inspect the memories AGM selects and the route it takes.</p></div>}</div>
+            </section>
+          ) : (
+            <section className="panel coming-soon"><div className="coming-icon">{navigation.find(item => item.label === page)?.icon}</div><div className="eyebrow">DASHBOARD MODULE</div><h2>{page}</h2><p>{pageDescription(page)}</p><div className="coming-status"><span className="status-dot" /> UI module planned for the next implementation slice</div><button className="secondary-button" onClick={() => setPage("Overview")}>Back to overview</button></section>
+          )}
+          <footer className="footer"><span>AGM · Adaptive Graph Memory</span><span>Local-first · Loopback only</span></footer>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function pageDescription(page: Page): string {
+  const descriptions: Record<Page, string> = {
+    "Overview": "A clear view of your local memory system.",
+    "Memory explorer": "Inspect stored facts, episodes, provenance and lifecycle state.",
+    "Retrieval lab": "Test queries and inspect seed, expansion and abstention behavior.",
+    "Event timeline": "Review event metadata without exposing raw event payloads.",
+    "Active memory": "Inspect context assembly and proposal review decisions.",
+    "Sessions": "Manage local sessions and model handoff packets.",
+    "Connections": "Review connected agents, scopes and access boundaries."
+  };
+  return descriptions[page];
+}
+
+export default App;
