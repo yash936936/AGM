@@ -94,7 +94,7 @@ Read these paths when they exist in the repository:
 
 - `docs/architecture-contracts.md` and architecture/layout documentation
 - `docs/debug.md` for prior technical findings and debugging history
-- `docs/components/README.md` and relevant `docs/components/<area>.md) guides
+- `docs/components/README.md` and relevant `docs/components/<area>.md` guides
 - `docs/readme.md`, code-logic documentation, and subsystem documentation
 - Relevant source, tests, configuration, scripts, workflow files, and recent commit/PR history
 - Upstream GitHub repository or dependency source when compatibility or upstream behavior matters
