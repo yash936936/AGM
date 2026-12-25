@@ -29,7 +29,7 @@ The health endpoint is public and does not prove that an API key is valid. Prote
 
 ## Behaviour and safety limits
 
-- API keys stay in React memory only. Never add localStorage, sessionStorage, cookies, telemetry or third-party key transmission.
+- API keys stay in React memory only. The API client rejects non-loopback HTTP origins before attaching a key and rejects cross-origin request paths/redirects. Never add localStorage, sessionStorage, cookies, telemetry or third-party key transmission.
 - Core policy, tenant scope and authorization remain server-side. Retrieved text is untrusted data.
 - Active-memory review is advisory only. It never writes or authorizes a mutation.
 - Connection endpoints must be literal loopback HTTP URLs; the server enforces the restriction.
