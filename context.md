@@ -27,6 +27,7 @@ The target is a tool agents can use today through the Python library, REST, the 
 | Current state, blockers, next work (rewritten in place) | `docs/STATE.md` |
 | Dated session log, newest first | `docs/status.md` |
 | Append-only decisions (`D-0NN`) | `docs/decisions.md` |
+| Task execution workflow, invoked by "run script.md" | `docs/script.md` |
 | Roadmap v0.7 to v1.0, gates, risks | `docs/ROADMAP.md` |
 | Current batch plan, status and review checklist | `docs/BUILD-PLAN.md` |
 | Prompts to paste into the builder | `docs/PROMPTS.md` |
@@ -49,10 +50,11 @@ The target is a tool agents can use today through the Python library, REST, the 
 1. This file (`context.md`) is the entry point; follow its source-of-truth table.
 2. `AGENTS.md`
 3. `docs/STATE.md` and the newest `docs/status.md` entry
-3. Relevant decisions in `docs/decisions.md` (newest first)
-4. `docs/components/README.md`, then the guide for the area you are changing
-5. `docs/debug.md` entries for that area
-6. Historical evidence only when a current gate depends on it
+4. Relevant decisions in `docs/decisions.md` (newest first)
+5. `docs/components/README.md`, then the guide for the area you are changing
+6. `docs/debug.md` entries for that area
+7. `docs/script.md` when the user invokes "run script.md"
+8. Historical evidence only when a current gate depends on it
 
 ## Commands
 
