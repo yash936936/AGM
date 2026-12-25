@@ -11,7 +11,7 @@ AGM is a v0.7.x local-only prototype. PR #66 merged as `9622a53`, adding isolate
 
 Exact-head GitHub Actions run [#781](https://github.com/yash936936/AGM/actions/runs/44638717065), commit `d7816d9`, passed all eight Ubuntu/Windows Python 3.11–3.14 jobs. Those jobs include pytest, repository hygiene, REST smoke client and package inspection. Run #780 on `77ec098` failed two historical-location tests; #781 passed after the graph slot-mapping fix.
 
-The task execution procedure is documented in [`docs/script.md`](script.md) and indexed from [`context.md`](../context.md). It is invoked when the user says "run script.md". It requires a task ledger, bounded implementation loops, evidence-backed verification, synchronized documentation, and a final PR audit. The new workflow document is on a documentation branch/PR until merged.
+The task execution procedure is documented in [`docs/script.md`](script.md) and indexed from [`context.md`](../context.md). It is invoked when the user says "run script.md". It requires a task ledger, bounded implementation loops, evidence-backed verification, synchronized documentation, and a final PR audit. PR #69 merged as `6cc5cd8`. Its exact-head CI run #841 passed all eight Python matrix jobs; the retrieval benchmark was skipped.
 
 ## Batch 1 acceptance
 
@@ -27,6 +27,22 @@ The task execution procedure is documented in [`docs/script.md`](script.md) and 
 ## Evidence and external gates
 
 Synthetic benchmark evidence is diagnostic only. G1 (whether graph retrieval should remain on by default) is OPEN. Held-out real-history evaluation is NOT RUN. Independent security/privacy review is NOT PERFORMED. Third-party host validation is NOT VERIFIED. Remote access remains loopback-only; the project is not production-ready.
+
+## UI implementation status
+
+The owner-prioritized standalone React + TypeScript dashboard is on branch `ui/dashboard-foundation`, PR #68. D-054 keeps the frontend separate from the Python core and frozen REST contracts. D-055 adds component and browser-test tooling.
+
+- Implemented: responsive dashboard shell, API health and in-memory key entry, Memory Explorer, Retrieval Lab, Active Memory context/review, Sessions/Handoff, entity-history Timeline, Connections/permissions, and retrieval-derived Graph Explorer.
+- The timeline uses the existing entity-history projection, not raw event payloads. The graph view groups retrieved records by entity and seed/expanded status; the REST API does not expose a full edge list.
+- Frontend tests use Vitest and Playwright. The UI CI workflow runs build, component tests and Chromium browser tests.
+- Earlier exact-head run #827 failed because literal escaped newline characters corrupted `ui/src/App.tsx`. That source was corrected. The exact-head GitHub Actions run for the current PR head is queued, so the latest build, component tests and browser tests remain unverified.
+- PR #68 is one commit behind `main` after PR #69 merged. Synchronize, inspect the merge result and require green exact-head CI before merging.
+
+## Safety and deployment boundary
+
+The frontend uses existing authenticated REST routes. API keys remain in React memory only. The frontend rejects non-loopback API origins before attaching keys, and the backend continues to enforce tenant scope, permissions and loopback-only access. Connections accept only literal loopback HTTP endpoints. Active-memory review is advisory and never writes.
+
+The Vercel project `agm-dashboard` is linked to `ui/`. Preview deployments have built successfully, including a READY deployment for branch commit `6d87450d`. This is an earlier branch commit, not the latest PR head. A static Vercel deployment cannot reach an AGM API running on the user's loopback interface. Do not present it as an operational remote service. Public API deployment, CORS expansion and non-loopback binding remain blocked by G2 until the threat model and independent security review pass.
 
 ## Open defects and blockers
 
