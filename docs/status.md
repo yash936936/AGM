@@ -1,16 +1,23 @@
+## 2026-12-26 — Complete dashboard modules and add UI verification
+**Did:** repaired the escaped-newline TypeScript parse failure identified in UI CI run #827. Implemented Active Memory context assembly and advisory proposal review; session create/list/close and handoff save/resume/readback; entity-history timeline; loopback-only connection registry with scope display, test and delete; and retrieval-derived graph exploration. Added Vitest component tests and a Playwright Chromium responsive smoke test. Added D-055 for the test stack and expanded the UI GitHub Actions job. Confirmed the linked Vercel `agm-dashboard` project and READY preview deployments for earlier UI branch commits; the latest PR head is not yet deployed.
+**Safety:** no Python backend, REST contract, CORS rule or remote bind changed. Active review remains advisory; connection endpoints remain loopback-only. Vercel static hosting cannot reach the local-only API.
+**Verification:** PR #69 merged as `6cc5cd8`; exact-head CI #841 passed 8/8 Python jobs (retrieval benchmark skipped). UI run #827 failed on the original escaped-newline parse errors. The correction and new UI tests are committed on `ui/dashboard-foundation`; exact-head UI run #873 is queued; older duplicate runs remain queued as well. Build, component tests and browser validation are NOT YET VERIFIED. The current UI run #873 remains queued.
+**Next:** synchronize PR #68 with the merged main commit, wait for exact-head UI CI, fix any failures and review the complete diff before merging. Verify the latest Vercel preview after CI; do not claim remote API operation before G2.
+
+## 2026-12-26 — Add tenant-scoped Memory Explorer
+**Did:** added a typed client for the existing `GET /v1/memory/history` route and implemented the Memory Explorer with exact-entity and optional attribute filters. The view shows returned history metadata, valid-time bounds, trust tier, writer and conflict flags. The API continues to hide quarantined records and enforce the caller's tenant scope. No backend route or contract changed.
+**Tests:** NOT RUN. UI build and browser validation remain pending the GitHub Actions workflow. No local npm environment was available.
+**Next:** inspect the frontend CI run, then add timeline/session views against existing read-only routes.
+
 # Status log — AGM prototype
 
-## 2026-12-26 — Add task execution workflow
+## 2026-12-26 — Start AGM dashboard foundation
+**Did:** created branch `ui/dashboard-foundation` and added a standalone React + TypeScript/Vite frontend. Implemented the responsive dashboard shell, local API health check, in-memory API-key input and retrieval playground wired to the existing `POST /v1/memory/retrieve` contract. Added UI component guidance and decision D-054. Placeholder modules are labelled as planned.
+**Tests:** NOT RUN. This environment did not provide a repository checkout or Node build execution. `npm install`, `npm run build`, browser checks and automated UI tests remain outstanding. No CI result or merge is claimed.
+**Safety:** no Python dependency, REST route, CORS rule, remote bind or FastAPI static mount changed. API keys are held only in React state.
+**Next:** run the frontend build, repair any compile issues, add tests, then implement Memory Explorer against existing scoped endpoints.
 
-**Did:** added `docs/script.md` with the ten-state task execution procedure, task-ledger and implementation-loop discipline, structured debug review, verification matrix, documentation/PR gates, and final completion requirements. Updated `context.md` to make the workflow discoverable and `docs/STATE.md` to record the current documentation state. The procedure explicitly reconciles generic record names with the repository's D-050 convention: absent event-log/failure-ledger files are not silently introduced.
-
-**Checks:** documentation review against `context.md`, `AGENTS.md`, D-050, current state, decisions, debug history, component index, roadmap, and build plan. Automated documentation checks and application tests: NOT RUN. No development command was run in the host environment. PR CI is the verification path.
-
-**Branch/PR:** [`PR #69`](https://github.com/yash936936/AGM/pull/69), open as draft from `docs/script-execution-workflow` to `main`.
-
-**CI:** exact-head run [#837](https://github.com/yash936936/AGM/actions/runs/51841183649) was created for commit `ed0d277c04352c71665d98eb0b30b4163c23d791`. At review, all eight Ubuntu/Windows Python 3.11–3.14 pytest jobs were queued and `retrieval-benchmark` was skipped. No CI job had passed yet; exact-head CI is NOT VERIFIED. Automated docs checks and application tests remain NOT RUN.
-
-**Next:** inspect PR checks when GitHub Actions starts; keep pending, skipped, or missing checks unverified.
+# Status log — AGM prototype
 
 ## 2026-11-20 — Fix historical location answer-slot CI failures
 **Did:** inspected CI run #780. All eight OS/Python jobs failed the same two temporal-location tests (322 passed per job). The graph answer-slot detector still mapped the word `location` to `region`; this disagreed with stored `location` facts and caused historical queries to abstain. Commit `d7816d9` split the graph mapping to match the flat mapping.

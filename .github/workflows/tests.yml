@@ -36,6 +36,27 @@ jobs:
       - name: Build wheel and inspect package contents
         run: python scripts/check_package.py
 
+  ui-build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install frontend dependencies
+        run: npm install --no-audit --no-fund
+      - name: Type-check and build frontend
+        run: npm run build
+      - name: Run frontend component tests
+        run: npm test
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Run responsive browser tests
+        run: npm run test:e2e
+
   retrieval-benchmark:
     if: github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'retrieval-benchmark')
     runs-on: ubuntu-latest
