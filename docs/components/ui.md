@@ -3,9 +3,12 @@
 ## Files
 
 - `ui/`: standalone React + TypeScript frontend built with Vite.
-- `ui/src/api.ts`: typed REST calls for health, memory retrieval and entity history.
-- `ui/src/App.tsx`: dashboard shell, connection panel and retrieval lab.
+- `ui/src/api.ts`: typed REST calls for health, retrieval, entity history, active memory, sessions, handoff and connections.
+- `ui/src/App.tsx`: dashboard shell, navigation, overview, Memory Explorer and Retrieval Lab.
+- `ui/src/DashboardModules.tsx`: active-memory context/review, sessions/handoff, entity-history timeline, connection administration and retrieval-derived graph explorer.
 - `ui/src/styles.css`: dashboard layout and responsive styling.
+- `ui/src/DashboardModules.test.tsx`: mocked API/component tests.
+- `ui/e2e/dashboard.spec.ts`: Chromium responsive browser smoke test.
 
 ## Behaviour and contracts
 
@@ -15,9 +18,27 @@ API keys are held in component memory only. Do not add localStorage, sessionStor
 
 The health endpoint is public and does not prove that an API key is valid. Protected calls use the caller-supplied key and the server's existing scopes. The Memory Explorer uses the existing `GET /v1/memory/history?entity=...` route, which requires an exact entity and remains tenant-scoped; quarantined records are hidden by the API.
 
-## Tests and open work
+## Implemented screens
+
+- Overview, entity-scoped Memory Explorer and Retrieval Lab.
+- Active Memory: bounded pre-answer context pack and advisory-only proposal review.
+- Sessions and Handoff: create/list/close sessions, save packets, resume for a target model and compare readback.
+- Event Timeline: displays entity history in event order through the existing history endpoint. It is not a raw event-log viewer.
+- Connections: register/test/delete loopback REST connection metadata and inspect allowed scopes. An admin-scoped key is required.
+- Graph Explorer: groups retrieval results by entity and distinguishes seed from expanded records. It is not a full edge-list inspector because no raw edge-list endpoint exists.
+
+## Behaviour and safety limits
+
+- API keys stay in React memory only. Never add localStorage, sessionStorage, cookies, telemetry or third-party key transmission.
+- Core policy, tenant scope and authorization remain server-side. Retrieved text is untrusted data.
+- Active-memory review is advisory only. It never writes or authorizes a mutation.
+- Connection endpoints must be literal loopback HTTP URLs; the server enforces the restriction.
+- The UI does not authorize CORS expansion, remote binding or a public backend.
+- Vercel can host a static preview of the UI, but the current local-only AGM API is not reachable from that hosted origin. Do not describe a static deployment as an operational remote AGM service.
+
+## Verification
 
 - `npm run build`: TypeScript check and Vite production build.
-- No UI test runner is included in this first slice.
-- Implemented screens: overview, entity-scoped memory history and retrieval playground.\n- Event timeline, active-memory review, sessions/handoff and connection administration remain placeholders until their API contracts and tenant-scoped data requirements are mapped.
-- The built assets are not yet served by FastAPI; production hosting is a separate decision.
+- `npm test`: Vitest component tests with mocked API responses.
+- `npm run test:e2e`: Playwright Chromium smoke test at mobile width.
+- These checks do not replace live backend or third-party host acceptance.
