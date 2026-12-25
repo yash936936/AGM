@@ -82,3 +82,29 @@ export async function retrieveMemories(
     body: JSON.stringify(payload)
   });
 }
+
+export type MemoryHistoryItem = {
+  id: string;
+  kind: string;
+  text: string;
+  entity?: string | null;
+  attribute?: string | null;
+  value?: string | null;
+  valid_from: string;
+  valid_to?: string | null;
+  confidence: number;
+  writer_id: string;
+  trust_tier: string;
+  contested_with?: string | null;
+};
+
+export async function fetchMemoryHistory(
+  baseUrl: string,
+  apiKey: string,
+  entity: string,
+  attribute?: string
+): Promise<MemoryHistoryItem[]> {
+  const params = new URLSearchParams({ entity });
+  if (attribute?.trim()) params.set("attribute", attribute.trim());
+  return request<MemoryHistoryItem[]>(baseUrl, apiKey, `/v1/memory/history?${params.toString()}`);
+}
