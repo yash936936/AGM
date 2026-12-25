@@ -18,7 +18,11 @@ Rule that shapes the order: **evidence before features.** The graph has not beat
 
 The UI is now an owner-prioritized parallel workstream under D-054, ahead of the remaining roadmap batches. Total roadmap timing excludes this UI work. Batches 2 and 4/5 depend on things only you can do (cases, a reviewer, a deploy account).
 
-## Owner-prioritized UI workstream (D-054)\n\nThe separate React + TypeScript dashboard is implemented under `ui/`. Initial scope: dashboard shell, local API health/connection panel and retrieval playground. The remaining navigation modules are placeholders. Complete UI build/test validation and the memory, timeline, active-memory, session and connection modules before resuming feature work from the blocked roadmap. The UI does not change frozen REST contracts, core policy or the loopback-only deployment gate. See `docs/components/ui.md`.\n\n## Batch scopes
+## Owner-prioritized UI workstream (D-054)
+
+The separate React + TypeScript dashboard is implemented under `ui/`. Initial scope: dashboard shell, local API health/connection panel and retrieval playground. The remaining navigation modules are placeholders. Complete UI build/test validation and the memory, timeline, active-memory, session and connection modules before resuming feature work from the blocked roadmap. The UI does not change frozen REST contracts, core policy or the loopback-only deployment gate. See `docs/components/ui.md`.
+
+## Batch scopes
 
 **Batch 1: Retrieval correctness.** R2.6f (wording-independent answer-slot), R2.6c (abstention, before/after on v3), R2.6d (near-duplicate names), R2.1 (optional sentence-embedder extra, lazy import), R2.3 (BM25, vector-only, whole-log baselines), R0.3 (add 3.14 to CI), R0.4 (CHANGELOG, release procedure), identify and resolve the 2 xfails.
 Done when: each item meets its "done when" in ROADMAP; no new leaks; before/after numbers in `docs/benchmarks/`; one decision entry per contract change.
