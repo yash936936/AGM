@@ -40,7 +40,7 @@ The owner-prioritized standalone React + TypeScript dashboard is on branch `ui/d
 
 ## Safety and deployment boundary
 
-The frontend uses existing authenticated REST routes. API keys remain in React memory only. The backend continues to enforce tenant scope, permissions and loopback-only access. Connections accept only literal loopback HTTP endpoints. Active-memory review is advisory and never writes.
+The frontend uses existing authenticated REST routes. API keys remain in React memory only. The frontend rejects non-loopback API origins before attaching keys, and the backend continues to enforce tenant scope, permissions and loopback-only access. Connections accept only literal loopback HTTP endpoints. Active-memory review is advisory and never writes.
 
 The Vercel project `agm-dashboard` is linked to `ui/`. Preview deployments have built successfully, including a READY deployment for branch commit `6d87450d`. This is an earlier branch commit, not the latest PR head. A static Vercel deployment cannot reach an AGM API running on the user's loopback interface. Do not present it as an operational remote service. Public API deployment, CORS expansion and non-loopback binding remain blocked by G2 until the threat model and independent security review pass.
 
