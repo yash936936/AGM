@@ -1,6 +1,6 @@
 # State — AGM prototype
 
-Last updated 2026-11-20. Entry point: [`context.md`](../context.md).
+Last updated 2026-12-26. Entry point: [`context.md`](../context.md).
 
 ## Where we are
 
@@ -10,6 +10,8 @@ AGM is a v0.7.x local-only prototype. PR #66 merged as `9622a53`, adding isolate
 - `d7816d9`: apply the same `location`/`region` answer-slot distinction in graph retrieval.
 
 Exact-head GitHub Actions run [#781](https://github.com/yash936936/AGM/actions/runs/44638717065), commit `d7816d9`, passed all eight Ubuntu/Windows Python 3.11–3.14 jobs. Those jobs include pytest, repository hygiene, REST smoke client and package inspection. Run #780 on `77ec098` failed two historical-location tests; #781 passed after the graph slot-mapping fix.
+
+The task execution procedure is documented in [`docs/script.md`](script.md) and indexed from [`context.md`](../context.md). It is invoked when the user says "run script.md". It requires a task ledger, bounded implementation loops, evidence-backed verification, synchronized documentation, and a final PR audit. The new workflow document is on a documentation branch/PR until merged.
 
 ## Batch 1 acceptance
 
