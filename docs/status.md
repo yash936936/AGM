@@ -6,9 +6,11 @@
 
 **Checks:** documentation review against `context.md`, `AGENTS.md`, D-050, current state, decisions, debug history, component index, roadmap, and build plan. Automated documentation checks and application tests: NOT RUN. No development command was run in the host environment. PR CI is the verification path.
 
-**Branch/PR:** `docs/script-execution-workflow`; PR creation and CI verification pending.
+**Branch/PR:** [`PR #69`](https://github.com/yash936936/AGM/pull/69), open as draft from `docs/script-execution-workflow` to `main`.
 
-**Next:** verify the final branch diff and PR checks; keep pending or skipped checks unverified.
+**CI:** no pull-request workflow run was returned when checked; exact-head CI is NOT VERIFIED. Automated docs checks and application tests remain NOT RUN.
+
+**Next:** inspect PR checks when GitHub Actions starts; keep pending, skipped, or missing checks unverified.
 
 ## 2026-11-20 — Fix historical location answer-slot CI failures
 **Did:** inspected CI run #780. All eight OS/Python jobs failed the same two temporal-location tests (322 passed per job). The graph answer-slot detector still mapped the word `location` to `region`; this disagreed with stored `location` facts and caused historical queries to abstain. Commit `d7816d9` split the graph mapping to match the flat mapping.
