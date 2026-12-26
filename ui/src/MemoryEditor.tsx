@@ -36,9 +36,23 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const writeConflict = (historyItems ?? []).some(item =>
+    item.kind === "fact" && !item.valid_to && !item.contested_with &&
+    canonicalEntity(item.entity ?? "") === canonicalEntity(entity) &&
+    canonicalEntity(item.attribute ?? "") === canonicalEntity(attribute) &&
+    (item.value ?? "").trim() !== value.trim()
+  );
 
   const write = async () => {
     if (!apiKey.trim() || !entity.trim() || !attribute.trim() || !value.trim() || !text.trim()) return;
+    if (historyItems === null) {
+      setError("Load the current entity history before writing, so an existing fact cannot be replaced without a reason.");
+      return;
+    }
+    if (writeConflict) {
+      setError("An active fact already uses this entity and attribute. Select it under Current fact records and use Correct / supersede with an operator-provided reason.");
+      return;
+    }
     setBusy(true);
     setError("");
     setNotice("");
@@ -124,13 +138,15 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
         <span className="panel-icon">✎</span>
       </div>
       {!apiKey.trim() && <div className="warning-note">Enter an API key with memory:write and/or memory:delete scope before using these actions.</div>}
+      {historyItems === null && <div className="warning-note">Load the current entity history before writing a fact. This prevents an implicit replacement without an operator-provided reason.</div>}
+      {writeConflict && <div className="warning-note">An active fact already uses this entity and attribute. Use Correct / supersede on that record and provide a reason.</div>}
       <div className="module-fields">
         <label>ENTITY<input aria-label="New memory entity" value={entity} readOnly /></label>
         <label>ATTRIBUTE<input aria-label="New memory attribute" value={attribute} onChange={event => setAttribute(event.target.value)} placeholder="e.g. deadline" /></label>
         <label>VALUE<input aria-label="New memory value" value={value} onChange={event => setValue(event.target.value)} placeholder="e.g. Friday" /></label>
         <label className="wide">FACT TEXT<textarea aria-label="New memory text" rows={2} value={text} onChange={event => setText(event.target.value)} placeholder="Write the complete fact in plain language." /></label>
       </div>
-      <button className="primary-button" onClick={() => void write()} disabled={busy || !apiKey.trim() || !entity.trim() || !attribute.trim() || !value.trim() || !text.trim()}>
+      <button className="primary-button" onClick={() => void write()} disabled={busy || !apiKey.trim() || !entity.trim() || !attribute.trim() || !value.trim() || !text.trim() || historyItems === null || writeConflict}>
         {busy ? "Saving…" : "Write fact"}
       </button>
 
@@ -157,7 +173,7 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
           <label className="wide">REASON<input aria-label="Correction reason" value={reason} onChange={event => setReason(event.target.value)} /></label>
         </div>
         <div className="connection-actions">
-          <button className="primary-button" onClick={() => void supersede()} disabled={busy || !apiKey.trim() || selectedEntity !== entity.trim() || !replacementAttribute.trim() || !replacementValue.trim() || !replacementText.trim() || !reason.trim()}>Confirm correction</button>
+          <button className="primary-button" onClick={() => void supersede()} disabled={busy || !apiKey.trim() || canonicalEntity(selectedEntity) !== canonicalEntity(entity) || !replacementAttribute.trim() || !replacementValue.trim() || !replacementText.trim() || !reason.trim()}>Confirm correction</button>
           <button className="secondary-button" onClick={() => setSelectedId("")} disabled={busy}>Cancel</button>
         </div>
       </div>}
