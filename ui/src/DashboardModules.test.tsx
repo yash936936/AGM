@@ -122,7 +122,7 @@ describe("AGM dashboard modules", () => {
 
   it("resumes a saved handoff and verifies the target model readback", async () => {
     const session = { id: "s_2", label: "Agent transfer", status: "active", created_at: "2026-12-26T00:00:00Z", updated_at: "2026-12-26T00:00:00Z" };
-    mockFetch((url, init) => {
+    mockFetch(url => {
       if (url.includes("/v1/sessions")) return [session];
       if (url.endsWith("/v1/handoff")) return { id: "p_2", tenant_id: "tenant-a", session_id: "s_2" };
       if (url.endsWith("/v1/handoff/p_2/resume")) return {
