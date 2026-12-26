@@ -15,6 +15,10 @@ type Props = {
   onChanged: () => Promise<void>;
 };
 
+function canonicalEntity(value: string): string {
+  return value.trim().toLowerCase().replace(/\\s+/g, " ");
+}
+
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "The memory operation failed.";
 }
@@ -60,7 +64,7 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
   };
 
   const selectForCorrection = (item: MemoryHistoryItem) => {
-    if (item.entity !== entity || item.valid_to || item.contested_with) return;
+    if (canonicalEntity(item.entity ?? "") !== canonicalEntity(entity) || item.valid_to || item.contested_with) return;
     setSelectedId(item.id);
     setSelectedEntity(item.entity ?? "");
     setReplacementAttribute(item.attribute ?? "");
@@ -72,7 +76,7 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
   };
 
   const supersede = async () => {
-    if (!selectedId || !selectedEntity || selectedEntity !== entity.trim() || !replacementAttribute.trim() || !replacementValue.trim() || !replacementText.trim() || !reason.trim()) return;
+    if (!selectedId || !selectedEntity || canonicalEntity(selectedEntity) !== canonicalEntity(entity) || !replacementAttribute.trim() || !replacementValue.trim() || !replacementText.trim() || !reason.trim()) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -132,7 +136,7 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
 
       {historyItems && historyItems.length > 0 && <div className="memory-actions-list">
         <h3>Existing active facts</h3>
-        {historyItems.filter(item => !item.valid_to && item.kind === "fact" && item.entity === entity).map(item => (
+        {historyItems.filter(item => !item.valid_to && item.kind === "fact" && canonicalEntity(item.entity ?? "") === canonicalEntity(entity)).map(item => (
           <article className="memory-action-row" key={item.id}>
             <div><strong>{item.entity} · {item.attribute}</strong><p>{item.text}</p><code>{item.id}</code></div>
             <div className="connection-actions">

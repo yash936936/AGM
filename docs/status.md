@@ -1,6 +1,6 @@
 ## 2026-12-27 — Fix Phase B memory-editor review findings
 
-**Did:** addressed all four Codex findings on PR #71. Correction actions are limited to current-entity fact rows without a contested link or valid_to; stale entity selections hide actions and disable an already-open correction; supersede payloads use the selected row's entity; new-fact and replacement attributes now use separate state; correction reasons start blank and must be entered by the operator. Added regression tests for contested records, entity switching, draft isolation and the required reason.
+**Did:** addressed all four Codex findings on PR #71. Correction actions are limited to current-entity fact rows without a contested link or valid_to, with case-insensitive canonical entity matching; stale entity selections hide actions and disable an already-open correction; supersede payloads use the selected row's entity; new-fact and replacement attributes now use separate state; correction reasons start blank and must be entered by the operator. Added regression tests for contested records, entity switching, draft isolation and the required reason.
 
 **Architecture:** no API contract change. The history response omits status, so the UI uses the existing contested_with marker and valid_to only as conservative eligibility checks. No claim is made that a record is active based on valid_to alone. D-057 updated.
 

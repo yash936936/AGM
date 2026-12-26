@@ -14,7 +14,7 @@ describe("memory lifecycle editor", () => {
       id: "memory-1",
       kind: "fact",
       text: "Atlas deadline is Thursday",
-      entity: "Atlas",
+      entity: "atlas",
       attribute: "deadline",
       value: "Thursday",
       valid_from: "2026-12-01T00:00:00Z",
@@ -47,7 +47,7 @@ describe("memory lifecycle editor", () => {
 
     const writeCall = fetchMock.mock.calls.find(call => String(call[0]).endsWith("/v1/memory") && call[1]?.method === "POST");
     expect(JSON.parse(String(writeCall?.[1]?.body))).toMatchObject({
-      kind: "fact", entity: "Atlas", attribute: "owner", value: "Mira", text: "Mira owns Atlas"
+      kind: "fact", entity: "atlas", attribute: "owner", value: "Mira", text: "Mira owns Atlas"
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Correct / supersede" }));
@@ -64,7 +64,7 @@ describe("memory lifecycle editor", () => {
     const supersedeCall = fetchMock.mock.calls.find(call => String(call[0]).includes("/v1/memory/memory-1/supersede"));
     expect(JSON.parse(String(supersedeCall?.[1]?.body))).toMatchObject({
       reason: "Owner correction",
-      item: { kind: "fact", entity: "Atlas", attribute: "deadline", value: "Friday", text: "Atlas deadline is Friday" }
+      item: { kind: "fact", entity: "atlas", attribute: "deadline", value: "Friday", text: "Atlas deadline is Friday" }
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Hard delete" }));
@@ -91,7 +91,7 @@ describe("memory lifecycle editor", () => {
     vi.stubGlobal("fetch", fetchMock);
     vi.stubGlobal("confirm", vi.fn(() => false));
     const active: MemoryHistoryItem = {
-      id: "memory-1", kind: "fact", text: "Atlas deadline is Thursday", entity: "Atlas",
+      id: "memory-1", kind: "fact", text: "Atlas deadline is Thursday", entity: "atlas",
       attribute: "deadline", value: "Thursday", valid_from: "2026-12-01T00:00:00Z",
       valid_to: null, confidence: 0.9, writer_id: "writer-a", trust_tier: "human_verified"
     };
@@ -103,7 +103,7 @@ describe("memory lifecycle editor", () => {
 
   it("does not offer supersede for contested history records", () => {
     const contested: MemoryHistoryItem = {
-      id: "memory-contested", kind: "fact", text: "Atlas deadline may be Thursday", entity: "Atlas",
+      id: "memory-contested", kind: "fact", text: "Atlas deadline may be Thursday", entity: "atlas",
       attribute: "deadline", value: "Thursday", valid_from: "2026-12-01T00:00:00Z",
       valid_to: null, contested_with: "memory-other", confidence: 0.5,
       writer_id: "writer-a", trust_tier: "untrusted"
@@ -115,7 +115,7 @@ describe("memory lifecycle editor", () => {
 
   it("disables a selected correction when the current entity changes", () => {
     const active: MemoryHistoryItem = {
-      id: "memory-1", kind: "fact", text: "Atlas deadline is Thursday", entity: "Atlas",
+      id: "memory-1", kind: "fact", text: "Atlas deadline is Thursday", entity: "atlas",
       attribute: "deadline", value: "Thursday", valid_from: "2026-12-01T00:00:00Z",
       valid_to: null, contested_with: null, confidence: 0.9,
       writer_id: "writer-a", trust_tier: "human_verified"
