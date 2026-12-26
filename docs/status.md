@@ -1,4 +1,37 @@
+## 2026-12-27 — Fix Phase B memory-editor review findings
+
+**Did:** addressed all four Codex findings on PR #71. Correction actions are limited to current-entity fact rows without a contested link or valid_to; stale entity selections hide actions and disable an already-open correction; supersede payloads use the selected row's entity; new-fact and replacement attributes now use separate state; correction reasons start blank and must be entered by the operator. Added regression tests for contested records, entity switching, draft isolation and the required reason.
+
+**Architecture:** no API contract change. The history response omits status, so the UI uses the existing contested_with marker and valid_to only as conservative eligibility checks. No claim is made that a record is active based on valid_to alone. D-057 updated.
+
+**Verification:** NOT RUN locally. PR #70 merged as `9ddc443` after exact-head run #945 passed all eight Python jobs and ui-build. PR #71 is rebased onto the merged main baseline; exact-head CI is pending. Vercel deployment checks are separately blocked by the account daily deployment quota.
+
+---
+
 # Status log — AGM prototype
+
+## 2026-12-27 — Implement UI Phase B memory lifecycle controls
+
+**Task ledger (run docs/script.md):**
+- UI-B1 existing API contract review: **passed by source inspection**. Confirmed POST /v1/memory (memory:write), POST /v1/memory/{id}/supersede (memory:write), DELETE /v1/memory/{id} (memory:delete), GET /v1/memory/history (memory:read), plus existing session and handoff routes. No packet-list route exists.
+- UI-B2 memory fact write: **implemented; verification pending**. Uses the existing WriteItem request and returns the server status/warnings.
+- UI-B3 active fact correction: **implemented; verification pending**. Uses the dedicated supersede route and requires a reason; the prior version remains in history.
+- UI-B4 hard delete: **implemented; verification pending**. Only active facts are offered from the history list; browser confirmation explains the irreversible hard purge.
+- UI-B5 session lifecycle and handoff save/resume/readback: **already implemented** in the dashboard and covered by existing mocked component tests. Historical packet browsing is **blocked** because no list endpoint exists.
+- UI-B6 proposal review boundary: **preserved**. Active review remains advisory; no REST proposal executor was added under D-044.
+- UI-C raw events/full graph: **blocked** on accepted tenant-scoped API contracts.
+- UI-D model-turn integration: **blocked** on owner-approved architecture and authorization.
+- UI-E accessibility smoke: **implemented; verification pending**. Playwright now checks semantic landmarks, labels, keyboard focus and horizontal overflow at 390, 768 and 1280 pixel widths. This is not a full WCAG audit. Real-data performance, monitoring and real-host acceptance remain **unverified or blocked**.
+
+**Changed:** ui/src/api.ts, ui/src/App.tsx, new ui/src/MemoryEditor.tsx, new ui/src/MemoryEditor.test.tsx, ui/src/DashboardModules.tsx, ui/src/styles.css, ui/e2e/dashboard.spec.ts, docs/decisions.md (D-057), docs/components/ui.md, docs/STATE.md.
+
+**Verification:** NOT RUN locally. This session has GitHub repository access but no authorized repository command runner. New mocked tests cover write, supersede and delete request methods/payloads. They do not prove backend tenant isolation or live scope behavior. PR #71 is open on main. Its earlier exact-head runs were queued; the corrected/rebased head requires fresh CI. No build, Vitest, Playwright or Python matrix pass is claimed.
+
+**Safety:** no backend route, REST contract, database schema, scope, CORS rule, non-loopback binding, persistent browser storage, telemetry or dependency was added. The UI calls existing loopback-only endpoints; server-side scopes and core guards remain authoritative.
+
+**Next:** run exact-head UI build, Vitest, Chromium responsive tests and the Python matrix on PR #71. Merge only after those checks and review pass.
+
+---
 
 ## 2026-12-27 — Execute UI audit follow-up, Phase A reliability and identity
 

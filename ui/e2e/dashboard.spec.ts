@@ -26,3 +26,29 @@ test("dashboard supports mobile navigation and active-memory context review", as
   }));
   expect(width.scroll).toBeLessThanOrEqual(width.client);
 });
+
+
+test("dashboard landmarks, labels and navigation remain usable across viewports", async ({ page }) => {
+  await page.route("**/healthz", route => route.fulfill({ json: { status: "ok", service: "agm" } }));
+  await page.goto("/");
+
+  await expect(page.getByRole("main")).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Memory overview" })).toBeVisible();
+  await expect(page.getByLabel("API key")).toBeVisible();
+
+  for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    const dimensions = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth
+    }));
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
+  }
+
+  await page.keyboard.press("Tab");
+  await expect(page.locator(":focus")).toBeVisible();
+  await page.getByRole("button", { name: "Memory explorer" }).first().click();
+  await expect(page.getByRole("heading", { name: "Inspect entity history" })).toBeVisible();
+  await expect(page.getByLabel("ENTITY")).toBeVisible();
+  await expect(page.getByLabel("ATTRIBUTE OPTIONAL")).toBeVisible();
+});

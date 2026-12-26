@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ApiError, checkHealth, fetchMemoryHistory, retrieveMemories, type ApiHealth, type MemoryHistoryItem, type RetrieveResponse } from "./api";
 import DashboardModules from "./DashboardModules";
+import MemoryEditor from "./MemoryEditor";
 
 type Page = "Overview" | "Memory explorer" | "Retrieval lab" | "Event timeline" | "Active memory" | "Sessions" | "Connections" | "Graph explorer";
 
@@ -212,6 +213,14 @@ function App() {
             <section className="memory-explorer">
               <div className="panel history-query-panel"><div className="panel-heading"><div><h3>Inspect entity history</h3><p>History is scoped to the authenticated tenant and requires an exact entity name.</p></div><span className="panel-icon">▤</span></div><div className="history-fields"><div><label htmlFor="history-entity">ENTITY</label><input id="history-entity" value={historyEntity} onChange={event => setHistoryEntity(event.target.value)} placeholder="e.g. Atlas" onKeyDown={event => { if (event.key === "Enter") void loadHistory(); }} /></div><div><label htmlFor="history-attribute">ATTRIBUTE <span className="optional">OPTIONAL</span></label><input id="history-attribute" value={historyAttribute} onChange={event => setHistoryAttribute(event.target.value)} placeholder="e.g. deadline" onKeyDown={event => { if (event.key === "Enter") void loadHistory(); }} /></div><button className="primary-button" onClick={() => void loadHistory()} disabled={historyLoading || !historyEntity.trim()}>{historyLoading ? "Loading…" : "Load history"} <span>↗</span></button></div>{historyError && <div className="inline-error">{historyError}</div>}</div>
               <div className="panel history-results"><div className="results-heading"><div><h3>Memory history</h3><p>{historyItems ? `${historyItems.length} visible record(s)` : "Search for an entity to inspect its current and prior facts"}</p></div>{historyItems && <span className="status-tag neutral">TENANT SCOPED</span>}</div>{historyItems ? historyItems.length ? historyItems.map(item => <article className="memory-result" key={item.id}><div className="result-meta"><span>{item.kind}</span><span>{item.trust_tier}</span>{item.valid_to && <span>SUPERSEDED</span>}</div><p>{item.text}</p><div className="result-footer"><span>{item.entity}{item.attribute ? ` · ${item.attribute}` : ""}{item.value ? ` = ${item.value}` : ""}</span><code>{item.id.slice(0, 12)}</code></div><div className="history-detail"><span>Valid from {item.valid_from}</span>{item.valid_to && <span>Valid to {item.valid_to}</span>}<span>Writer {item.writer_id}</span><span>Confidence {(item.confidence * 100).toFixed(0)}%</span></div>{item.contested_with && <div className="contested-note">Conflict flagged: {item.contested_with}</div>}</article>) : <div className="empty-results"><strong>No visible history found</strong><p>No matching, non-quarantined records were returned for this entity.</p></div> : <div className="empty-results"><strong>Entity history is ready</strong><p>Enter an entity name and load its memory history. Quarantined content is not shown by this endpoint.</p></div>}</div>
+              <MemoryEditor
+                key={identityEpoch}
+                baseUrl={baseUrl}
+                apiKey={apiKey}
+                entity={historyEntity}
+                historyItems={historyItems}
+                onChanged={loadHistory}
+              />
             </section>
           ) : page === "Retrieval lab" ? (
             <section className="retrieval-layout">
