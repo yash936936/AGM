@@ -13,7 +13,7 @@
 
 **PR queue:** #70 is merged. #71 is open with exact-head CI queued. #72 is stacked on #71 and must be rebased after #71 merges before fresh exact-head validation. #73 is open at `21b08e09`; PR run #1032 and push run #1031 are queued, including the retrieval benchmark in the PR run. Review requests have been refreshed for the latest heads.
 
-**Verification:** No local Python, npm, Vitest or Playwright commands were run. Do not mark CI as passed while jobs are queued. Old duplicate runs #974, #966 and #965 have completed; main run #986 still has four active jobs and one queued job. The workflow trigger/concurrency correction is in PR #71 and is not active on main until that PR merges.
+**Verification:** No local Python, npm, Vitest or Playwright commands were run. Do not mark CI as passed while jobs are queued. Old duplicate runs #974, #966 and #965 have completed, and main run #986 has completed. The workflow trigger/concurrency correction is in PR #71 and is not active on main until that PR merges.
 
 **Next:** inspect exact-head CI and fresh review results; merge #71 only after its required checks and review clear, then retarget and validate #72, and rebase/validate #73 before merging. Batch 1, G1 and G2 remain open.
 
