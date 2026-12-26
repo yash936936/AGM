@@ -1,3 +1,13 @@
+## 2026-12-27 — Add cross-tenant alias regression coverage
+
+**Review finding:** PR #73 review identified missing direct coverage for tenant-scoped alias reads.
+
+**Changed:** Added `test_retrieval_alias_features_are_scoped_to_eligible_tenant_entities` in `tests/test_retrieve.py`. It covers both entity mention detection and query-feature lexical relevance when another tenant has a matching alias. Added DBG-016.
+
+**Verification:** NOT RUN yet. The new exact-head commit must pass GitHub Actions before the test or alias optimization is accepted.
+
+---
+
 ## 2026-12-27 — Continue retrieval and persistence execution loops
 
 **Current PR:** [#73](https://github.com/yash936936/AGM/pull/73), branch `retrieval/latency-accuracy-persistence`, exact head `98c8dc16d7420a96e534bade92a3f0e5fb590555`.
