@@ -37,7 +37,9 @@ describe("dashboard identity lifecycle", () => {
     fireEvent.click(screen.getByRole("button", { name: /Run retrieval/ }));
 
     await waitFor(() => expect(screen.getByText("Private tenant A fact")).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Overview" }));
     fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-b-key" } });
+    fireEvent.click(screen.getAllByRole("button", { name: /Retrieval lab/ })[0]);
 
     await waitFor(() => expect(screen.queryByText("Private tenant A fact")).toBeNull());
     expect(screen.getByText("No retrieval run yet")).toBeTruthy();
@@ -105,10 +107,12 @@ describe("dashboard identity lifecycle", () => {
     fireEvent.keyDown(query, { key: "Enter", ctrlKey: true });
     await waitFor(() => expect(resolveTenantA).toBeTypeOf("function"));
 
+    fireEvent.click(screen.getByRole("button", { name: "Overview" }));
     fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-b-key" } });
     await act(async () => {
       resolveTenantA?.(jsonResponse(retrieval("Tenant A private result")));
     });
+    fireEvent.click(screen.getAllByRole("button", { name: /Retrieval lab/ })[0]);
     expect(screen.queryByText("Tenant A private result")).toBeNull();
     expect(screen.getByText("No retrieval run yet")).toBeTruthy();
   });
