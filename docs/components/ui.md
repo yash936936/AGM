@@ -5,7 +5,7 @@
 - `ui/`: standalone React + TypeScript frontend built with Vite.
 - `ui/src/api.ts`: typed REST calls for health, retrieval, entity history, active memory, sessions, handoff and connections.
 - `ui/src/App.tsx`: dashboard shell, navigation, overview, Memory Explorer and Retrieval Lab; clears private results when the API URL/key changes and rejects stale responses.
-- `ui/src/MemoryEditor.tsx`: explicit fact write, correction/supersede (only for current-entity facts without a contested link) and confirmed hard-delete controls using existing scoped endpoints.
+- `ui/src/MemoryEditor.tsx`: explicit fact write, correction/supersede (only for current-entity facts without a contested link) and confirmed hard-delete controls using existing scoped endpoints. New writes require loaded history and are blocked when they would silently replace a current fact with a different value; use reason-required supersede instead.
 - `ui/src/MemoryEditor.test.tsx`: mocked request tests for write, supersede and delete payloads and methods.
 - `ui/src/ErrorBoundary.tsx`: top-level render failure fallback that avoids logging retrieved memory content.
 - `ui/src/App.test.tsx`: identity-change, sign-out, stale-request and tenant-switch regression tests.
