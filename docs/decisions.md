@@ -1,3 +1,15 @@
+## D-057 — Add scope-first indexes and restrict alias reads to eligible retrieval entities — 2026-12-27
+
+**Decision:** Add SQLite indexes for tenant/project/status/event retrieval, scoped entity/attribute and fact/writer lookups, tenant/type event scans, reverse entity-alias lookup, and directional typed-edge traversal. During retrieval feature extraction and entity mention resolution, load aliases only for entity IDs present in the already tenant/project/lifecycle-filtered candidate rows.
+
+**Why:** The previous retrieval path loaded every alias belonging to a tenant twice per request, even when the current project/candidate set contained only a small subset of those entities. The schema also lacked composite indexes matching several repeated scope-first predicates. These changes reduce unrelated alias reads and give SQLite indexes aligned with existing filters without changing ranking or candidate eligibility.
+
+**Limits:** Indexes are rebuildable derived-view structures created by the existing schema bootstrap; the event log remains authoritative. No ANN dependency or new vector store is introduced. Index write/storage overhead and query-plan benefit still require measurement at the prescribed 10k/100k/1M scales. Exact vector search remains unchanged. No retention, consolidation, scoring or public-contract behavior changes are authorized by this decision.
+
+**Affects:** `src/agm/db.py`, `src/agm/retrieve.py`, retrieval tests and component documentation.
+
+---
+
 ## D-056 — Clear dashboard-private state when the local API identity changes — 2026-12-27
 
 **Decision:** Treat the configured loopback API URL and in-memory API key as the dashboard data identity. When either changes, immediately clear all displayed tenant-scoped retrieval/history data and remount API-backed modules so their local state is discarded. Ignore responses started under an earlier identity or superseded by a newer request. Provide an explicit clear-key/sign-out action. Keep API keys in component memory only. Label `/healthz` as API reachability, never as credential authentication. Add a top-level React error boundary whose fallback does not log or display retrieved memory content.
