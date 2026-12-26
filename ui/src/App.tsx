@@ -48,6 +48,8 @@ function App() {
     setHistoryItems(null);
     setHistoryError("");
     setHistoryLoading(false);
+    setChecking(false);
+    setConnectionError("");
   };
 
   const updateBaseUrl = (value: string) => {
@@ -70,7 +72,6 @@ function App() {
   const connect = async () => {
     const requestId = ++connectRequest.current;
     const identity = identityVersion.current;
-    const requestedBaseUrl = baseUrl;
 
     setChecking(true);
     setConnectionError("");
@@ -78,7 +79,7 @@ function App() {
       const normalized = baseUrl.trim().replace(/\/$/, "");
       const value = await checkHealth(normalized);
       if (requestId !== connectRequest.current || identity !== identityVersion.current) return;
-      if (normalized !== baseUrl) updateBaseUrl(normalized);
+      if (normalized !== baseUrl) setBaseUrl(normalized);
       setHealth(value);
     } catch (error) {
       if (requestId !== connectRequest.current || identity !== identityVersion.current) return;
