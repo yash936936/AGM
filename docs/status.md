@@ -1,3 +1,24 @@
+## 2026-12-27 — Close Phase B review findings and refresh PR acceptance state
+
+**Task ledger (run `docs/script.md`):**
+- UI-B1 existing REST contract review: **passed by source inspection**. Existing write, supersede, hard-delete, session and handoff routes are used; no packet-list route is invented.
+- UI-B2 memory lifecycle UI: **implemented; verification pending**. Direct writes require loaded history and are blocked when they would implicitly replace a current same-entity/attribute fact with a different value. Corrections use the dedicated supersede route with an operator-entered reason; entity comparisons are canonicalized.
+- UI-B3 session and handoff workflows: **already implemented; mocked coverage exists**. Historical packet browsing remains blocked by the missing list endpoint.
+- UI-B4 proposal review boundary: **preserved** under D-044; review remains advisory.
+- UI-B5 exact-head CI and browser acceptance: **in progress**; PR #71 run #1033 is queued. Local tests are NOT RUN.
+- UI-C raw events/full graph and UI-D model-turn mutation: **blocked** on accepted contracts and owner-approved authorization architecture.
+- UI-E real-history, independent security review and real-host acceptance: **blocked/unverified** behind owner prerequisites.
+
+**Changed:** `ui/src/MemoryEditor.tsx`, `ui/src/MemoryEditor.test.tsx`, D-060, DBG-017 and the UI state/status records.
+
+**PR queue:** #70 is merged. #71 is open at `1a648946` with exact-head run #1033 queued. #72 is stacked on #71 at `f4249c45`, with run #1034 queued. #73 is open at `21b08e09`; exact-head PR run #1032 and push run #1031 are queued, including the retrieval benchmark in the PR run. Review requests have been refreshed for all three heads.
+
+**Verification:** No local Python, npm, Vitest or Playwright commands were run. Do not mark CI as passed while jobs are queued. Old duplicate runs #974, #966 and #965 have completed; main run #986 still has four active jobs and one queued job. The workflow trigger/concurrency correction is in PR #71 and is not active on main until that PR merges.
+
+**Next:** inspect exact-head CI and fresh review results; merge #71 only after its required checks and review clear, then retarget and validate #72, and rebase/validate #73 before merging. Batch 1, G1 and G2 remain open.
+
+---
+
 ## 2026-12-27 — Fix Phase B memory-editor review findings
 
 **Did:** addressed all four Codex findings on PR #71. Correction actions are limited to current-entity fact rows without a contested link or valid_to, with case-insensitive canonical entity matching; stale entity selections hide actions and disable an already-open correction; supersede payloads use the selected row's entity; new-fact and replacement attributes now use separate state; correction reasons start blank and must be entered by the operator. Added regression tests for contested records, entity switching, draft isolation and the required reason.
