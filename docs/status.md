@@ -24,8 +24,6 @@
 
 ---
 
-# Status log — AGM prototype
-
 ## 2026-12-26 — Merge dashboard PR and deploy the static frontend
 
 **Task ledger (run `docs/script.md`):**
