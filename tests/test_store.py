@@ -418,6 +418,58 @@ def test_handoff_save_rolls_back_event_and_packet_if_apply_fails(store, ctx, mon
 
     monkeypatch.setattr(store, "_apply_event", fail)
     with pytest.raises(RuntimeError, match="handoff apply failure"):
+        store.handoff_save(ctx, "session-1", TaskState(goal="Finish the task"))
+    assert store.conn.execute("SELECT COUNT(*) FROM events").fetchone()[0] == before_events
+    assert store.conn.execute("SELECT COUNT(*) FROM packets").fetchone()[0] == 0
+    assert not store.conn.in_transaction
+
+
+def test_rebuild_views_rolls_back_partial_rebuild_if_replay_fails(store, ctx, monkeypatch):
+    item = store.write(ctx, WriteItem(
+        kind="fact", entity="Ada", attribute="city", value="London",
+        text="Ada lives in London.",
+    ))
+    before = store.conn.execute("SELECT id, status, value FROM nodes ORDER BY id").fetchall()
+
+    def fail(_row):
+        raise RuntimeError("replay failure")
+
+    monkeypatch.setattr(store, "_apply_event", fail)
+    with pytest.raises(RuntimeError, match="replay failure"):
+        store.rebuild_views()
+    after = store.conn.execute("SELECT id, status, value FROM nodes ORDER BY id").fetchall()
+    assert [tuple(row) for row in after] == [tuple(row) for row in before]
+    assert not store.conn.in_transaction
+
+
+def test_secure_delete_is_enabled_for_privacy_sensitive_scrubbing(store):
+    assert store.conn.execute("PRAGMA secure_delete").fetchone()[0] == 1
+
+
+def test_independent_connection_cannot_observe_uncommitted_write(store, ctx, tmp_path, monkeypatch):
+    observer = MemoryStore(str(tmp_path / "memory.db"))
+    original = store._apply_event
+    observed = []
+
+    def inspect_then_apply(row):
+        observed.append((
+            observer.conn.execute("SELECT COUNT(*) FROM events").fetchone()[0],
+            observer.conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0],
+        ))
+        original(row)
+
+    try:
+        monkeypatch.setattr(store, "_apply_event", inspect_then_apply)
+        result = store.write(ctx, WriteItem(
+            kind="fact", entity="Ada", attribute="city", value="London",
+            text="Ada lives in London.",
+        ))
+        assert observed == [(0, 0)]
+        assert observer.conn.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 1
+        assert observer.conn.execute("SELECT COUNT(*) FROM nodes WHERE id = ?", (result.item_id,)).fetchone()[0] == 1
+    finally:
+        observer.close()
+
 
 
 def test_scope_first_indexes_are_installed_for_existing_and_new_databases(store):
@@ -432,11 +484,7 @@ def test_scope_first_indexes_are_installed_for_existing_and_new_databases(store)
     }
     actual = {
         str(row["name"])
-        for row in store.conn.execute("PRAGMA index_list('nodes')").fetchall()
-    }
-    actual.update(
-        str(row["name"])
-        for table in ("events", "entity_aliases", "edges")
+        for table in ("nodes", "events", "entity_aliases", "edges")
         for row in store.conn.execute(f"PRAGMA index_list('{table}')").fetchall()
-    )
+    }
     assert expected <= actual
