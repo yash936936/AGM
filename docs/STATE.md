@@ -4,34 +4,40 @@ Last updated 2026-12-27. Entry point: [context.md](../context.md).
 
 ## Where we are
 
-AGM remains a v0.7.x local-only prototype. The current main baseline includes PR #70 squash merge `9ddc443`; see the latest main commit for the full SHA. The dashboard PR #68 is merged as d1dbf58. Static Vercel hosting does not make the loopback API remotely reachable and does not pass G2.
+AGM remains a v0.7.x local-only prototype. PR #68 is merged as `d1dbf58`; PR #70 is merged as `9ddc443`. The dashboard is a static frontend for the loopback-only API. Vercel hosting does not make the local API remotely reachable and does not pass G2.
 
-## UI follow-up execution
+## UI follow-up PRs
 
-- Phase A: PR #70 merged as `9ddc443`. Exact-head run #945 passed all eight Python jobs and ui-build. Codex reviewed the exact head with no findings. Vercel preview failed due to the account daily deployment quota; this does not affect CI. Live two-user backend isolation remains unverified.
-- Phase B: PR #71 is open and requires exact-head CI after four Codex findings were fixed. The editor prevents cross-entity supersede, excludes contested rows from correction, separates draft/replacement fields, and requires a manually entered reason. Session lifecycle and handoff save/resume/readback already exist. No packet-list endpoint exists. Active proposal execution remains advisory under D-044.
-- Phase C: blocked. The current API exposes entity history and retrieval-derived graph results, not raw event records or a full graph edge list. New tenant-scoped contracts and an accepted decision are required before implementation.
-- Phase D: blocked. Automatic model-turn integration and proposal mutation need an owner-approved model-agnostic architecture and host authorization design. D-044's advisory review remains non-authorizing.
-- Phase E: responsive checks now cover phone/tablet/desktop widths, semantic landmarks, labels and keyboard focus; the responsive smoke tests are implemented; exact-head verification is pending. This is a smoke check, not a full WCAG audit. Real-history performance, redacted operational monitoring, real-host acceptance and remote deployment remain unverified or blocked by owner actions. G2 stays closed.
+| PR | Scope | Current head | CI |
+|---|---|---|---|
+| #71 | Phase B memory lifecycle workflows and CI trigger/concurrency correction | `1a648946` | Run #1033 queued; not verified |
+| #72 | xAI-inspired dashboard design system, stacked on #71 | `f4249c45` | Run #1034 queued; not verified |
+| #73 | Scoped retrieval reads and SQLite indexes | `21b08e09` | PR run #1032 and push run #1031 queued; benchmark pending |
 
-## Batch 1 and evidence gates
+- Phase A (#70): merged. Exact-head run #945 passed eight Python jobs and ui-build. Live two-user backend isolation remains unverified.
+- Phase B (#71): implemented against existing REST contracts. Writes require loaded entity history and cannot silently replace a current same-entity/attribute fact with a different value. Corrections use the reason-required supersede operation. Session/handoff save, resume and readback exist; no packet-list route exists. D-044 keeps proposal review advisory.
+- xAI design (#72): near-black/monochrome theme and token sheet implemented. Tablet alignment and translucent-color token review findings are fixed in the branch; exact-head CI and browser validation remain pending.
+- Retrieval (#73): scope-first indexes and tenant-scoped alias reads are implemented. Cross-tenant alias regression coverage is added and review threads are resolved. No latency, recall or storage improvement is claimed until comparable measurements run.
 
-Batch 1 retrieval acceptance remains NOT ACCEPTED. Final-head paired benchmark evidence and the unanswerable-correctness threshold remain open. Synthetic results are diagnostic only.
+## UI contracts and blockers
 
-Batch 2 / G1 is blocked until the owner freezes 20–40 de-identified, consented cases locally under private eval/real/. Raw histories must not be committed or uploaded.
+- Phase C raw events/full graph: blocked on accepted tenant-scoped REST contracts; the current API exposes entity history and retrieval-derived graph data only.
+- Phase D automatic model-turn integration and proposal mutation: blocked by D-044 and the need for an owner-approved model-agnostic architecture and host authorization design.
+- Phase E real-history, accessibility, monitoring and real-host acceptance: unverified or blocked by owner actions. Current Playwright checks are mocked smoke tests, not a full WCAG audit.
+- Vercel deployment checks for the newer UI branches have been blocked by the account daily deployment quota; this is separate from app CI.
+
+## Retrieval evidence gates
+
+Batch 1 remains NOT ACCEPTED. Final-head paired benchmark evidence and the unanswerable-correctness threshold remain open. Synthetic results are diagnostic only.
+
+Batch 2 / G1 is blocked until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw histories must not be committed or uploaded.
 
 G2 remains closed pending the threat model/data-flow review and independent security/privacy reviewer sign-off. Remote binding remains refused. Third-party host validation and production remote deployment are not verified.
 
-## Open blockers
+## Current CI queue
 
-- UI Phase A: PR #70 merged as `9ddc443`; live backend two-user isolation is unverified.
-- UI Phase B: PR #71 open; fix and revalidate four review findings, then run exact-head UI build, Vitest, Playwright and Python matrix.
-- UI Phase C: accepted tenant-scoped event and graph-edge API contracts.
-- UI Phase D: owner-approved agent integration and authorization decision.
-- UI Phase E: owner-frozen real-history cases, independent security reviewer, accessibility/monitoring evidence and two real hosts.
-- R2.2–R2.4 / G1: owner-frozen private real-history cases and aggregate-only evaluation.
-- R3.5 / G2: independent security/privacy reviewer and sign-off.
-- R3.6 / R4: controlled deployment account, backup/restore and two real-host acceptance, only after G2.
+The old duplicate runs #974, #966 and #965 have completed. Main run #986 still has four active jobs and one queued job. PR #71 contains a push-to-main filter and workflow concurrency group, but this correction is not active on main until #71 merges. Exact-head PR runs #1033, #1034 and #1032 remain queued; none is acceptance evidence yet.
 
----
-**Next:** Return to [context.md](../context.md) before starting a new task.
+## Next
+
+Poll exact-head CI and fresh Codex reviews. Merge #71 only after checks/review pass, then retarget and validate #72, and rebase/validate #73 before merging. Keep Batch 1, G1 and G2 open until their separate evidence and owner gates pass.
