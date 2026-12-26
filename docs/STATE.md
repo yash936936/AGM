@@ -13,7 +13,7 @@ The React + TypeScript dashboard from PR #68 is merged as `d1dbf58`. It remains 
 Branch: `ui/phase-a-identity-reliability`.
 
 - Phase A implementation added: private UI state clears when the API URL/key changes; API-backed modules remount; stale retrieval/history responses are ignored; explicit clear-key/sign-out; health status now means reachability only; global render error boundary; identity and stale-response regression tests.
-- Phase A verification: **NOT RUN locally**. The GitHub Actions exact-head result is pending PR creation and execution. The two-user backend isolation test and real-data browser test remain unverified.
+- Phase A verification: **NOT RUN locally**. PR #70 is open; exact-head GitHub Actions run #926 is queued and has not completed. The two-user backend isolation test and real-data browser test remain unverified.
 - Phases B–E are not accepted. Memory mutation/approval must respect D-044; raw event and full graph inspection need API contracts; automatic model-turn integration conflicts with the model-agnostic/read-only REST boundary; real-history testing and independent security review require owner actions.
 
 ## Batch 1 and evidence gates
@@ -29,7 +29,7 @@ G2 remains closed pending the threat model/data-flow review and independent secu
 - R2.2–R2.4 / G1: owner-frozen private real-history cases and aggregate-only evaluation.
 - R3.5 / G2: independent security/privacy reviewer and sign-off.
 - R3.6 / R4: controlled deployment account, backup/restore and two real-host acceptance, only after G2.
-- UI Phase A: exact-head CI and browser regression evidence pending.
+- UI Phase A: PR #70 exact-head run #926 queued; browser regression evidence pending.
 - UI Phases B–E: scoped implementation remains pending or blocked by frozen contracts and owner acceptance as detailed in `docs/BUILD-PLAN.md`.
 
 ---
