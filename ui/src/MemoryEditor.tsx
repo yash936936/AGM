@@ -1,0 +1,160 @@
+import { useState } from "react";
+import {
+  deleteMemory,
+  supersedeMemory,
+  writeMemory,
+  type MemoryHistoryItem,
+  type MemoryWriteItem
+} from "./api";
+
+type Props = {
+  baseUrl: string;
+  apiKey: string;
+  entity: string;
+  historyItems: MemoryHistoryItem[] | null;
+  onChanged: () => Promise<void>;
+};
+
+function errorMessage(error: unknown): string {
+  return error instanceof Error ? error.message : "The memory operation failed.";
+}
+
+export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, onChanged }: Props) {
+  const [attribute, setAttribute] = useState("");
+  const [value, setValue] = useState("");
+  const [text, setText] = useState("");
+  const [selectedId, setSelectedId] = useState("");
+  const [replacementValue, setReplacementValue] = useState("");
+  const [replacementText, setReplacementText] = useState("");
+  const [reason, setReason] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
+
+  const write = async () => {
+    if (!apiKey.trim() || !entity.trim() || !attribute.trim() || !value.trim() || !text.trim()) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const item: MemoryWriteItem = {
+        kind: "fact",
+        entity: entity.trim(),
+        attribute: attribute.trim(),
+        value: value.trim(),
+        text: text.trim()
+      };
+      const result = await writeMemory(baseUrl, apiKey, item);
+      setNotice(`Write result: ${result.status}${result.item_id ? ` · ${result.item_id}` : ""}`);
+      setAttribute("");
+      setValue("");
+      setText("");
+      await onChanged();
+    } catch (reason) {
+      setError(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const selectForCorrection = (item: MemoryHistoryItem) => {
+    setSelectedId(item.id);
+    setAttribute(item.attribute ?? "");
+    setReplacementValue(item.value ?? "");
+    setReplacementText(item.text);
+    setReason("Corrected by the memory owner");
+    setError("");
+    setNotice("");
+  };
+
+  const supersede = async () => {
+    if (!selectedId || !entity.trim() || !attribute.trim() || !replacementValue.trim() || !replacementText.trim() || !reason.trim()) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      const item: MemoryWriteItem = {
+        kind: "fact",
+        entity: entity.trim(),
+        attribute: attribute.trim(),
+        value: replacementValue.trim(),
+        text: replacementText.trim()
+      };
+      const result = await supersedeMemory(baseUrl, apiKey, selectedId, item, reason.trim());
+      setNotice(`Correction result: ${result.status}${result.item_id ? ` · ${result.item_id}` : ""}`);
+      setSelectedId("");
+      await onChanged();
+    } catch (reason) {
+      setError(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const remove = async (item: MemoryHistoryItem) => {
+    if (!window.confirm("Permanently delete this active memory? This hard-purges its content and derived data and cannot be undone.")) return;
+    setBusy(true);
+    setError("");
+    setNotice("");
+    try {
+      await deleteMemory(baseUrl, apiKey, item.id);
+      setNotice(`Deleted memory ${item.id}.`);
+      if (selectedId === item.id) setSelectedId("");
+      await onChanged();
+    } catch (reason) {
+      setError(errorMessage(reason));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <section className="panel module-card memory-editor">
+      <div className="panel-heading">
+        <div><h2>Memory lifecycle</h2><p>Write, correct and hard-delete facts through the existing scoped REST operations.</p></div>
+        <span className="panel-icon">✎</span>
+      </div>
+      {!apiKey.trim() && <div className="warning-note">Enter an API key with memory:write and/or memory:delete scope before using these actions.</div>}
+      <div className="module-fields">
+        <label>ENTITY<input aria-label="New memory entity" value={entity} readOnly /></label>
+        <label>ATTRIBUTE<input aria-label="New memory attribute" value={attribute} onChange={event => setAttribute(event.target.value)} placeholder="e.g. deadline" /></label>
+        <label>VALUE<input aria-label="New memory value" value={value} onChange={event => setValue(event.target.value)} placeholder="e.g. Friday" /></label>
+        <label className="wide">FACT TEXT<textarea aria-label="New memory text" rows={2} value={text} onChange={event => setText(event.target.value)} placeholder="Write the complete fact in plain language." /></label>
+      </div>
+      <button className="primary-button" onClick={() => void write()} disabled={busy || !apiKey.trim() || !entity.trim() || !attribute.trim() || !value.trim() || !text.trim()}>
+        {busy ? "Saving…" : "Write fact"}
+      </button>
+
+      {historyItems && historyItems.length > 0 && <div className="memory-actions-list">
+        <h3>Existing active facts</h3>
+        {historyItems.filter(item => !item.valid_to && item.kind === "fact").map(item => (
+          <article className="memory-action-row" key={item.id}>
+            <div><strong>{item.entity} · {item.attribute}</strong><p>{item.text}</p><code>{item.id}</code></div>
+            <div className="connection-actions">
+              <button className="secondary-button" onClick={() => selectForCorrection(item)} disabled={busy}>Correct / supersede</button>
+              <button className="secondary-button danger-button" onClick={() => void remove(item)} disabled={busy}>Hard delete</button>
+            </div>
+          </article>
+        ))}
+      </div>}
+
+      {selectedId && <div className="correction-editor">
+        <h3>Supersede selected fact</h3>
+        <p className="module-note">The old version remains in history. The API enforces memory:write scope and tenant ownership.</p>
+        <div className="module-fields">
+          <label>REPLACEMENT ATTRIBUTE<input aria-label="Replacement attribute" value={attribute} onChange={event => setAttribute(event.target.value)} /></label>
+          <label>REPLACEMENT VALUE<input aria-label="Replacement value" value={replacementValue} onChange={event => setReplacementValue(event.target.value)} /></label>
+          <label className="wide">REPLACEMENT FACT TEXT<textarea aria-label="Replacement fact text" rows={2} value={replacementText} onChange={event => setReplacementText(event.target.value)} /></label>
+          <label className="wide">REASON<input aria-label="Correction reason" value={reason} onChange={event => setReason(event.target.value)} /></label>
+        </div>
+        <div className="connection-actions">
+          <button className="primary-button" onClick={() => void supersede()} disabled={busy || !replacementValue.trim() || !replacementText.trim() || !reason.trim()}>Confirm correction</button>
+          <button className="secondary-button" onClick={() => setSelectedId("")} disabled={busy}>Cancel</button>
+        </div>
+      </div>}
+      {error && <div className="inline-error" role="alert">{error}</div>}
+      {notice && <div className="success-note" role="status">{notice}</div>}
+      <p className="module-note">Delete is a permanent hard purge, not a reversible hide. Corrections use the dedicated supersede operation so prior versions remain auditable.</p>
+    </section>
+  );
+}
