@@ -13,7 +13,7 @@
 - `entity=` scopes graph seeds only; neighbours come from the full eligible set. With `expand=False` it is a hard filter (D-047).
 - Graph retrieval always follows outgoing relation edges from the anchored entity, whatever the query wording; wording only affects ranking (D-048).
 
-**Performance notes:** exact vector search still scans eligible tenant/project embeddings in Python (R5.1); ANN is not implemented. Alias reads are now restricted to entity IDs in the eligible candidate rows. Scope-first indexes are installed by schema bootstrap, but their scale benefit and write/storage overhead are not yet benchmarked. Do not tune to held-out phrasings. FTS5 text is tokenised and quoted, never passed raw.
+**Performance notes:** exact vector search still scans eligible tenant/project embeddings in Python (R5.1); ANN is not implemented. Alias reads are now restricted to entity IDs in the eligible candidate rows and split into batches of at most 500 IDs to stay below SQLite bind-variable limits. Scope-first indexes are installed by schema bootstrap, but their scale benefit and write/storage overhead are not yet benchmarked. Do not tune to held-out phrasings. FTS5 text is tokenised and quoted, never passed raw.
 
 **Known open defects:** answer-slot priority depends on attribute wording (R2.6f); abstention rarely fires (R2.6c); near-duplicate names leak (R2.6d). See `debug.md` DBG-007.
 
