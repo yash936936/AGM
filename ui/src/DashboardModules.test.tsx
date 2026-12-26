@@ -39,7 +39,7 @@ describe("AGM dashboard modules", () => {
     fireEvent.change(screen.getByLabelText("CURRENT QUERY"), { target: { value: "What is next?" } });
     fireEvent.click(screen.getByRole("button", { name: /Build context pack/ }));
     await waitFor(() => expect(screen.getByText(/AGM MEMORY CONTEXT/)).toBeTruthy());
-    expect(fetchMock.mock.calls[0][0]).toContain("/v1/active/context");
+    expect(String(fetchMock.mock.calls[0][0])).toContain("/v1/active/context");
     expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body)).query).toBe("What is next?");
   });
 
@@ -94,7 +94,7 @@ describe("AGM dashboard modules", () => {
     render(<DashboardModules page="Sessions" baseUrl="http://127.0.0.1:8765" apiKey="test-key" />);
     fireEvent.change(screen.getByLabelText("Session label"), { target: { value: "Research" } });
     fireEvent.click(screen.getByRole("button", { name: /Create session/ }));
-    await waitFor(() => expect(screen.getByText("Research")).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: /Research/ })).toBeTruthy());
     fireEvent.change(screen.getByLabelText("GOAL"), { target: { value: "Compare retrieval baselines" } });
     fireEvent.click(screen.getByRole("button", { name: /Save handoff/ }));
     await waitFor(() => expect(screen.getByText("p_1")).toBeTruthy());
@@ -134,7 +134,7 @@ describe("AGM dashboard modules", () => {
       return {};
     });
     render(<DashboardModules page="Sessions" baseUrl="http://127.0.0.1:8765" apiKey="test-key" />);
-    await waitFor(() => expect(screen.getByText("Agent transfer")).toBeTruthy());
+    await waitFor(() => expect(screen.getByRole("button", { name: /Agent transfer/ })).toBeTruthy());
     fireEvent.change(screen.getByLabelText("SESSION"), { target: { value: "s_2" } });
     fireEvent.change(screen.getByLabelText("GOAL"), { target: { value: "Ship graph retrieval" } });
     fireEvent.click(screen.getByRole("button", { name: /Save handoff/ }));
