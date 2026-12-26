@@ -4,7 +4,9 @@
 
 - `ui/`: standalone React + TypeScript frontend built with Vite.
 - `ui/src/api.ts`: typed REST calls for health, retrieval, entity history, active memory, sessions, handoff and connections.
-- `ui/src/App.tsx`: dashboard shell, navigation, overview, Memory Explorer and Retrieval Lab.
+- `ui/src/App.tsx`: dashboard shell, navigation, overview, Memory Explorer and Retrieval Lab; clears private results when the API URL/key changes and rejects stale responses.
+- `ui/src/ErrorBoundary.tsx`: top-level render failure fallback that avoids logging retrieved memory content.
+- `ui/src/App.test.tsx`: identity-change, sign-out, stale-request and tenant-switch regression tests.
 - `ui/src/DashboardModules.tsx`: active-memory context/review, sessions/handoff, entity-history timeline, connection administration and retrieval-derived graph explorer.
 - `ui/src/styles.css`: dashboard layout and responsive styling.
 - `ui/src/DashboardModules.test.tsx`: mocked API/component tests.
@@ -16,7 +18,7 @@ The frontend is a client of the existing REST API. It must not reimplement memor
 
 API keys are held in component memory only. Do not add localStorage, sessionStorage, cookies, analytics, remote telemetry or automatic key transmission to third-party origins. The default API URL is the page origin; Vite proxies API requests to the local server in development.
 
-The health endpoint is public and does not prove that an API key is valid. Protected calls use the caller-supplied key and the server's existing scopes. The Memory Explorer uses the existing `GET /v1/memory/history?entity=...` route, which requires an exact entity and remains tenant-scoped; quarantined records are hidden by the API.
+The health endpoint is public and proves reachability only, not that an API key is valid. The shell labels it as reachability. Protected calls use the caller-supplied key and the server's existing scopes. The Memory Explorer uses the existing `GET /v1/memory/history?entity=...` route, which requires an exact entity and remains tenant-scoped; quarantined records are hidden by the API.
 
 ## Implemented screens
 
@@ -29,7 +31,7 @@ The health endpoint is public and does not prove that an API key is valid. Prote
 
 ## Behaviour and safety limits
 
-- API keys stay in React memory only. The API client rejects non-loopback HTTP origins before attaching a key and rejects cross-origin request paths/redirects. Never add localStorage, sessionStorage, cookies, telemetry or third-party key transmission.
+- API keys stay in React memory only. Changing the API URL or key clears displayed private results and remounts API-backed modules. Older or superseded shell requests cannot update the current view. The API client rejects non-loopback HTTP origins before attaching a key and rejects cross-origin request paths/redirects. Never add localStorage, sessionStorage, cookies, telemetry or third-party key transmission.
 - Core policy, tenant scope and authorization remain server-side. Retrieved text is untrusted data.
 - Active-memory review is advisory only. It never writes or authorizes a mutation.
 - Connection endpoints must be literal loopback HTTP URLs; the server enforces the restriction.
@@ -41,4 +43,5 @@ The health endpoint is public and does not prove that an API key is valid. Prote
 - `npm run build`: TypeScript check and Vite production build.
 - `npm test`: Vitest component tests with mocked API responses.
 - `npm run test:e2e`: Playwright Chromium smoke test at mobile width.
+- Identity regression tests cover key replacement/sign-out, a stale response after a newer query, and a pending tenant-A response after switching to tenant B. These tests are not evidence of backend tenant isolation.
 - These checks do not replace live backend or third-party host acceptance.

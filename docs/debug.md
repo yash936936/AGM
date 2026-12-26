@@ -1,3 +1,19 @@
+## DBG-014 — Dashboard retained private UI state across API identity changes — 2026-12-27
+
+**Task:** Execute the UI audit follow-up, Phase A reliability and identity.
+
+**Inspected:** `ui/src/App.tsx`, `ui/src/DashboardModules.tsx`, `ui/src/api.ts`, UI component tests, browser smoke test and the D-054/D-055 UI contracts. Source inspection only; no live API or two-user browser session was available.
+
+**Found:** The shell retained retrieval and entity-history results when the API key or base URL changed. Module-local state also survived credential changes while the same component instance remained mounted. Concurrent retrieval/history requests could complete out of order and replace newer results. The Overview status treated a successful public `/healthz` response as an authenticated/healthy connection even though that route does not validate the key. There was no top-level React error boundary.
+
+**Fixed in branch `ui/phase-a-identity-reliability` (verification pending):** Clear private results and errors on API identity changes; increment an identity generation so old requests cannot write into the new identity; ignore superseded retrieval/history responses; remount API-backed modules on identity changes; add explicit clear-key/sign-out; describe health as reachability only; add a global error boundary with a non-sensitive fallback; add regression tests for sign-out, credential changes, stale requests and tenant switching.
+
+**Verification:** NOT RUN locally. PR #70 exact-head GitHub Actions checks remain queued; no job has completed. Live two-user backend isolation, browser validation against real AGM data and cross-tab behavior remain unverified.
+
+**Residual risk:** Backend tenant isolation remains authoritative. This UI fix prevents stale display in this page instance; it does not prove server-side isolation or erase browser screenshots/history outside the running page.
+
+---
+
 # Debug log — AGM prototype
 
 ## DBG-013 — Dashboard frontend CI failures fixed — 2026-12-26

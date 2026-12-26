@@ -1,3 +1,15 @@
+## D-056 — Clear dashboard-private state when the local API identity changes — 2026-12-27
+
+**Decision:** Treat the configured loopback API URL and in-memory API key as the dashboard data identity. When either changes, immediately clear all displayed tenant-scoped retrieval/history data and remount API-backed modules so their local state is discarded. Ignore responses started under an earlier identity or superseded by a newer request. Provide an explicit clear-key/sign-out action. Keep API keys in component memory only. Label `/healthz` as API reachability, never as credential authentication. Add a top-level React error boundary whose fallback does not log or display retrieved memory content.
+
+**Why:** A browser can retain already-rendered tenant A data after the operator changes the key to tenant B, even when the backend correctly scopes every request. Older asynchronous responses can also finish after a newer request and overwrite current results. The public health route cannot validate credentials.
+
+**Limits:** This is client-side privacy hygiene, not a substitute for server-side tenant isolation or authentication. It does not add persistence, remote access, CORS, API routes, mutation authority, telemetry or dependencies. The UI remains loopback-only. Protected requests remain the only way to discover whether a key has the required scope.
+
+**Affects:** `ui/src/App.tsx`, `ui/src/main.tsx`, `ui/src/ErrorBoundary.tsx`, UI tests and UI documentation.
+
+---
+
 ## D-055 — Add automated UI component and browser tests
 
 **Decision:** Add Vitest with jsdom and React Testing Library for component/API-client tests, plus Playwright with Chromium for browser-level navigation and responsive-layout checks. Run the frontend build, component tests and browser tests in the UI GitHub Actions job. Keep browser tests on mocked REST responses; they must not require real user data, credentials or a live AGM service.

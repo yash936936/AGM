@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ApiError, checkHealth, fetchMemoryHistory, retrieveMemories, type ApiHealth, type MemoryHistoryItem, type RetrieveResponse } from "./api";
 import DashboardModules from "./DashboardModules";
 
@@ -33,20 +33,63 @@ function App() {
   const [historyItems, setHistoryItems] = useState<MemoryHistoryItem[] | null>(null);
   const [historyError, setHistoryError] = useState("");
   const [historyLoading, setHistoryLoading] = useState(false);
+  const [identityEpoch, setIdentityEpoch] = useState(0);
+  const identityVersion = useRef(0);
+  const connectRequest = useRef(0);
+  const searchRequest = useRef(0);
+  const historyRequest = useRef(0);
+
+  const clearPrivateState = () => {
+    identityVersion.current += 1;
+    setIdentityEpoch(identityVersion.current);
+    setResult(null);
+    setQuery("");
+    setHistoryEntity("");
+    setHistoryAttribute("");
+    setSearchError("");
+    setSearching(false);
+    setHistoryItems(null);
+    setHistoryError("");
+    setHistoryLoading(false);
+    setChecking(false);
+    setConnectionError("");
+  };
+
+  const updateBaseUrl = (value: string) => {
+    if (value !== baseUrl) clearPrivateState();
+    setBaseUrl(value);
+    setHealth(null);
+  };
+
+  const updateApiKey = (value: string) => {
+    if (value !== apiKey) clearPrivateState();
+    setApiKey(value);
+  };
+
+  const clearApiKey = () => {
+    clearPrivateState();
+    setApiKey("");
+    setPage("Overview");
+  };
 
   const connect = async () => {
+    const requestId = ++connectRequest.current;
+    const identity = identityVersion.current;
+
     setChecking(true);
     setConnectionError("");
     try {
       const normalized = baseUrl.trim().replace(/\/$/, "");
       const value = await checkHealth(normalized);
-      setBaseUrl(normalized);
+      if (requestId !== connectRequest.current || identity !== identityVersion.current) return;
+      if (normalized !== baseUrl) setBaseUrl(normalized);
       setHealth(value);
     } catch (error) {
+      if (requestId !== connectRequest.current || identity !== identityVersion.current) return;
       setHealth(null);
       setConnectionError(error instanceof Error ? error.message : "Connection failed.");
     } finally {
-      setChecking(false);
+      if (requestId === connectRequest.current && identity === identityVersion.current) setChecking(false);
     }
   };
 
@@ -62,15 +105,18 @@ function App() {
       setHistoryError("Add an AGM API key in the connection panel before browsing memory history.");
       return;
     }
+    const requestId = ++historyRequest.current;
+    const identity = identityVersion.current;
     setHistoryLoading(true);
     setHistoryError("");
     setHistoryItems(null);
     try {
-      setHistoryItems(await fetchMemoryHistory(baseUrl, apiKey, historyEntity.trim(), historyAttribute));
+      const items = await fetchMemoryHistory(baseUrl, apiKey, historyEntity.trim(), historyAttribute);
+      if (requestId === historyRequest.current && identity === identityVersion.current) setHistoryItems(items);
     } catch (error) {
-      setHistoryError(error instanceof ApiError ? error.message : "Could not load memory history.");
+      if (requestId === historyRequest.current && identity === identityVersion.current) setHistoryError(error instanceof ApiError ? error.message : "Could not load memory history.");
     } finally {
-      setHistoryLoading(false);
+      if (requestId === historyRequest.current && identity === identityVersion.current) setHistoryLoading(false);
     }
   };
 
@@ -80,17 +126,20 @@ function App() {
       setSearchError("Add an AGM API key in the connection panel before retrieving memories.");
       return;
     }
+    const requestId = ++searchRequest.current;
+    const identity = identityVersion.current;
     setSearching(true);
     setSearchError("");
     setResult(null);
     try {
-      setResult(await retrieveMemories(baseUrl, apiKey, {
+      const response = await retrieveMemories(baseUrl, apiKey, {
         query: query.trim(), k: 8, expand, include_contested: includeContested
-      }));
+      });
+      if (requestId === searchRequest.current && identity === identityVersion.current) setResult(response);
     } catch (error) {
-      setSearchError(error instanceof ApiError ? error.message : "Retrieval failed.");
+      if (requestId === searchRequest.current && identity === identityVersion.current) setSearchError(error instanceof ApiError ? error.message : "Retrieval failed.");
     } finally {
-      setSearching(false);
+      if (requestId === searchRequest.current && identity === identityVersion.current) setSearching(false);
     }
   };
 
@@ -127,7 +176,7 @@ function App() {
         <header className="topbar">
           <div className="breadcrumbs"><span>Workspace</span><b>/</b><strong>{page}</strong></div>
           <div className="top-actions">
-            <div className={health ? "connection-pill online" : "connection-pill offline"}><span />{health ? "API connected" : "API disconnected"}</div>
+            <div className={health ? "connection-pill online" : "connection-pill offline"}><span />{health ? "API reachable" : "API unavailable"}</div>
             <button className="icon-button" title="Refresh API status" onClick={() => void connect()}>↻</button>
             <div className="avatar">Y</div>
           </div>
@@ -148,14 +197,14 @@ function App() {
 
               <div className="section-title-row"><div><h2>System status</h2><p>Live checks from your local AGM API</p></div><button className="text-button" onClick={() => void connect()}>Refresh status ↻</button></div>
               <section className="status-grid">
-                <article className="status-card"><div className="card-top"><span className="metric-icon purple">⌘</span><span className={health ? "status-tag good" : "status-tag warn"}>{health ? "ONLINE" : "NOT CONNECTED"}</span></div><div className="metric-label">REST API</div><div className="metric-value">{health ? "Healthy" : "Awaiting connection"}</div><div className="metric-foot">{health ? `${health.service} · ${baseUrl}` : "Start AGM with agm serve-api"}</div></article>
+                <article className="status-card"><div className="card-top"><span className="metric-icon purple">⌘</span><span className={health ? "status-tag good" : "status-tag warn"}>{health ? "REACHABLE" : "NOT REACHABLE"}</span></div><div className="metric-label">REST API</div><div className="metric-value">{health ? "Reachable" : "Awaiting connection"}</div><div className="metric-foot">{health ? `${health.service} · ${baseUrl}` : "Start AGM with agm serve-api"}</div></article>
                 <article className="status-card"><div className="card-top"><span className="metric-icon blue">▤</span><span className="status-tag neutral">API READY</span></div><div className="metric-label">Memory store</div><div className="metric-value">SQLite core</div><div className="metric-foot">Event log with rebuildable views</div></article>
                 <article className="status-card"><div className="card-top"><span className="metric-icon amber">◇</span><span className="status-tag neutral">ENFORCED IN CORE</span></div><div className="metric-label">Privacy & trust</div><div className="metric-value">Scoped access</div><div className="metric-foot">Tenant isolation · trust tiers · quarantine</div></article>
                 <article className="status-card"><div className="card-top"><span className="metric-icon green">⌕</span><span className="status-tag neutral">AVAILABLE</span></div><div className="metric-label">Retrieval</div><div className="metric-value">Hybrid search</div><div className="metric-foot">Keyword · vector · optional graph expansion</div></article>
               </section>
 
               <div className="lower-grid">
-                <section className="panel connection-panel"><div className="panel-heading"><div><h3>Connect to AGM</h3><p>Use your local REST API endpoint.</p></div><span className="panel-icon">⌁</span></div><label htmlFor="api-base-url">API base URL</label><input id="api-base-url" value={baseUrl} onChange={event => setBaseUrl(event.target.value)} placeholder="http://127.0.0.1:8765" /><label htmlFor="api-key">API key <span className="optional">OPTIONAL FOR HEALTH CHECK</span></label><input id="api-key" type="password" value={apiKey} onChange={event => setApiKey(event.target.value)} placeholder="Paste your AGM API key" autoComplete="off" /><div className="form-foot"><span>Key is held in memory only.</span><button className="secondary-button" onClick={() => void connect()} disabled={checking}>{checking ? "Checking…" : "Check connection"}</button></div>{connectionError && <div className="inline-error">{connectionError}</div>}</section>
+                <section className="panel connection-panel"><div className="panel-heading"><div><h3>Connect to AGM</h3><p>Use your local REST API endpoint.</p></div><span className="panel-icon">⌁</span></div><label htmlFor="api-base-url">API base URL</label><input id="api-base-url" value={baseUrl} onChange={event => updateBaseUrl(event.target.value)} placeholder="http://127.0.0.1:8765" /><label htmlFor="api-key">API key <span className="optional">OPTIONAL FOR HEALTH CHECK</span></label><input id="api-key" type="password" value={apiKey} onChange={event => updateApiKey(event.target.value)} placeholder="Paste your AGM API key" autoComplete="off" /><div className="form-foot"><span>{apiKey ? "Key entered · not verified. Protected requests verify access." : "No API key entered. Health checks are public."}</span><div className="connection-controls"><button className="secondary-button" onClick={() => void connect()} disabled={checking}>{checking ? "Checking…" : "Check API health"}</button>{apiKey && <button className="secondary-button danger-button" onClick={clearApiKey}>Clear key / sign out</button>}</div></div>{connectionError && <div className="inline-error">{connectionError}</div>}</section>
                 <section className="panel quick-panel"><div className="panel-heading"><div><h3>Explore AGM</h3><p>Tools for inspecting memory behavior.</p></div></div>{navigation.slice(1, 5).map(item => <button className="quick-link" key={item.label} onClick={() => setPage(item.label)}><span className="quick-icon">{item.icon}</span><span>{item.label}</span><b>↗</b></button>)}</section>
               </div>
             </>
@@ -170,7 +219,7 @@ function App() {
               <div className="results-panel"><div className="results-heading"><div><h3>Retrieved context</h3><p>{result ? `${result.items.length} item(s) returned` : "Results will appear here"}</p></div>{result && <span className={result.abstain ? "status-tag warn" : "status-tag good"}>{result.abstain ? "ABSTAINED" : "ANSWERABLE"}</span>}</div>{result ? <><div className="route-summary"><span>Seeds <b>{result.route.seed_n}</b></span><span>Expanded <b>{result.route.expanded_n}</b></span><span>Graph <b>{result.route.expand_used ? "Used" : "Off"}</b></span></div>{result.abstain && <div className="abstain-note">AGM abstained{result.abstain_reason ? `: ${result.abstain_reason}` : "."}</div>}{result.items.map(item => <article className="memory-result" key={item.id}><div className="result-meta"><span>{item.kind}</span><span>{item.via ?? "seed"}</span>{item.trust_tier && <span>{item.trust_tier}</span>}</div><p>{item.text}</p><div className="result-footer"><span>{item.entity ? `${item.entity}${item.attribute ? ` · ${item.attribute}` : ""}` : "Unscoped memory"}</span><code>{item.id.slice(0, 12)}</code></div>{item.contested_with && <div className="contested-note">Conflict flagged: {item.contested_with}</div>}</article>)}<div className="untrusted-notice">◇ {result.notice}</div></> : <div className="empty-results"><div className="empty-symbol">⌕</div><strong>No retrieval run yet</strong><p>Enter a question to inspect the memories AGM selects and the route it takes.</p></div>}</div>
             </section>
           ) : (
-            <DashboardModules page={page as "Active memory" | "Sessions" | "Event timeline" | "Connections" | "Graph explorer"} baseUrl={baseUrl} apiKey={apiKey} />
+            <DashboardModules key={identityEpoch} page={page as "Active memory" | "Sessions" | "Event timeline" | "Connections" | "Graph explorer"} baseUrl={baseUrl} apiKey={apiKey} />
           )}
           <footer className="footer"><span>AGM · Adaptive Graph Memory</span><span>Local-first · Loopback only</span></footer>
         </div>

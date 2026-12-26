@@ -1,5 +1,29 @@
 # Status log — AGM prototype
 
+## 2026-12-27 — Execute UI audit follow-up, Phase A reliability and identity
+
+**Task ledger (run `docs/script.md`):**
+- UI-A1 identity lifecycle and explicit sign-out: **in progress**; implementation committed to `ui/phase-a-identity-reliability`.
+- UI-A2 credential-change cleanup and module reset: **in progress**; implementation committed, exact-head CI pending.
+- UI-A3 stale request protection: **in progress**; shell request generations and latest-request guards added; regression tests added.
+- UI-A4 global error boundary: **in progress**; non-sensitive fallback added.
+- UI-A5 connection-state accuracy: **in progress**; public health is labelled reachability only, credential validation is explicitly separate.
+- UI-A6 two-user regression coverage: **in progress**; mocked tenant-switch test added. This does not prove backend tenant isolation.
+- UI-B existing workflows: **deferred** until Phase A exact-head checks pass. Existing memory write/supersede/delete, session create/list/close and handoff save/resume/readback routes are available for UI integration. There is no packet-list route; D-044 keeps active proposal execution library-only.
+- UI-C raw event and full graph explorer: **blocked** on new frozen REST contracts and a decision; current API exposes entity history and retrieval-derived graph data only.
+- UI-D actual model-turn integration and memory mutation: **blocked** by D-044's read-only REST boundary and model-agnostic architecture; requires an owner-approved decision and host authorization design.
+- UI-E real-data, accessibility, monitoring and deployment acceptance: **deferred/blocked**; real cases and independent security reviewer are owner prerequisites, while real-host deployment remains behind G2.
+
+**Changed:** `ui/src/App.tsx`, `ui/src/main.tsx`, new `ui/src/ErrorBoundary.tsx`, new `ui/src/App.test.tsx`, `ui/src/styles.css`, `docs/decisions.md` (D-056), `docs/debug.md` (DBG-014), `docs/components/ui.md`, `docs/STATE.md`, `docs/BUILD-PLAN.md`, `docs/ROADMAP.md`.
+
+**Verification:** NOT RUN locally because repository command execution is not available in this session. PR #70 is open; exact-head GitHub Actions checks remain queued with no completed jobs. The Vercel status check failed with a build-rate-limit response, so no preview deployment is available from this run. Do not treat source edits or mocked tests as passed evidence. Live backend/two-user isolation, real-history performance, accessibility audit and real-host testing remain unverified.
+
+**Safety:** no backend route, REST contract, CORS rule, non-loopback binding, persistent browser storage, telemetry or dependency was added. D-044 remains intact. The health endpoint remains public and is not treated as authentication.
+
+**Next:** inspect the latest PR #70 run when GitHub Actions starts; review the UI build, Vitest, Playwright and eight-job Python matrix. Disposition the external Vercel build-rate-limit separately. Fix any failures before considering Phase A passed.
+
+---
+
 ## 2026-12-26 — Merge dashboard PR and deploy the static frontend
 
 **Task ledger (run `docs/script.md`):**
