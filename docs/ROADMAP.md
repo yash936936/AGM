@@ -1,6 +1,6 @@
 # AGM roadmap: v0.7 → v1.0
 
-Updated 2026-11-19 (Phase 0 progress; roadmap scope and acceptance criteria retained). Supersedes earlier roadmaps (old M0–M4 and phase lists live in git tag `archive/pre-cleanup-main`).
+Updated 2026-12-27 (UI follow-up phases added; core roadmap gates retained). Supersedes earlier roadmaps (old M0–M4 and phase lists live in git tag `archive/pre-cleanup-main`).
 
 **Effort:** S ≤ 1 day, M 2–4 days, L 1–2 weeks of focused work. **Calendar** (rough, depends on your hours): at ~10 focused hours a week, double the day counts; full-time, they hold. These are estimates, not commitments.
 
@@ -12,6 +12,21 @@ Updated 2026-11-19 (Phase 0 progress; roadmap scope and acceptance criteria reta
 - **Evidence so far (synthetic only):** the v3 labelled benchmark and post-hoc iterative-flat comparison remain synthetic diagnostics, not real-use evidence. The graph hypothesis is not established; see the benchmark reports and D-007. D-046 to D-048 address contested handling, entity-hint expansion and wording-independent relation-following. Batch 1 retrieval changes are on `main` (`b5b6e73`, `77ec098`, `d7816d9`); exact-head run #781 passed all eight Ubuntu/Windows Python 3.11–3.14 jobs. The paired benchmark was skipped on that push event. The last paired synthetic result on `c6e9eb7` recorded 50.7% unanswerable correctness, below the ≥0.80 criterion. Batch 1 is NOT ACCEPTED; final-head paired evidence and the unanswerable gap remain open (DBG-010, DBG-012).
 - **Not done:** real-history evidence (R2.2–R2.4); answer-slot wording, abstention and near-duplicate entity handling (R2.6f/c/d); independent security review; remote access; real third-party host validation; scalable vector search; release packaging.
 - **Known unknown:** one Windows/Python 3.13 CI failure (#641) was never diagnosed; the next run on the same code passed. Treat as a possibly flaky test until proven otherwise (R0.1).
+
+## UI follow-up phases (owner request, 2026-12-27)
+
+The original dashboard delivery under D-054/D-055 is complete. The following phases are a separate reliability/completion workstream. They do not authorize changes to frozen REST contracts or the local-only security boundary.
+
+| Phase | Scope | Current status | Exit evidence |
+|---|---|---|---|
+| A — Reliability and identity | Identity lifecycle, credential-change cleanup, stale-request protection, global error boundary, accurate connection state, two-user regression tests | Implementation in `ui/phase-a-identity-reliability`; CI pending, therefore not accepted | Exact-head UI build/component/browser tests and Python matrix pass; tenant A data never reappears after switching to B. Backend isolation remains a separate server-side test. |
+| B — Existing workflows | Memory detail/CRUD where supported by current routes, session lifecycle, persistent handoff packet browsing if supported, approval and clearer error/empty states | Not started; do not invent endpoints. D-044 keeps REST proposal review advisory and read-only. | Supported workflows complete end to end with explicit pending/success/failure/recovery states. |
+| C — Memory visualization | Raw event explorer, actual graph nodes/edges, provenance navigation, filters and pagination | Blocked on API capability/contracts and an accepted decision. Existing history is an entity projection; graph UI is retrieval-derived. | UI inspects event and graph structures returned by a documented, tenant-scoped API. |
+| D — Agent integration | Pre-answer context, post-answer analysis, approved mutation and real-agent handoff | Blocked on owner-approved architecture/authorization decision. AGM is model-agnostic and D-044 deliberately exposes read-only context/review routes. | Actual host integration with explicit user authorization, audit and end-to-end host acceptance. |
+| E — Scale and operations | Real-data performance, accessibility, monitoring, real-host testing and reviewed deployment | Partly deferred; real histories and independent security reviewer are owner prerequisites. Remote deployment remains behind G2. | Reproducible real-workload evidence, accessibility checks, redacted monitoring, two-host validation and G2 sign-off. |
+
+**Non-goals until separately approved:** public backend deployment, remote binding, CORS expansion, LLM calls from AGM, REST mutation execution for active-memory proposals, raw memory event payload exposure, new dependencies, or weakening tenant/scope enforcement.
+
 
 ## 2. The question that decides the plan
 
