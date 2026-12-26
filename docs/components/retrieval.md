@@ -6,7 +6,7 @@
 - `src/agm/store.py` (`MemoryStore.retrieve`): the flat baseline: embed the query, seed from FTS5 plus vector similarity under tenant, project, time and trust filters.
 - `src/agm/retrieve.py` (`graph_retrieve`): bounded graph expansion on top of the flat seeds, then validity filter, ranking, sufficiency check (widen once, else abstain).
 - `src/agm/embed.py`: `Embedder` interface and `HashEmbedder`, a deterministic, dependency-light feature-hashing embedder. A real sentence embedder is only available in `eval/spacy_embedder.py`; making one a package extra is item R2.1 and needs a decision entry first (AGENTS.md invariant 10).
-- `src/agm/db.py`: scope-first indexes for tenant/project/status retrieval, fact/attribute lookups, event scans, alias resolution and typed graph traversal (D-057).
+- `src/agm/db.py`: scope-first indexes for tenant/project/status retrieval, fact/attribute lookups, event scans, alias resolution and typed graph traversal (D-059).
 
 **Current rules**
 - Contested candidates are withheld by default in flat and graph mode; the current fact carries `contested_with`. `include_contested` returns both, each flagged (D-046).
@@ -18,7 +18,7 @@
 **Known open defects:** answer-slot priority depends on attribute wording (R2.6f); abstention rarely fires (R2.6c); near-duplicate names leak (R2.6d). See `debug.md` DBG-007.
 
 **Tests:** `test_retrieve.py`, `test_entity_hint_expansion.py`, `test_relation_wording.py`, `test_labelled_v3.py`, `test_iterative_baseline.py`.
-**Decisions:** D-006, D-046, D-047, D-048, D-052, D-057.
+**Decisions:** D-006, D-046, D-047, D-048, D-052, D-059.
 
 ---
 **Next:** Return to [`context.md`](../../context.md) before starting a new task —

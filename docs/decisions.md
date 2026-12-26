@@ -1,4 +1,4 @@
-## D-057 — Add scope-first indexes and restrict alias reads to eligible retrieval entities — 2026-12-27
+## D-059 — Add scope-first indexes and restrict alias reads to eligible retrieval entities — 2026-12-27
 
 **Decision:** Add SQLite indexes for tenant/project/status/event retrieval, scoped entity/attribute and fact/writer lookups, tenant/type event scans, reverse entity-alias lookup, and directional typed-edge traversal. During retrieval feature extraction and entity mention resolution, load aliases only for entity IDs present in the already tenant/project/lifecycle-filtered candidate rows.
 

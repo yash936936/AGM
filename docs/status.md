@@ -9,7 +9,7 @@
 - RET-E feedback learning: **deferred**; no persisted feedback event contract exists. Needs a separate design and decision after baseline instrumentation.
 - RET-F acceptance: **pending** exact-head CI, focused tests, paired benchmark and scale profiling. Real-history acceptance requires the owner's private 20–40 consented cases.
 
-**Changed:** `src/agm/db.py`, `src/agm/retrieve.py`, `tests/test_store.py`, `docs/decisions.md` (D-057), `docs/debug.md` (DBG-015), `docs/components/retrieval.md`.
+**Changed:** `src/agm/db.py`, `src/agm/retrieve.py`, `tests/test_store.py`, `docs/decisions.md` (D-059), `docs/debug.md` (DBG-015), `docs/components/retrieval.md`.
 
 **Verification:** NOT RUN in this session. The task-specific branch is `retrieval/latency-accuracy-persistence`, based on `9ddc443a617577291dee0c636cd27e97e9259c6d`. No local commands were run. No latency/accuracy gain is claimed. PR and exact-head CI are the next verification step.
 
