@@ -16,7 +16,7 @@ type Props = {
 };
 
 function canonicalEntity(value: string): string {
-  return value.trim().toLowerCase().replace(/\\s+/g, " ");
+  return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 function errorMessage(error: unknown): string {
