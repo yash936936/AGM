@@ -1,3 +1,19 @@
+## DBG-015 — Retrieval repeatedly scanned unrelated entity aliases — 2026-12-27
+
+**Task:** First latency-optimization loop for the retrieval/persistence improvement request.
+
+**Inspected:** `src/agm/retrieve.py` alias loading in `_query_features()` and `_mentioned_entity_ids()`; `src/agm/db.py` schema indexes; retrieval component guide. Source inspection only; no timing or query-plan measurements have been run.
+
+**Found:** Both retrieval alias lookups selected every alias for the tenant, including entities outside the current project and outside the eligible candidate set. This repeated unrelated work on each query. Several recurring scope-first retrieval, event, alias and edge predicates also lacked matching composite indexes.
+
+**Changed:** Restrict both alias reads to the distinct entity IDs already present in eligible rows. Add scope-first SQLite indexes as derived-view indexes during normal schema bootstrap. Add a schema regression test asserting all expected indexes exist.
+
+**Verification:** NOT RUN. Exact-head GitHub Actions is required; no performance improvement is claimed until paired measurements and query-plan inspection are captured. Index storage/write overhead is also unmeasured.
+
+**Residual risk:** Exact vector retrieval still scans eligible embeddings; ANN remains unimplemented. Batch corroboration still reads tenant-level corroboration/revocation evidence. Large-store scale targets and real-history acceptance remain open.
+
+---
+
 ## DBG-014 — Dashboard retained private UI state across API identity changes — 2026-12-27
 
 **Task:** Execute the UI audit follow-up, Phase A reliability and identity.
