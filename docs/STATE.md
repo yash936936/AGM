@@ -14,7 +14,7 @@ Branch: `ui/phase-a-identity-reliability`.
 
 - Phase A implementation added: private UI state clears when the API URL/key changes; API-backed modules remount; stale retrieval/history responses are ignored; explicit clear-key/sign-out; health status now means reachability only; global render error boundary; identity and stale-response regression tests.
 - Phase A verification: **NOT RUN locally**. PR #70 is open; exact-head GitHub Actions checks remain queued with no completed jobs. The Vercel status check returned a build-rate-limit failure; no preview deployment is available from this run. The two-user backend isolation test and real-data browser test remain unverified.
-- Phases B–E are not accepted. Memory mutation/approval must respect D-044; raw event and full graph inspection need API contracts; automatic model-turn integration conflicts with the model-agnostic/read-only REST boundary; real-history testing and independent security review require owner actions.
+- Phases B–E are not accepted. Phase B can use existing memory write/supersede/delete, session create/list/close and handoff save/resume/readback routes after Phase A passes; no handoff packet-list route exists, and active proposal execution remains library-only under D-044. Raw event/full graph inspection need API contracts; automatic model-turn integration needs an owner-approved architecture; real-history testing and independent security review require owner actions.
 
 ## Batch 1 and evidence gates
 
