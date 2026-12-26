@@ -10,6 +10,7 @@ One guide per area. Read the guide before changing the area; each lists files, b
 | [interfaces.md](interfaces.md) | `api.py`, `client.py`, `cli.py`, `cli_client.py`, `config.py`, `agent_keys.py`, `hub_state.py`, `local_hub.py`, `diagnostics.py` |
 | [handoff-and-active-memory.md](handoff-and-active-memory.md) | `handoff.py`, `active_memory*.py`, `turn_loop.py`, `reference_host.py` |
 | [evaluation.md](evaluation.md) | `eval/`, `scripts/`, `tests/`, `examples/` |
+| [ui.md](ui.md) | `ui/` standalone React + TypeScript dashboard |
 
 Keep these in step with the code: when a change adds, removes or renames a file, update the table and the guide in the same patch.
 

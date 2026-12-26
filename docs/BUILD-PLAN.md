@@ -14,9 +14,13 @@ Rule that shapes the order: **evidence before features.** The graph has not beat
 | 4 | Security hardening | 3 wks | threat model, isolation matrix, audit log | external review (R3.5) |
 | 5 | Remote deploy + host acceptance | 2–3 wks | **v0.9** | **G2** |
 | 6 | Release | 2 wks | **v1.0** | four release gates |
-| 7 | Only if demanded | n/a | MCP shim, teams, UI | triggers in ROADMAP R6 |
+| 7 | Optional integrations | n/a | MCP shim, teams | triggers in ROADMAP R6 |
 
-Total roughly 14–17 weeks at ~10 h/week of your time. Batches 2 and 4/5 depend on things only you can do (cases, a reviewer, a deploy account).
+The UI is now an owner-prioritized parallel workstream under D-054, ahead of the remaining roadmap batches. Total roadmap timing excludes this UI work. Batches 2 and 4/5 depend on things only you can do (cases, a reviewer, a deploy account).
+
+## Owner-prioritized UI workstream (D-054)
+
+The separate React + TypeScript dashboard is implemented under `ui/`. Completed scope: responsive shell, local API health and in-memory key entry, Memory Explorer, Retrieval Lab, Active Memory context/review, Sessions/Handoff, entity-history Timeline, Connections/permissions and retrieval-derived Graph Explorer. Exact-head PR run #901 passed the frontend type-check/build, Vitest component tests, Chromium responsive browser test and all eight Python OS/version jobs. The retrieval benchmark was skipped and remains a separate acceptance gate. The Vercel static preview is READY; it cannot reach the local loopback API and does not change G2. The UI does not change frozen REST contracts or core policy. See `docs/components/ui.md`.
 
 ## Batch scopes
 

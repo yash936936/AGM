@@ -1,5 +1,17 @@
 # Debug log — AGM prototype
 
+## DBG-013 — Dashboard frontend CI failures fixed — 2026-12-26
+
+**Task:** Complete and verify the D-054 dashboard and D-055 component/browser test workflow on PR #68.
+
+**Tested:** Exact-head run #894 found a TypeScript `noUnusedParameters` failure from an unused mocked-fetch callback argument. Run #895 exposed Vitest's default discovery of the Playwright spec and brittle component assertions (URL object compared as text and duplicate session text selectors). Run #899 passed the frontend build and component tests but the Chromium test timed out because the Overview API-key input was not associated with its visible label. All fixes were verified on exact-head PR run [#901](https://github.com/yash936936/AGM/actions/runs/51985027996): frontend build, Vitest, Chromium responsive browser test and all eight Python OS/version jobs passed. Push run #900 on the same commit also passed.
+
+**Found:** The failures were test configuration/assertion and accessible-label defects, not a backend/API regression.
+
+**Fixed:** Removed the unused callback parameter; limited Vitest discovery to `src/**/*.test.{ts,tsx}`; converted URL arguments to strings in assertions; selected session controls by accessible button role; and associated the API base URL and API-key labels with their inputs using `htmlFor`/IDs.
+
+**Limits:** The retrieval benchmark was skipped because the PR did not carry the `retrieval-benchmark` label. No benchmark acceptance is claimed. The browser test uses mocked REST responses and proves the frontend only, not live-host acceptance.
+
 ## DBG-012 — Graph location answer-slot mapping diverged from flat retrieval — 2026-11-20
 **Task:** Resolve the two historical-location failures in CI run #780.
 **Tested:** Run #780 on `77ec098`: all eight Ubuntu/Windows Python 3.11–3.14 jobs failed the same two tests, `test_as_of_filter_applies_to_graph_expansion` and `test_as_of_before_correction_returns_old_value`; each job reported 322 passed and 2 failed. The query's `location` intent was mapped to `region` in graph retrieval, so no matching answer-slot evidence was found. Changed `src/agm/retrieve.py` in `d7816d9` to separate `location` from `region`, matching flat retrieval. Exact-head run #781 passed all eight jobs. The paired benchmark was skipped on the push event and remains outstanding.
