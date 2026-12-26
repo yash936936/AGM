@@ -10,5 +10,5 @@
 
 
 /* Identity and failure recovery */
-.connection-controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.fatal-error{min-height:100vh;display:grid;place-items:center;padding:24px}.fatal-error .panel{max-width:520px;padding:28px}.fatal-error h1{font-size:20px;margin:0 0 10px}.fatal-error p{font-size:12px;line-height:1.7;color:#9aa8ba;margin:0 0 18px}.danger-button{color:#ffb4bd;border-color:#63404a}
+.connection-controls{display:flex;gap:7px;flex-wrap:wrap;justify-content:flex-end}.fatal-error{min-height:100vh;display:grid;place-items:center;padding:24px}.fatal-error .panel{max-width:520px;padding:28px}.fatal-error h1{font-size:20px;margin:0 0 10px}.fatal-error p{font-size:12px;line-height:1.7;color:#9aa8ba;margin:0 0 18px}
 @media(max-width:640px){.form-foot{align-items:flex-start;flex-direction:column;gap:10px}.connection-controls{width:100%;justify-content:flex-start}.connection-controls button{flex:1}}
