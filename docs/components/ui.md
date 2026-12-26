@@ -11,8 +11,15 @@
 - `ui/src/App.test.tsx`: identity-change, sign-out, stale-request and tenant-switch regression tests.
 - `ui/src/DashboardModules.tsx`: active-memory context/review, sessions/handoff, entity-history timeline, connection administration and retrieval-derived graph explorer.
 - `ui/src/styles.css`: dashboard layout and responsive styling.
+- `ui/src/design-tokens.css`: exported xAI-inspired design tokens, including shared translucent ink variants.
+- `ui/src/xai-theme.css`: xAI-inspired visual theme loaded after the base stylesheet.
+- Repository-root `DESIGN.md`: visual design specification and local font substitutions.
 - `ui/src/DashboardModules.test.tsx`: mocked API/component tests.
 - `ui/e2e/dashboard.spec.ts`: Chromium responsive browser smoke tests for mobile navigation, viewport overflow, semantic landmarks, labelled controls and keyboard focus.
+
+## Visual system
+
+Use the near-black canvas, white and muted text, restrained orange emphasis, hairline borders, flat charcoal cards and pill-shaped controls defined by `DESIGN.md`. Use the CSS variables in `ui/src/design-tokens.css`; apply the theme through `ui/src/xai-theme.css`. Inter and system monospace are local fallbacks. Do not add remote font imports.
 
 ## Behaviour and contracts
 

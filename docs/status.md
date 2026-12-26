@@ -1,3 +1,13 @@
+## 2026-12-27 — Fix xAI theme review findings
+
+**Did:** added shared translucent ink tokens to `DESIGN.md` and `ui/src/design-tokens.css`; replaced hard-coded alpha colors in `ui/src/xai-theme.css`; aligned the fixed sidebar and main-content offset at 761–1100px; and added a Playwright geometry assertion for the tablet layout. Recorded D-061 and DBG-018.
+
+**Verification:** NOT RUN locally. The exact-head PR CI and Chromium responsive test are pending. Existing mocked browser checks do not prove live API or real-host acceptance.
+
+**Next:** inspect the exact-head UI build, component tests, Chromium test and Python matrix after the latest branch update.
+
+---
+
 ## 2026-12-27 — Close Phase B review findings and refresh PR acceptance state
 
 **Task ledger (run `docs/script.md`):**
@@ -11,7 +21,7 @@
 
 **Changed:** `ui/src/MemoryEditor.tsx`, `ui/src/MemoryEditor.test.tsx`, D-060, DBG-017 and the UI state/status records.
 
-**PR queue:** #70 is merged. #71 is open with exact-head CI queued. #72 is stacked on #71 and must be rebased after #71 merges before fresh exact-head validation. #73 is open at `21b08e09`; PR run #1032 and push run #1031 are queued, including the retrieval benchmark in the PR run. Review requests have been refreshed for the latest heads.
+**PR queue:** #70 is merged. #71 is open with exact-head CI queued. #72 is rebased onto the latest #71 head; fresh exact-head CI is pending. #73 is open at `21b08e09`; PR run #1032 and push run #1031 are queued, including the retrieval benchmark in the PR run. Review requests have been refreshed for the latest heads.
 
 **Verification:** No local Python, npm, Vitest or Playwright commands were run. Do not mark CI as passed while jobs are queued. Old duplicate runs #974, #966 and #965 have completed, and main run #986 has completed. The workflow trigger/concurrency correction is in PR #71 and is not active on main until that PR merges.
 

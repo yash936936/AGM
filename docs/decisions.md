@@ -1,3 +1,15 @@
+## D-061 — Keep xAI theme overlays tokenized and responsive offsets aligned — 2026-12-27
+
+**Decision:** Define translucent white overlay variants in the design specification and exported CSS token sheet. Theme surfaces, outlines and focus states must reference those tokens instead of hard-coded alpha colors. At tablet widths from 761px through 1100px, the fixed sidebar width and main-content left offset must remain equal; keep a browser regression assertion at 768px.
+
+**Why:** Hard-coded alpha colors bypass the design token source of truth, and the 248px theme sidebar overlaid content whose base responsive offset was 215px.
+
+**Limits:** Visual-only. This does not change dashboard information architecture, API behavior, memory policy, credential handling, or loopback-only boundaries.
+
+**Affects:** `DESIGN.md`, `ui/src/design-tokens.css`, `ui/src/xai-theme.css`, `ui/e2e/dashboard.spec.ts`.
+
+---
+
 ## D-060 — Prevent dashboard writes from silently replacing an existing fact — 2026-12-27
 
 **Decision:** Before enabling a new fact write, the dashboard must have loaded the current entity history. If a non-contested, current fact exists for the same canonical entity and attribute with a different value, block the direct write and require the operator to select the existing record, use the dedicated supersede operation, and enter a reason. Keep the backend API and event model unchanged.
@@ -7,6 +19,18 @@
 **Limits:** This is a dashboard workflow guard, not a replacement for server-side scopes, tenant checks, sanitization, event-first persistence or replay. The UI must fail closed when current entity history has not loaded. Existing direct API callers retain the documented backend semantics.
 
 **Affects:** `ui/src/MemoryEditor.tsx`, `ui/src/MemoryEditor.test.tsx` and the UI guide.
+
+---
+
+## D-058 — Adopt the xAI-inspired visual system for the AGM dashboard — 2026-12-27
+
+**Decision:** Restyle the existing React dashboard using the xAI design system retrieved from GetDesign. Store the reference as repository-root `DESIGN.md`, export CSS variables to `ui/src/design-tokens.css`, and apply them through a dedicated `ui/src/xai-theme.css` imported after the existing dashboard stylesheet. Use a near-black canvas, white and muted body text, restrained accent colors, Geist Mono/system-monospace uppercase labels, hairline borders, flat charcoal cards, 8 px card/input corners and pill-shaped controls.
+
+**Why:** The current dashboard uses a purple/blue SaaS visual language that does not match the requested xAI reference. A separate theme layer preserves the existing layout and behavior while making the visual change easy to review or revert.
+
+**Limits:** This is a visual-only change. Preserve existing navigation, product copy, API calls, React state, identity clearing, loopback-only key handling, accessibility labels and backend contracts. Universal Sans and Geist Mono are not bundled; use Inter and the system monospace stack as documented substitutes. No remote font loading, new dependency, API route, persistence, telemetry, CORS or remote binding is added.
+
+**Affects:** `DESIGN.md`, `AGENTS.md`, `ui/src/design-tokens.css`, `ui/src/xai-theme.css`, `ui/src/main.tsx`, dashboard UI documentation and status.
 
 ---
 

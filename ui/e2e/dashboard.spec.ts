@@ -40,9 +40,14 @@ test("dashboard landmarks, labels and navigation remain usable across viewports"
     await page.setViewportSize(viewport);
     const dimensions = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth
+      client: document.documentElement.clientWidth,
+      sidebarRight: document.querySelector<HTMLElement>(".sidebar")?.getBoundingClientRect().right ?? -1,
+      mainLeft: document.querySelector<HTMLElement>(".main-area")?.getBoundingClientRect().left ?? -1
     }));
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
+    if (viewport.width > 760 && viewport.width <= 1100) {
+      expect(Math.abs(dimensions.sidebarRight - dimensions.mainLeft)).toBeLessThanOrEqual(1);
+    }
   }
 
   await page.keyboard.press("Tab");

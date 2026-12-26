@@ -6,17 +6,21 @@ Last updated 2026-12-27. Entry point: [context.md](../context.md).
 
 AGM remains a v0.7.x local-only prototype. PR #68 is merged as `d1dbf58`; PR #70 is merged as `9ddc443`. The dashboard is a static frontend for the loopback-only API. Vercel hosting does not make the local API remotely reachable and does not pass G2.
 
+## UI visual design
+
+The dashboard follows the xAI-inspired specification in repository-root `DESIGN.md`. Exported CSS variables live in `ui/src/design-tokens.css`; `ui/src/xai-theme.css` loads after the base stylesheet. Inter and system monospace are the documented local fallbacks. No remote font requests are made.
+
 ## UI follow-up PRs
 
 | PR | Scope | Current head | CI |
 |---|---|---|---|
-| #71 | Phase B memory lifecycle workflows and CI trigger/concurrency correction | latest Phase B branch head | Run #1033 queued; not verified |
-| #72 | xAI-inspired dashboard design system, stacked on #71 | latest xAI branch head | Run #1034 queued; not verified |
+| #71 | Phase B memory lifecycle workflows and CI trigger/concurrency correction | latest Phase B branch head | Exact-head CI queued; not verified |
+| #72 | xAI-inspired dashboard design system, stacked on #71 | rebased on latest #71 head | Exact-head CI pending; not verified |
 | #73 | Scoped retrieval reads and SQLite indexes | `21b08e09` | PR run #1032 and push run #1031 queued; benchmark pending |
 
 - Phase A (#70): merged. Exact-head run #945 passed eight Python jobs and ui-build. Live two-user backend isolation remains unverified.
 - Phase B (#71): implemented against existing REST contracts. Writes require loaded entity history and cannot silently replace a current same-entity/attribute fact with a different value. Corrections use the reason-required supersede operation. Session/handoff save, resume and readback exist; no packet-list route exists. D-044 keeps proposal review advisory.
-- xAI design (#72): near-black/monochrome theme and token sheet implemented. Tablet alignment and translucent-color token review findings are fixed in the branch; exact-head CI and browser validation remain pending.
+- xAI design (#72): near-black/monochrome theme and token sheet implemented. Translucent colors use named tokens, tablet sidebar/content offsets align, and Playwright asserts their geometry. Exact-head CI and browser validation remain pending.
 - Retrieval (#73): scope-first indexes and tenant-scoped alias reads are implemented. Cross-tenant alias regression coverage is added and review threads are resolved. No latency, recall or storage improvement is claimed until comparable measurements run.
 
 ## UI contracts and blockers
