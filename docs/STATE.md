@@ -14,7 +14,7 @@ Branch: `retrieval/latency-accuracy-persistence`.
 
 - RET-A1: added scope-first SQLite indexes for tenant/project/status node retrieval, fact/attribute lookups, tenant/type event scans, reverse alias lookup and directional typed-edge traversal.
 - RET-A2: retrieval alias scans now load only aliases for entity IDs in the already eligible candidate rows.
-- D-059 and DBG-015 record the rationale and source finding. A schema regression test asserts the indexes exist.
+- D-059 and DBG-015 record the rationale and source finding. Schema bootstrap tests and a cross-tenant alias regression test (covering mention detection and lexical relevance) are now present; exact-head CI remains pending.
 - Exact-head CI: queued in run #1022 on `d585fdc6a194b0bff87111df0e25f38f4ca1e210`; all eight Python matrix jobs, UI build and retrieval benchmark remained queued at last inspection. No job has completed. Earlier runs #1010 and #1012 target older heads and are not acceptance evidence. No latency or accuracy improvement is claimed. Index storage/write overhead and query-plan selection remain unmeasured.
 - Exact vector search still scans eligible tenant/project embeddings. ANN is deferred until a reproducible 10k/100k/1M baseline establishes the need and a dependency/architecture decision is accepted.
 - Ranking/abstention calibration is deferred until the frozen paired benchmark and held-out evaluation are available. Do not tune against held-out cases.
