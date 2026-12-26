@@ -16,11 +16,11 @@
 
 **Changed:** `ui/src/App.tsx`, `ui/src/main.tsx`, new `ui/src/ErrorBoundary.tsx`, new `ui/src/App.test.tsx`, `ui/src/styles.css`, `docs/decisions.md` (D-056), `docs/debug.md` (DBG-014), `docs/components/ui.md`, `docs/STATE.md`, `docs/BUILD-PLAN.md`, `docs/ROADMAP.md`.
 
-**Verification:** NOT RUN locally because repository command execution is not available in this session. PR #70 is open and exact-head run [#926](https://github.com/yash936936/AGM/actions/runs/52002844422) is queued; no job has completed yet. Do not treat source edits or mocked tests as passed evidence. Live backend/two-user isolation, real-history performance, accessibility audit and real-host testing remain unverified.
+**Verification:** NOT RUN locally because repository command execution is not available in this session. PR #70 is open; exact-head GitHub Actions checks remain queued with no completed jobs. The Vercel status check failed with a build-rate-limit response, so no preview deployment is available from this run. Do not treat source edits or mocked tests as passed evidence. Live backend/two-user isolation, real-history performance, accessibility audit and real-host testing remain unverified.
 
 **Safety:** no backend route, REST contract, CORS rule, non-loopback binding, persistent browser storage, telemetry or dependency was added. D-044 remains intact. The health endpoint remains public and is not treated as authentication.
 
-**Next:** inspect PR #70 run #926 as jobs start; review the UI build, Vitest, Playwright and eight-job Python matrix. Fix any failures before considering Phase A passed.
+**Next:** inspect the latest PR #70 run when GitHub Actions starts; review the UI build, Vitest, Playwright and eight-job Python matrix. Disposition the external Vercel build-rate-limit separately. Fix any failures before considering Phase A passed.
 
 ---
 
