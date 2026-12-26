@@ -101,7 +101,7 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
   };
 
   const remove = async (item: MemoryHistoryItem) => {
-    if (!window.confirm("Permanently delete this active memory? This hard-purges its content and derived data and cannot be undone.")) return;
+    if (!window.confirm("Permanently delete this memory record? This hard-purges its content and derived data and cannot be undone.")) return;
     setBusy(true);
     setError("");
     setNotice("");
@@ -135,7 +135,7 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
       </button>
 
       {historyItems && historyItems.length > 0 && <div className="memory-actions-list">
-        <h3>Existing active facts</h3>
+        <h3>Current fact records</h3>
         {historyItems.filter(item => !item.valid_to && item.kind === "fact" && canonicalEntity(item.entity ?? "") === canonicalEntity(entity)).map(item => (
           <article className="memory-action-row" key={item.id}>
             <div><strong>{item.entity} · {item.attribute}</strong><p>{item.text}</p><code>{item.id}</code></div>

@@ -47,7 +47,7 @@ describe("memory lifecycle editor", () => {
 
     const writeCall = fetchMock.mock.calls.find(call => String(call[0]).endsWith("/v1/memory") && call[1]?.method === "POST");
     expect(JSON.parse(String(writeCall?.[1]?.body))).toMatchObject({
-      kind: "fact", entity: "atlas", attribute: "owner", value: "Mira", text: "Mira owns Atlas"
+      kind: "fact", entity: "Atlas", attribute: "owner", value: "Mira", text: "Mira owns Atlas"
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Correct / supersede" }));
