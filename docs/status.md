@@ -9,7 +9,7 @@
 - UI-A4 global error boundary: **in progress**; non-sensitive fallback added.
 - UI-A5 connection-state accuracy: **in progress**; public health is labelled reachability only, credential validation is explicitly separate.
 - UI-A6 two-user regression coverage: **in progress**; mocked tenant-switch test added. This does not prove backend tenant isolation.
-- UI-B existing workflows: **deferred** until Phase A exact-head checks pass; no unsupported CRUD, packet-library or mutation route was invented.
+- UI-B existing workflows: **deferred** until Phase A exact-head checks pass. Existing memory write/supersede/delete, session create/list/close and handoff save/resume/readback routes are available for UI integration. There is no packet-list route; D-044 keeps active proposal execution library-only.
 - UI-C raw event and full graph explorer: **blocked** on new frozen REST contracts and a decision; current API exposes entity history and retrieval-derived graph data only.
 - UI-D actual model-turn integration and memory mutation: **blocked** by D-044's read-only REST boundary and model-agnostic architecture; requires an owner-approved decision and host authorization design.
 - UI-E real-data, accessibility, monitoring and deployment acceptance: **deferred/blocked**; real cases and independent security reviewer are owner prerequisites, while real-host deployment remains behind G2.
