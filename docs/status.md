@@ -1,3 +1,24 @@
+## 2026-12-27 — Retrieval latency and persistence optimization, initial implementation loop
+
+**Task ledger (run `docs/script.md`):**
+- RET-A1 scope-first schema indexes: **in progress**; seven indexes added for node scope/status, entity/attribute, fact/writer, event type, alias reverse lookup and directional typed-edge traversal. Schema regression test added; CI not yet run.
+- RET-A2 eligible-entity alias reads: **in progress**; both retrieval alias scans now restrict to entity IDs in the tenant/project/lifecycle-filtered rows. Existing behavior tests still need exact-head CI.
+- RET-B ranking and abstention calibration: **blocked on paired benchmark evidence**; do not tune thresholds or weights without frozen labels and held-out separation. Existing Batch 1 unanswerable correctness gap remains.
+- RET-C ANN vector index: **deferred**; exact search baseline and 10k/100k/1M scale profile must be captured first. No dependency or vector-store change made.
+- RET-D memory importance/consolidation/retention: **deferred**; existing decay and read-only lifecycle-candidate logic must be evaluated before adding new persistence semantics. Any mutation must remain event-first and replayable.
+- RET-E feedback learning: **deferred**; no persisted feedback event contract exists. Needs a separate design and decision after baseline instrumentation.
+- RET-F acceptance: **pending** exact-head CI, focused tests, paired benchmark and scale profiling. Real-history acceptance requires the owner's private 20–40 consented cases.
+
+**Changed:** `src/agm/db.py`, `src/agm/retrieve.py`, `tests/test_store.py`, `docs/decisions.md` (D-057), `docs/debug.md` (DBG-015), `docs/components/retrieval.md`.
+
+**Verification:** NOT RUN in this session. The task-specific branch is `retrieval/latency-accuracy-persistence`, based on `9ddc443a617577291dee0c636cd27e97e9259c6d`. No local commands were run. No latency/accuracy gain is claimed. PR and exact-head CI are the next verification step.
+
+**Safety:** No new dependency, vector store, public API, schema contract, event type, memory deletion behavior, remote binding or tenant boundary change. Indexes are derived views and the event log remains authoritative.
+
+**Next:** Review the branch diff, create a PR to trigger required GitHub Actions, inspect any failed job logs, and continue independent loops only after the current changes pass.
+
+---
+
 # Status log — AGM prototype
 
 ## 2026-12-27 — Execute UI audit follow-up, Phase A reliability and identity
