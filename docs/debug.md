@@ -1,3 +1,19 @@
+## DBG-017 — Dashboard writes could bypass the operator correction reason — 2026-12-27
+
+**Task:** Resolve the final Phase B memory-editor review finding and canonical-entity correction issue.
+
+**Inspected:** `ui/src/MemoryEditor.tsx`, `ui/src/MemoryEditor.test.tsx`, D-057 and the existing `POST /v1/memory` and supersede client methods.
+
+**Found:** A direct write for an existing single-valued entity/attribute can cause the core write route to supersede the prior fact using a generic reason. The dashboard's explicit correction form required a typed reason, but the separate new-fact form did not guard this path. The correction button also compared a canonical history entity case-sensitively against the operator's display input.
+
+**Fixed in PR #71:** Require loaded entity history before enabling writes. Block a direct write when a current, non-contested fact exists for the same canonical entity and attribute with a different value; direct the operator to the reason-required supersede flow. Use canonical entity matching for correction-button eligibility. Added a mocked regression test that verifies the conflicting write is not sent.
+
+**Verification:** NOT RUN locally. Exact-head PR run #1033 is queued; no pass is claimed. The test uses mocked REST responses and does not prove server-side behavior.
+
+**Residual risk:** This guard applies to the dashboard only. Other API callers retain the existing core write semantics; server scopes, tenant isolation, sanitization and event-first persistence remain authoritative.
+
+---
+
 ## DBG-014 — Dashboard retained private UI state across API identity changes — 2026-12-27
 
 **Task:** Execute the UI audit follow-up, Phase A reliability and identity.
