@@ -11,7 +11,7 @@
 
 **Changed:** `ui/src/MemoryEditor.tsx`, `ui/src/MemoryEditor.test.tsx`, D-060, DBG-017 and the UI state/status records.
 
-**PR queue:** #70 is merged. #71 is open at `1a648946` with exact-head run #1033 queued. #72 is stacked on #71 at `f4249c45`, with run #1034 queued. #73 is open at `21b08e09`; exact-head PR run #1032 and push run #1031 are queued, including the retrieval benchmark in the PR run. Review requests have been refreshed for all three heads.
+**PR queue:** #70 is merged. #71 is open with exact-head CI queued. #72 is stacked on #71 and must be rebased after #71 merges before fresh exact-head validation. #73 is open at `21b08e09`; PR run #1032 and push run #1031 are queued, including the retrieval benchmark in the PR run. Review requests have been refreshed for the latest heads.
 
 **Verification:** No local Python, npm, Vitest or Playwright commands were run. Do not mark CI as passed while jobs are queued. Old duplicate runs #974, #966 and #965 have completed; main run #986 still has four active jobs and one queued job. The workflow trigger/concurrency correction is in PR #71 and is not active on main until that PR merges.
 
