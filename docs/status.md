@@ -11,6 +11,26 @@
 
 # Status log — AGM prototype
 
+## 2026-12-26 — Complete dashboard implementation and validate PR #68
+
+**Task ledger (run `docs/script.md`):**
+- UI-01 Active Memory context assembly and advisory-only review: **passed**.
+- UI-02 Sessions and Handoff create/list/close/save/resume/readback: **passed**.
+- UI-03 tenant-scoped entity-history Timeline: **passed**.
+- UI-04 Connections and permissions over the existing admin-scoped API: **passed**.
+- UI-05 retrieval-derived Graph Explorer: **passed**; full edge-list display remains unavailable because the API has no edge-list endpoint.
+- UI-06 Vitest component tests and Playwright Chromium responsive validation: **passed**.
+- UI-07 full PR diff, security boundary and review-thread inspection: **passed**; no unresolved review threads. Merge is the remaining action.
+- UI-08 Vercel preview deployment: **passed**; production deployment awaits PR merge.
+
+**Implemented:** standalone React + TypeScript dashboard in `ui/`, including the responsive shell, Memory Explorer, Retrieval Lab, Active Memory, Sessions/Handoff, entity-history Timeline, Connections/permissions and Graph Explorer. API keys stay in React memory. Non-loopback API origins are rejected before key attachment. No backend route, frozen REST contract, CORS rule, non-loopback binding or Python runtime dependency was added.
+
+**CI and debugging:** exact-head PR run [#901](https://github.com/yash936936/AGM/actions/runs/51985027996) on `65f41e78f4236cd818582fcefbfe56692aa2c11e` passed the frontend type-check/build, Vitest, Chromium responsive test and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Push run #900 on the same head also passed. Earlier UI failures and their fixes are recorded in DBG-013. The retrieval benchmark was skipped because the PR did not have the `retrieval-benchmark` label; it remains unverified and is not claimed as passed.
+
+**Vercel:** preview for `65f41e7` is READY at https://agm-dashboard-u4jw16kmq-yashm15082005-gmailcoms-projects.vercel.app. SSO protection remains enabled. This static frontend cannot reach the local loopback AGM API; G2 remains closed.
+
+**PR:** [#68](https://github.com/yash936936/AGM/pull/68), current head `65f41e7`, ready to merge after this documentation commit passes exact-head CI. Production deployment will be checked after merge.
+
 ## 2026-12-26 — Start AGM dashboard foundation
 **Did:** created branch `ui/dashboard-foundation` and added a standalone React + TypeScript/Vite frontend. Implemented the responsive dashboard shell, local API health check, in-memory API-key input and retrieval playground wired to the existing `POST /v1/memory/retrieve` contract. Added UI component guidance and decision D-054. Placeholder modules are labelled as planned.
 **Tests:** NOT RUN. This environment did not provide a repository checkout or Node build execution. `npm install`, `npm run build`, browser checks and automated UI tests remain outstanding. No CI result or merge is claimed.

@@ -20,7 +20,7 @@ The UI is now an owner-prioritized parallel workstream under D-054, ahead of the
 
 ## Owner-prioritized UI workstream (D-054)
 
-The separate React + TypeScript dashboard is implemented under `ui/`. Initial scope: dashboard shell, local API health/connection panel and retrieval playground. The remaining navigation modules are placeholders. Complete UI build/test validation and the memory, timeline, active-memory, session and connection modules before resuming feature work from the blocked roadmap. The UI does not change frozen REST contracts, core policy or the loopback-only deployment gate. See `docs/components/ui.md`.
+The separate React + TypeScript dashboard is implemented under `ui/`. Completed scope: responsive shell, local API health and in-memory key entry, Memory Explorer, Retrieval Lab, Active Memory context/review, Sessions/Handoff, entity-history Timeline, Connections/permissions and retrieval-derived Graph Explorer. Exact-head PR run #901 passed the frontend type-check/build, Vitest component tests, Chromium responsive browser test and all eight Python OS/version jobs. The retrieval benchmark was skipped and remains a separate acceptance gate. The Vercel static preview is READY; it cannot reach the local loopback API and does not change G2. The UI does not change frozen REST contracts or core policy. See `docs/components/ui.md`.
 
 ## Batch scopes
 
