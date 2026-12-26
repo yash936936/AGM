@@ -5,7 +5,7 @@
 - UI-B2 memory lifecycle UI: **implemented; verification pending**. Direct writes require loaded history and are blocked when they would implicitly replace a current same-entity/attribute fact with a different value. Corrections use the dedicated supersede route with an operator-entered reason; entity comparisons are canonicalized.
 - UI-B3 session and handoff workflows: **already implemented; mocked coverage exists**. Historical packet browsing remains blocked by the missing list endpoint.
 - UI-B4 proposal review boundary: **preserved** under D-044; review remains advisory.
-- UI-B5 exact-head CI and browser acceptance: **in progress**; PR #71 run #1033 is queued. Local tests are NOT RUN.
+- UI-B5 exact-head CI and browser acceptance: **in progress**; PR #71 exact-head CI is queued. Local tests are NOT RUN.
 - UI-C raw events/full graph and UI-D model-turn mutation: **blocked** on accepted contracts and owner-approved authorization architecture.
 - UI-E real-history, independent security review and real-host acceptance: **blocked/unverified** behind owner prerequisites.
 
