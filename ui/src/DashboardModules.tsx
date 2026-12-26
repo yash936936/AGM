@@ -307,6 +307,7 @@ function Sessions({ baseUrl, apiKey }: Omit<Props, "page">) {
       </section>
 
       <section className="panel module-card">
+        <div className="warning-note">Saved packets can be resumed and read back when their IDs are available. The current REST API has no packet-list endpoint, so this screen does not claim to browse older packets.</div>
         <div className="panel-heading"><div><h2>Save a handoff packet</h2><p>Capture the task state for another model. The packet is tenant-scoped.</p></div><span className="panel-icon">⇄</span></div>
         <label>SESSION<select value={selectedSession} onChange={event => setSelectedSession(event.target.value)}><option value="">Choose an active session</option>{sessions.filter(row => row.status === "active").map(row => <option key={row.id} value={row.id}>{row.label || row.id}</option>)}</select></label>
         <label>GOAL<input value={goal} onChange={event => setGoal(event.target.value)} placeholder="What is the task?" /></label>
