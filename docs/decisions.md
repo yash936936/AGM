@@ -1,3 +1,15 @@
+## D-060 — Prevent dashboard writes from silently replacing an existing fact — 2026-12-27
+
+**Decision:** Before enabling a new fact write, the dashboard must have loaded the current entity history. If a non-contested, current fact exists for the same canonical entity and attribute with a different value, block the direct write and require the operator to select the existing record, use the dedicated supersede operation, and enter a reason. Keep the backend API and event model unchanged.
+
+**Why:** The core write route can automatically supersede a single-valued fact using a generic reason. That bypasses D-057's requirement for an operator-provided correction reason when the dashboard is used to replace an existing value.
+
+**Limits:** This is a dashboard workflow guard, not a replacement for server-side scopes, tenant checks, sanitization, event-first persistence or replay. The UI must fail closed when current entity history has not loaded. Existing direct API callers retain the documented backend semantics.
+
+**Affects:** `ui/src/MemoryEditor.tsx`, `ui/src/MemoryEditor.test.tsx` and the UI guide.
+
+---
+
 ## D-057 — Expose existing memory lifecycle routes in the dashboard — 2026-12-27
 
 **Decision:** The Memory Explorer may call the existing authenticated POST /v1/memory, POST /v1/memory/{id}/supersede, and DELETE /v1/memory/{id} routes for explicit fact write, correction and hard deletion. Keep API keys in memory only. Let the server enforce memory:write, memory:delete, tenant ownership, core sanitization, event-first persistence and replay semantics. Require a reason typed by the operator for superseding and explicit browser confirmation before hard deletion.
