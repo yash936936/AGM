@@ -72,6 +72,25 @@ describe("memory lifecycle editor", () => {
     expect(fetchMock.mock.calls.some(call => String(call[0]).endsWith("/v1/memory/memory-1") && call[1]?.method === "DELETE")).toBe(true);
     expect(onChanged).toHaveBeenCalledTimes(3);
   });
+
+  it("blocks an implicit replacement until the operator uses reason-required correction", () => {
+    const active: MemoryHistoryItem = {
+      id: "memory-owner", kind: "fact", text: "Atlas owner is Mira", entity: "atlas",
+      attribute: "owner", value: "Mira", valid_from: "2026-12-01T00:00:00Z",
+      valid_to: null, contested_with: null, confidence: 0.9,
+      writer_id: "writer-a", trust_tier: "human_verified"
+    };
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+    render(<MemoryEditor baseUrl="http://127.0.0.1:8765" apiKey="writer-key" entity="Atlas" historyItems={[active]} onChanged={vi.fn(async () => undefined)} />);
+    fireEvent.change(screen.getByLabelText("New memory attribute"), { target: { value: "owner" } });
+    fireEvent.change(screen.getByLabelText("New memory value"), { target: { value: "Nia" } });
+    fireEvent.change(screen.getByLabelText("New memory text"), { target: { value: "Nia owns Atlas" } });
+    expect((screen.getByRole("button", { name: "Write fact" }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByText(/Use Correct \/ supersede on that record and provide a reason/)).toBeTruthy();
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("shows permission failures without claiming a mutation succeeded", async () => {
     const fetchMock = vi.fn(async () => ({ ok: false, status: 403, json: async () => ({ detail: "forbidden" }) } as Response));
     vi.stubGlobal("fetch", fetchMock);
