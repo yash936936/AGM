@@ -80,4 +80,36 @@ describe("dashboard identity lifecycle", () => {
     expect(screen.getByText("Latest query result")).toBeTruthy();
     expect(screen.queryByText("Stale first query result")).toBeNull();
   });
+  it("does not restore tenant A data when its request finishes after switching to tenant B", async () => {
+    let resolveTenantA: ((response: Response) => void) | undefined;
+    const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+      const url = String(input);
+      if (url.endsWith("/healthz")) return Promise.resolve(jsonResponse({ status: "ok", service: "agm" }));
+      if (url.endsWith("/v1/memory/retrieve")) {
+        const headers = new Headers(init?.headers);
+        if (headers.get("X-API-Key") === "tenant-a-key") {
+          return new Promise<Response>(resolve => { resolveTenantA = resolve; });
+        }
+        return Promise.resolve(jsonResponse(retrieval("Tenant B result")));
+      }
+      return Promise.resolve(jsonResponse([]));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-a-key" } });
+    fireEvent.click(screen.getByRole("button", { name: /Retrieval lab/ }));
+    const query = screen.getByLabelText("YOUR QUESTION");
+    fireEvent.change(query, { target: { value: "tenant A private query" } });
+    fireEvent.keyDown(query, { key: "Enter", ctrlKey: true });
+    await waitFor(() => expect(resolveTenantA).toBeTypeOf("function"));
+
+    fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-b-key" } });
+    await act(async () => {
+      resolveTenantA?.(jsonResponse(retrieval("Tenant A private result")));
+    });
+    expect(screen.queryByText("Tenant A private result")).toBeNull();
+    expect(screen.getByText("No retrieval run yet")).toBeTruthy();
+  });
+
 });
