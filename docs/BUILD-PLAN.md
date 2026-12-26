@@ -22,6 +22,20 @@ The UI is now an owner-prioritized parallel workstream under D-054, ahead of the
 
 The separate React + TypeScript dashboard is implemented under `ui/`. Completed scope: responsive shell, local API health and in-memory key entry, Memory Explorer, Retrieval Lab, Active Memory context/review, Sessions/Handoff, entity-history Timeline, Connections/permissions and retrieval-derived Graph Explorer. Exact-head PR run #901 passed the frontend type-check/build, Vitest component tests, Chromium responsive browser test and all eight Python OS/version jobs. The retrieval benchmark was skipped and remains a separate acceptance gate. The Vercel static preview is READY; it cannot reach the local loopback API and does not change G2. The UI does not change frozen REST contracts or core policy. See `docs/components/ui.md`.
 
+## UI follow-up phases (owner request, 2026-12-27)
+
+The original dashboard delivery under D-054/D-055 is complete. The following phases are a separate reliability/completion workstream. They do not authorize changes to frozen REST contracts or the local-only security boundary.
+
+| Phase | Scope | Current status | Exit evidence |
+|---|---|---|---|
+| A — Reliability and identity | Identity lifecycle, credential-change cleanup, stale-request protection, global error boundary, accurate connection state, two-user regression tests | Implementation in `ui/phase-a-identity-reliability`; CI pending, therefore not accepted | Exact-head UI build/component/browser tests and Python matrix pass; tenant A data never reappears after switching to B. Backend isolation remains a separate server-side test. |
+| B — Existing workflows | Memory detail/CRUD where supported by current routes, session lifecycle, persistent handoff packet browsing if supported, approval and clearer error/empty states | Not started; do not invent endpoints. D-044 keeps REST proposal review advisory and read-only. | Supported workflows complete end to end with explicit pending/success/failure/recovery states. |
+| C — Memory visualization | Raw event explorer, actual graph nodes/edges, provenance navigation, filters and pagination | Blocked on API capability/contracts and an accepted decision. Existing history is an entity projection; graph UI is retrieval-derived. | UI inspects event and graph structures returned by a documented, tenant-scoped API. |
+| D — Agent integration | Pre-answer context, post-answer analysis, approved mutation and real-agent handoff | Blocked on owner-approved architecture/authorization decision. AGM is model-agnostic and D-044 deliberately exposes read-only context/review routes. | Actual host integration with explicit user authorization, audit and end-to-end host acceptance. |
+| E — Scale and operations | Real-data performance, accessibility, monitoring, real-host testing and reviewed deployment | Partly deferred; real histories and independent security reviewer are owner prerequisites. Remote deployment remains behind G2. | Reproducible real-workload evidence, accessibility checks, redacted monitoring, two-host validation and G2 sign-off. |
+
+**Non-goals until separately approved:** public backend deployment, remote binding, CORS expansion, LLM calls from AGM, REST mutation execution for active-memory proposals, raw memory event payload exposure, new dependencies, or weakening tenant/scope enforcement.
+
 ## Batch scopes
 
 **Batch 1: Retrieval correctness.** R2.6f (wording-independent answer-slot), R2.6c (abstention, before/after on v3), R2.6d (near-duplicate names), R2.1 (optional sentence-embedder extra, lazy import), R2.3 (BM25, vector-only, whole-log baselines), R0.3 (add 3.14 to CI), R0.4 (CHANGELOG, release procedure), identify and resolve the 2 xfails.
