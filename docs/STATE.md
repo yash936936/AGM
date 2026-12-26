@@ -36,7 +36,7 @@ G2 remains closed pending the threat model/data-flow review and independent secu
 
 ## Current CI queue
 
-The old duplicate runs #974, #966 and #965 have completed. Main run #986 has one remaining in-progress job; it is not a feature-branch acceptance check. PR #71 contains a push-to-main filter and workflow concurrency group, but this correction is not active on main until #71 merges. Exact-head PR runs #1033, #1034 and #1032 remain queued; none is acceptance evidence yet.
+The old duplicate runs #974, #966 and #965 have completed, and main run #986 has completed. PR #71 contains a push-to-main filter and workflow concurrency group, but this correction is not active on main until #71 merges. The latest #71 exact-head CI remains queued; #72 needs a rebase after #71 merges; #73's latest PR and push runs remain queued, including the retrieval benchmark. None is acceptance evidence yet.
 
 ## Next
 
