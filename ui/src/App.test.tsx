@@ -32,7 +32,7 @@ describe("dashboard identity lifecycle", () => {
 
     render(<App />);
     fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-a-key" } });
-    fireEvent.click(screen.getByRole("button", { name: /Retrieval lab/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Retrieval lab/ })[0]);
     fireEvent.change(screen.getByLabelText("YOUR QUESTION"), { target: { value: "private fact" } });
     fireEvent.click(screen.getByRole("button", { name: /Run retrieval/ }));
 
@@ -41,6 +41,7 @@ describe("dashboard identity lifecycle", () => {
 
     await waitFor(() => expect(screen.queryByText("Private tenant A fact")).toBeNull());
     expect(screen.getByText("No retrieval run yet")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Overview" }));
     fireEvent.click(screen.getByRole("button", { name: /Clear key \/ sign out/ }));
     expect((screen.getByLabelText(/API key/i) as HTMLInputElement).value).toBe("");
     expect(screen.getByRole("heading", { name: "Memory overview" })).toBeTruthy();
@@ -64,7 +65,7 @@ describe("dashboard identity lifecycle", () => {
 
     render(<App />);
     fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-key" } });
-    fireEvent.click(screen.getByRole("button", { name: /Retrieval lab/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Retrieval lab/ })[0]);
     const query = screen.getByLabelText("YOUR QUESTION");
     fireEvent.change(query, { target: { value: "first query" } });
     fireEvent.keyDown(query, { key: "Enter", ctrlKey: true });
@@ -98,7 +99,7 @@ describe("dashboard identity lifecycle", () => {
 
     render(<App />);
     fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-a-key" } });
-    fireEvent.click(screen.getByRole("button", { name: /Retrieval lab/ }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Retrieval lab/ })[0]);
     const query = screen.getByLabelText("YOUR QUESTION");
     fireEvent.change(query, { target: { value: "tenant A private query" } });
     fireEvent.keyDown(query, { key: "Enter", ctrlKey: true });
