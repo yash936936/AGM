@@ -36,6 +36,22 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Non-goals until separately approved:** public backend deployment, remote binding, CORS expansion, LLM calls from AGM, REST mutation execution for active-memory proposals, raw memory event payload exposure, new dependencies, or weakening tenant/scope enforcement.
 
+## Retrieval latency, accuracy and persistence follow-up
+
+Owner request: improve retrieval latency, accuracy, efficiency and relevant-memory persistence. Execution is tracked on branch `retrieval/latency-accuracy-persistence` and PR #73.
+
+| Loop | Scope | Status | Exit evidence |
+|---|---|---|---|
+| RET-A1 | Scope-first SQLite indexes | in progress | Exact-head Python matrix, fresh/existing DB schema tests, query-plan and write/storage measurements |
+| RET-A2 | Restrict alias reads to eligible entities; bound SQL parameter batches | in progress | Retrieval/entity alias regression tests and exact-head Python matrix |
+| RET-B | Ranking calibration, entity/attribute accuracy, abstention and diversity | blocked | Frozen paired labels, held-out split, no forbidden leaks, benchmark improvement without unacceptable recall loss |
+| RET-C | Exact-vs-ANN vector retrieval | deferred | Exact baseline at 10k/100k/1M; accepted dependency/architecture decision; ANN recall and latency comparison |
+| RET-D | Importance, consolidation and lifecycle-aware persistence | deferred | Event-first/replay-safe design, conflict/provenance preservation, retention and cross-session tests |
+| RET-E | Feedback-driven ranking and retention | deferred | Accepted feedback event contract, tenant-scoped data model, privacy and replay tests |
+| RET-F | Full acceptance | pending | Exact-head CI, paired benchmark, query-plan/scale report; real-history evaluation remains owner-gated |
+
+**Current boundary:** D-057 adds only derived-view indexes and narrows alias reads. Exact vector search, ranking coefficients, abstention thresholds and persistence mutation semantics are unchanged. No ANN dependency or new event type is approved. Real-history evaluation requires 20–40 owner-frozen, de-identified, consented cases under private `eval/real/`; raw histories must not be uploaded or committed.
+
 ## Batch scopes
 
 **Batch 1: Retrieval correctness.** R2.6f (wording-independent answer-slot), R2.6c (abstention, before/after on v3), R2.6d (near-duplicate names), R2.1 (optional sentence-embedder extra, lazy import), R2.3 (BM25, vector-only, whole-log baselines), R0.3 (add 3.14 to CI), R0.4 (CHANGELOG, release procedure), identify and resolve the 2 xfails.
