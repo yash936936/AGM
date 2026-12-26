@@ -1,3 +1,17 @@
+## DBG-016 — Retrieval alias isolation lacked a cross-tenant regression test — 2026-12-27
+
+**Task:** Address PR review finding on the eligible-entity alias lookup.
+
+**Found:** The new batched alias lookup is tenant- and eligible-entity-scoped, but the added tests asserted only index bootstrap. There was no direct regression test proving aliases from another tenant cannot affect entity mention resolution or query-feature lexical relevance.
+
+**Changed:** Added a library-level test that creates an alias in a second tenant, derives eligible rows for the first tenant, then exercises both `_mentioned_entity_ids()` and `_query_features()`. It asserts the other tenant's entity is absent and that lexical relevance is not increased by the foreign alias.
+
+**Verification:** Exact-head GitHub Actions pending. The test has not yet been run; no pass is claimed.
+
+**Residual risk:** The code still needs full Python matrix and retrieval benchmark verification. Query-plan and index write/storage measurements remain open.
+
+---
+
 ## DBG-015 — Retrieval repeatedly scanned unrelated entity aliases — 2026-12-27
 
 **Task:** First latency-optimization loop for the retrieval/persistence improvement request.
