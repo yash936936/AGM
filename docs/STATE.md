@@ -14,8 +14,8 @@ Branch: `retrieval/latency-accuracy-persistence`.
 
 - RET-A1: added scope-first SQLite indexes for tenant/project/status node retrieval, fact/attribute lookups, tenant/type event scans, reverse alias lookup and directional typed-edge traversal.
 - RET-A2: retrieval alias scans now load only aliases for entity IDs in the already eligible candidate rows.
-- D-057 and DBG-015 record the rationale and source finding. A schema regression test asserts the indexes exist.
-- Exact-head CI and tests: **NOT RUN**. No latency or accuracy improvement is claimed. Index storage/write overhead and query-plan selection remain unmeasured.
+- D-059 and DBG-015 record the rationale and source finding. A schema regression test asserts the indexes exist.
+- Exact-head CI: queued in run #1012 on `98c8dc16d7420a96e534bade92a3f0e5fb590555`; no job has completed. Earlier run #1010 targets an obsolete head and is not acceptance evidence. No latency or accuracy improvement is claimed. Index storage/write overhead and query-plan selection remain unmeasured.
 - Exact vector search still scans eligible tenant/project embeddings. ANN is deferred until a reproducible 10k/100k/1M baseline establishes the need and a dependency/architecture decision is accepted.
 - Ranking/abstention calibration is deferred until the frozen paired benchmark and held-out evaluation are available. Do not tune against held-out cases.
 - Importance scoring, consolidation and adaptive feedback are not implemented by this loop. Existing decay and read-only lifecycle-candidate logic must be evaluated before adding new persistence semantics. Any new mutation must be event-first, replayable and preserve delete/revocation distinctions.
@@ -29,4 +29,4 @@ Branch: `retrieval/latency-accuracy-persistence`.
 
 ## Next
 
-Open/update a PR for `retrieval/latency-accuracy-persistence`, run exact-head CI, inspect failures and capture query-plan plus paired performance measurements. Continue the remaining retrieval and persistence loops only with the required evidence and accepted decisions.
+PR #73 is open against `main`. Inspect run #1012 on the exact head, repair any failures, then capture query-plan, paired performance and scale measurements. Continue ranking, ANN, persistence and feedback loops only when their evidence and accepted design gates are met.
