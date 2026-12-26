@@ -10,8 +10,8 @@ AGM remains a v0.7.x local-only prototype. PR #68 is merged as `d1dbf58`; PR #70
 
 | PR | Scope | Current head | CI |
 |---|---|---|---|
-| #71 | Phase B memory lifecycle workflows and CI trigger/concurrency correction | `1a648946` | Run #1033 queued; not verified |
-| #72 | xAI-inspired dashboard design system, stacked on #71 | `f4249c45` | Run #1034 queued; not verified |
+| #71 | Phase B memory lifecycle workflows and CI trigger/concurrency correction | latest Phase B branch head | Run #1033 queued; not verified |
+| #72 | xAI-inspired dashboard design system, stacked on #71 | latest xAI branch head | Run #1034 queued; not verified |
 | #73 | Scoped retrieval reads and SQLite indexes | `21b08e09` | PR run #1032 and push run #1031 queued; benchmark pending |
 
 - Phase A (#70): merged. Exact-head run #945 passed eight Python jobs and ui-build. Live two-user backend isolation remains unverified.
