@@ -43,6 +43,9 @@ function App() {
     identityVersion.current += 1;
     setIdentityEpoch(identityVersion.current);
     setResult(null);
+    setQuery("");
+    setHistoryEntity("");
+    setHistoryAttribute("");
     setSearchError("");
     setSearching(false);
     setHistoryItems(null);
