@@ -8,7 +8,7 @@
 
 **Fixed in branch `ui/phase-a-identity-reliability` (verification pending):** Clear private results and errors on API identity changes; increment an identity generation so old requests cannot write into the new identity; ignore superseded retrieval/history responses; remount API-backed modules on identity changes; add explicit clear-key/sign-out; describe health as reachability only; add a global error boundary with a non-sensitive fallback; add regression tests for sign-out, credential changes, stale requests and tenant switching.
 
-**Verification:** NOT RUN locally. GitHub Actions exact-head CI is pending PR creation. Live two-user backend isolation, browser validation against real AGM data and cross-tab behavior remain unverified.
+**Verification:** NOT RUN locally. GitHub Actions exact-head run #926 was created for PR #70 and is currently queued. Live two-user backend isolation, browser validation against real AGM data and cross-tab behavior remain unverified.
 
 **Residual risk:** Backend tenant isolation remains authoritative. This UI fix prevents stale display in this page instance; it does not prove server-side isolation or erase browser screenshots/history outside the running page.
 
