@@ -50,7 +50,7 @@ Owner request: improve retrieval latency, accuracy, efficiency and relevant-memo
 | RET-E | Feedback-driven ranking and retention | deferred | Accepted feedback event contract, tenant-scoped data model, privacy and replay tests |
 | RET-F | Full acceptance | pending | Exact-head CI, paired benchmark, query-plan/scale report; real-history evaluation remains owner-gated |
 
-**Current boundary:** D-057 adds only derived-view indexes and narrows alias reads. Exact vector search, ranking coefficients, abstention thresholds and persistence mutation semantics are unchanged. No ANN dependency or new event type is approved. Real-history evaluation requires 20–40 owner-frozen, de-identified, consented cases under private `eval/real/`; raw histories must not be uploaded or committed.
+**Current boundary:** D-059 adds only derived-view indexes and narrows alias reads. Exact vector search, ranking coefficients, abstention thresholds and persistence mutation semantics are unchanged. No ANN dependency or new event type is approved. Real-history evaluation requires 20–40 owner-frozen, de-identified, consented cases under private `eval/real/`; raw histories must not be uploaded or committed.
 
 ## Batch scopes
 
