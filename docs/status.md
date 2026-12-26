@@ -1,3 +1,17 @@
+## 2026-12-27 — Continue retrieval and persistence execution loops
+
+**Current PR:** [#73](https://github.com/yash936936/AGM/pull/73), branch `retrieval/latency-accuracy-persistence`, exact head `98c8dc16d7420a96e534bade92a3f0e5fb590555`.
+
+**Verification:** GitHub Actions run [#1012](https://github.com/yash936936/AGM/actions/runs/52009332256) was queued across eight Python matrix jobs, the UI build and the paired retrieval benchmark at inspection time. No job has completed; no test or benchmark result is claimed. Run #1010 targets an older head and is not current acceptance evidence.
+
+**Review findings:** the paired synthetic runner already exists at `eval/benchmark_runner.py`; it reports flat/graph retrieval quality, latency percentiles, operation timings and optional concurrent load. The frozen 10-case fixture remains synthetic. The retrieval path still scans all tenant/project embeddings for exact cosine ranking. Graph corroboration batching still scans tenant-scoped corroboration/revocation events. Existing `usage_count`, `last_used` and provisional decay calculations exist; lifecycle candidate generation is read-only. No new mutation or feedback event is added without an accepted replay-safe contract.
+
+**Documentation:** corrected the decision reference to D-059 and synchronized the current CI head/run in `docs/STATE.md` and `docs/BUILD-PLAN.md`.
+
+**Remaining:** RET-A1/A2 require exact-head CI plus query-plan and write/storage measurements. RET-B requires frozen paired labels and held-out separation. RET-C requires exact-search scale profiles before ANN. RET-D requires evaluation of existing decay/lifecycle behavior and an event-first replay design before mutation. RET-E requires a feedback event/data contract. RET-F remains pending real-history acceptance and complete evidence.
+
+---
+
 ## 2026-12-27 — Retrieval latency and persistence optimization, initial implementation loop
 
 **Task ledger (run `docs/script.md`):**
