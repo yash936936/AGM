@@ -354,3 +354,41 @@ def test_known_entity_missing_requested_attribute_abstains(store, ctx, expand):
     assert result.abstain is True
     assert result.items == []
     assert "owner" in (result.abstain_reason or "")
+
+def test_retrieval_alias_features_are_scoped_to_eligible_tenant_entities(store, ctx):
+    from agm.retrieve import _eligible_rows, _mentioned_entity_ids, _query_features
+
+    store.write(ctx, WriteItem(
+        kind="fact", entity="Ada Lovelace", attribute="field", value="mathematics",
+        text="Ada Lovelace worked in mathematics.",
+    ))
+    other_tenant = Ctx(
+        tenant_id="tenant-other", writer_id="writer-other",
+        tier="human_verified", project=ctx.project,
+    )
+    other = store.write(other_tenant, WriteItem(
+        kind="fact", entity="Private Entity", attribute="field", value="physics",
+        text="Private Entity works in physics.",
+        relations=[Relation(rel="alias", target="private-cross-tenant-alias")],
+    ))
+
+    eligible = _eligible_rows(
+        store, ctx, entity=None, as_of=None, include_superseded=False,
+    )
+    assert eligible
+    assert all(str(row["tenant"]) == ctx.tenant_id for row in eligible)
+
+    query = "private-cross-tenant-alias"
+    assert _mentioned_entity_ids(store.conn, ctx, query, eligible) == set()
+
+    _scores, cosine, _keyword_ids, raw_relevance = _query_features(
+        store, ctx, query, eligible,
+    )
+    eligible_ids = {str(row["id"]) for row in eligible}
+    assert str(other.item_id) not in eligible_ids
+    assert set(raw_relevance) <= eligible_ids
+    for node_id, score in raw_relevance.items():
+        # With no matching eligible document tokens, only the cosine half can
+        # contribute. The other tenant's alias must not add lexical relevance.
+        expected = 0.5 * max(0.0, cosine.get(node_id, 0.0))
+        assert score == pytest.approx(expected)
