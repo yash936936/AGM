@@ -1,15 +1,24 @@
-## 2026-12-26 — Complete dashboard modules and add UI verification
-**Did:** repaired the escaped-newline TypeScript parse failure identified in UI CI run #827. Implemented Active Memory context assembly and advisory proposal review; session create/list/close and handoff save/resume/readback; entity-history timeline; loopback-only connection registry with scope display, test and delete; and retrieval-derived graph exploration. Added Vitest component tests, including a regression test that rejects remote API origins before sending keys, and a Playwright Chromium responsive smoke test. Added D-055 for the test stack and expanded the UI GitHub Actions job. Confirmed the linked Vercel `agm-dashboard` project and READY preview deployments for earlier UI branch commits; the latest PR head is not yet deployed.
-**Safety:** no Python backend, REST contract, CORS rule or remote bind changed. The frontend API client now refuses non-loopback origins before attaching API keys. Active review remains advisory; connection endpoints remain loopback-only. Vercel static hosting cannot reach the local-only API.
-**Verification:** PR #69 merged as `6cc5cd8`; exact-head CI #841 passed 8/8 Python jobs (retrieval benchmark skipped). UI run #827 failed on the original escaped-newline parse errors. The correction and new UI tests are committed on `ui/dashboard-foundation`; the exact-head GitHub Actions run for the current branch is queued; no latest-head UI checks have started. Build, component tests and browser validation are NOT YET VERIFIED. The current UI run #873 remains queued.
-**Next:** synchronize PR #68 with the merged main commit, wait for exact-head UI CI, fix any failures and review the complete diff before merging. Verify the latest Vercel preview after CI; do not claim remote API operation before G2.
-
-## 2026-12-26 — Add tenant-scoped Memory Explorer
-**Did:** added a typed client for the existing `GET /v1/memory/history` route and implemented the Memory Explorer with exact-entity and optional attribute filters. The view shows returned history metadata, valid-time bounds, trust tier, writer and conflict flags. The API continues to hide quarantined records and enforce the caller's tenant scope. No backend route or contract changed.
-**Tests:** NOT RUN. UI build and browser validation remain pending the GitHub Actions workflow. No local npm environment was available.
-**Next:** inspect the frontend CI run, then add timeline/session views against existing read-only routes.
-
 # Status log — AGM prototype
+
+## 2026-12-26 — Merge dashboard PR and deploy the static frontend
+
+**Task ledger (run `docs/script.md`):**
+- UI-01 Active Memory context assembly and advisory-only review: **passed**.
+- UI-02 Sessions and Handoff create/list/close/save/resume/readback: **passed**.
+- UI-03 tenant-scoped entity-history Timeline: **passed**.
+- UI-04 Connections and permissions: **passed**.
+- UI-05 retrieval-derived Graph Explorer: **passed**; a full edge list remains unavailable because the API has no edge-list endpoint.
+- UI-06 Vitest component tests and Playwright Chromium responsive validation: **passed**.
+- UI-07 full PR diff/security review and merge: **passed**; PR #68 merged as `d1dbf58`.
+- UI-08 Vercel production deployment: **passed**; deployment is READY.
+
+**Implementation:** PR [#68](https://github.com/yash936936/AGM/pull/68) squash-merged as [`d1dbf58`](https://github.com/yash936936/AGM/commit/d1dbf584ace8a8087ae675a370638a521b277508). The dashboard includes Active Memory, Sessions/Handoff, entity-history Timeline, Connections/permissions and retrieval-derived Graph Explorer, plus the shell, Memory Explorer and Retrieval Lab.
+
+**Verification:** exact-head feature run [#902](https://github.com/yash936936/AGM/actions/runs/51986079383) passed the frontend type-check/build, Vitest, Chromium responsive browser test and all eight Ubuntu/Windows Python 3.11–3.14 jobs. The retrieval benchmark was skipped because the PR lacked the `retrieval-benchmark` label; it remains unverified. Main-branch CI was triggered on the squash merge and should be checked separately.
+
+**Vercel:** production deployment [`dpl_HkFmvbNNpYCHvNg5fZnDAQP7QtW9`](https://vercel.com/yashm15082005-gmailcoms-projects/agm-dashboard/HkFmvbNNpYCHvNg5fZnDAQP7QtW9) is READY at https://agm-dashboard-5mx56gi0m-yashm15082005-gmailcoms-projects.vercel.app. SSO protection remains enabled. This is a static frontend; it cannot reach the local loopback AGM API. G2 remains closed.
+
+**Next:** continue the open Batch 1 benchmark and real-history acceptance work. Do not treat this UI deployment as remote AGM service acceptance.
 
 ## 2026-12-26 — Complete dashboard implementation and validate PR #68
 
@@ -100,3 +109,14 @@ Entries before this one are in `git log` and tag `archive/pre-cleanup-main`.
 ---
 **Next:** Return to [`context.md`](../context.md) before starting a new task —
 it routes you to the right file for what you are about to do.
+
+## 2026-12-26 — Complete dashboard modules and add UI verification
+**Did:** repaired the escaped-newline TypeScript parse failure identified in UI CI run #827. Implemented Active Memory context assembly and advisory proposal review; session create/list/close and handoff save/resume/readback; entity-history timeline; loopback-only connection registry with scope display, test and delete; and retrieval-derived graph exploration. Added Vitest component tests, including a regression test that rejects remote API origins before sending keys, and a Playwright Chromium responsive smoke test. Added D-055 for the test stack and expanded the UI GitHub Actions job. Confirmed the linked Vercel `agm-dashboard` project and READY preview deployments for earlier UI branch commits; the latest PR head is not yet deployed.
+**Safety:** no Python backend, REST contract, CORS rule or remote bind changed. The frontend API client now refuses non-loopback origins before attaching API keys. Active review remains advisory; connection endpoints remain loopback-only. Vercel static hosting cannot reach the local-only API.
+**Verification:** PR #69 merged as `6cc5cd8`; exact-head CI #841 passed 8/8 Python jobs (retrieval benchmark skipped). UI run #827 failed on the original escaped-newline parse errors. The correction and new UI tests are committed on `ui/dashboard-foundation`; the exact-head GitHub Actions run for the current branch is queued; no latest-head UI checks have started. Build, component tests and browser validation are NOT YET VERIFIED. The current UI run #873 remains queued.
+**Next:** synchronize PR #68 with the merged main commit, wait for exact-head UI CI, fix any failures and review the complete diff before merging. Verify the latest Vercel preview after CI; do not claim remote API operation before G2.
+
+## 2026-12-26 — Add tenant-scoped Memory Explorer
+**Did:** added a typed client for the existing `GET /v1/memory/history` route and implemented the Memory Explorer with exact-entity and optional attribute filters. The view shows returned history metadata, valid-time bounds, trust tier, writer and conflict flags. The API continues to hide quarantined records and enforce the caller's tenant scope. No backend route or contract changed.
+**Tests:** NOT RUN. UI build and browser validation remain pending the GitHub Actions workflow. No local npm environment was available.
+**Next:** inspect the frontend CI run, then add timeline/session views against existing read-only routes.

@@ -4,18 +4,19 @@ Last updated 2026-12-26. Entry point: [`context.md`](../context.md).
 
 ## Where we are
 
-AGM is a v0.7.x local-only prototype. PR #66 merged as `9622a53`; the retrieval follow-up fixes are on `main` (`b5b6e73`, `77ec098`, `d7816d9`). Exact-head run [#781](https://github.com/yash936936/AGM/actions/runs/44638717065) passed all eight Ubuntu/Windows Python 3.11–3.14 jobs.
+AGM is a v0.7.x local-only prototype. PR #66 merged as `9622a53`; retrieval follow-up fixes are on `main` (`b5b6e73`, `77ec098`, `d7816d9`). Exact-head run [#781](https://github.com/yash936936/AGM/actions/runs/44638717065) passed all eight Ubuntu/Windows Python 3.11–3.14 jobs.
 
-The task execution procedure is in [`docs/script.md`](script.md), indexed from [`context.md`](../context.md), and invoked by the user's instruction "run script.md". PR #69 merged as `6cc5cd8`; its exact-head CI run #841 passed all eight Python matrix jobs. The retrieval benchmark was skipped.
+The task execution procedure is in [`docs/script.md`](script.md), indexed from [`context.md`](../context.md), and invoked when the user says "run script.md". PR #69 merged as `6cc5cd8`; its exact-head CI run #841 passed all eight Python matrix jobs. The retrieval benchmark was skipped.
 
-## UI implementation status
+## UI implementation and deployment
 
-The owner-prioritized standalone React + TypeScript dashboard is implemented under `ui/` under D-054. PR #68 (`ui/dashboard-foundation`) is based on main commit `6cc5cd8`, is 68 commits ahead and zero behind, and is ready for merge after the documentation sync.
+The owner-prioritized React + TypeScript dashboard is implemented under `ui/` under D-054 and D-055. PR #68 was squash-merged as [`d1dbf58`](https://github.com/yash936936/AGM/commit/d1dbf584ace8a8087ae675a370638a521b277508).
 
-- Implemented: responsive shell, API health and in-memory key entry, Memory Explorer, Retrieval Lab, Active Memory context/review, Sessions/Handoff, entity-history Timeline, Connections/permissions, and retrieval-derived Graph Explorer.
-- Timeline uses the existing tenant-scoped entity-history projection, not raw event payloads. Graph Explorer groups retrieved records by entity and seed/expanded status; the REST API does not expose a full edge list.
-- D-055 tests use mocked REST responses. Exact-head PR run [#901](https://github.com/yash936936/AGM/actions/runs/51985027996), commit `65f41e7`, passed the UI build, Vitest component tests, Chromium responsive browser test, and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Run #900 on the same head also passed. The retrieval benchmark was skipped because the PR lacks the `retrieval-benchmark` label; it is not accepted as passed.
-- The latest Vercel preview for `65f41e7` is READY: [preview](https://agm-dashboard-u4jw16kmq-yashm15082005-gmailcoms-projects.vercel.app). Vercel SSO protection is enabled for non-custom domains.
+- Implemented: responsive shell, API health and in-memory key entry, Memory Explorer, Retrieval Lab, Active Memory context/review, Sessions/Handoff, tenant-scoped entity-history Timeline, Connections/permissions, and retrieval-derived Graph Explorer.
+- Timeline uses the existing entity-history projection, not raw event payloads. Graph Explorer groups retrieved records by entity and seed/expanded status; the REST API does not expose a full edge list.
+- Exact-head run [#902](https://github.com/yash936936/AGM/actions/runs/51986079383) on feature commit `74ee520` passed the UI type-check/build, Vitest component tests, Chromium responsive browser test, and all eight Ubuntu/Windows Python 3.11–3.14 jobs. The retrieval benchmark was skipped because the PR lacked the `retrieval-benchmark` label; it is not accepted as passed.
+- Vercel production deployment [`dpl_HkFmvbNNpYCHvNg5fZnDAQP7QtW9`](https://vercel.com/yashm15082005-gmailcoms-projects/agm-dashboard/HkFmvbNNpYCHvNg5fZnDAQP7QtW9) is READY for merge commit `d1dbf58`: [production deployment](https://agm-dashboard-5mx56gi0m-yashm15082005-gmailcoms-projects.vercel.app). Vercel SSO protection remains enabled for non-custom domains.
+- The deployment is static UI only. It cannot reach a user's loopback-only AGM API. No public API, CORS expansion, non-loopback binding or backend deployment was made.
 
 ## Batch 1 acceptance
 
@@ -23,14 +24,14 @@ The owner-prioritized standalone React + TypeScript dashboard is implemented und
 
 ## Next work
 
-1. Merge PR #68 after the documentation commit's exact-head checks pass, then verify the Vercel production deployment.
-2. Run the paired base/head synthetic benchmark against the final retrieval code and inspect its artifact. Do not treat it as real-history evidence.
-3. Address the Batch 1 unanswerable-correctness gap without reducing single-fact recall by more than 0.02; rerun tests and benchmark.
-4. Batch 2 is **BLOCKED** until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw cases must not be committed or uploaded; share aggregate reports only.
+1. Run the paired base/head synthetic benchmark against the final retrieval code and inspect its artifact. Do not treat it as real-history evidence.
+2. Address the Batch 1 unanswerable-correctness gap without reducing single-fact recall by more than 0.02; rerun tests and benchmark.
+3. Batch 2 is **BLOCKED** until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw cases must not be committed or uploaded; share aggregate reports only.
+4. After cases are frozen, build the aggregate-only multi-baseline runner and agent A/B harness described in `docs/BUILD-PLAN.md`.
 
 ## Evidence and external gates
 
-Synthetic benchmark evidence is diagnostic only. G1 (whether graph retrieval should remain on by default) is OPEN. Held-out real-history evaluation is NOT RUN. Independent security/privacy review is NOT PERFORMED. Third-party host validation is NOT VERIFIED. Remote access remains loopback-only; the project is not production-ready. A static Vercel frontend cannot reach a user's loopback-only AGM API and is not an operational remote service.
+Synthetic benchmark evidence is diagnostic only. G1 (whether graph retrieval should remain on by default) is OPEN. Held-out real-history evaluation is NOT RUN. Independent security/privacy review is NOT PERFORMED. Third-party host validation is NOT VERIFIED. Remote access remains loopback-only; the project is not production-ready.
 
 ## Open defects and blockers
 
