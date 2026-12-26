@@ -332,3 +332,61 @@ export async function deleteConnection(
     method: "DELETE"
   });
 }
+
+
+export type MemoryWriteItem = {
+  kind: "episode" | "fact" | "procedure";
+  text: string;
+  entity?: string | null;
+  attribute?: string | null;
+  value?: string | null;
+  valid_from?: string | null;
+  confidence?: number;
+  multi_valued?: boolean;
+  pin?: boolean;
+  idempotency_key?: string | null;
+  base_version?: number | null;
+};
+
+export type MemoryWriteResult = {
+  status: "added" | "superseded" | "noop" | "contested" | "quarantined";
+  item_id?: string | null;
+  superseded_id?: string | null;
+  contested_with?: string | null;
+  redactions: number;
+  warnings: string[];
+};
+
+export async function writeMemory(
+  baseUrl: string,
+  apiKey: string,
+  item: MemoryWriteItem
+): Promise<MemoryWriteResult> {
+  return request<MemoryWriteResult>(baseUrl, apiKey, "/v1/memory", {
+    method: "POST",
+    body: JSON.stringify(item)
+  });
+}
+
+export async function supersedeMemory(
+  baseUrl: string,
+  apiKey: string,
+  itemId: string,
+  item: MemoryWriteItem,
+  reason: string
+): Promise<MemoryWriteResult> {
+  return request<MemoryWriteResult>(baseUrl, apiKey, `/v1/memory/${encodeURIComponent(itemId)}/supersede`, {
+    method: "POST",
+    body: JSON.stringify({ item, reason })
+  });
+}
+
+export async function deleteMemory(
+  baseUrl: string,
+  apiKey: string,
+  itemId: string
+): Promise<{ deleted: boolean; removed: Record<string, number> }> {
+  return request<{ deleted: boolean; removed: Record<string, number> }>(
+    baseUrl, apiKey, `/v1/memory/${encodeURIComponent(itemId)}`, { method: "DELETE" }
+  );
+}
