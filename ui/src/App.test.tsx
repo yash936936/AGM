@@ -37,13 +37,13 @@ describe("dashboard identity lifecycle", () => {
     fireEvent.click(screen.getByRole("button", { name: /Run retrieval/ }));
 
     await waitFor(() => expect(screen.getByText("Private tenant A fact")).toBeTruthy());
-    fireEvent.click(screen.getByRole("button", { name: "Overview" }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Overview/ })[0]);
     fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-b-key" } });
     fireEvent.click(screen.getAllByRole("button", { name: /Retrieval lab/ })[0]);
 
     await waitFor(() => expect(screen.queryByText("Private tenant A fact")).toBeNull());
     expect(screen.getByText("No retrieval run yet")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Overview" }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Overview/ })[0]);
     fireEvent.click(screen.getByRole("button", { name: /Clear key \/ sign out/ }));
     expect((screen.getByLabelText(/API key/i) as HTMLInputElement).value).toBe("");
     expect(screen.getByRole("heading", { name: "Memory overview" })).toBeTruthy();
@@ -107,7 +107,7 @@ describe("dashboard identity lifecycle", () => {
     fireEvent.keyDown(query, { key: "Enter", ctrlKey: true });
     await waitFor(() => expect(resolveTenantA).toBeTypeOf("function"));
 
-    fireEvent.click(screen.getByRole("button", { name: "Overview" }));
+    fireEvent.click(screen.getAllByRole("button", { name: /Overview/ })[0]);
     fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-b-key" } });
     await act(async () => {
       resolveTenantA?.(jsonResponse(retrieval("Tenant A private result")));
