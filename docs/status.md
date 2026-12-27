@@ -2,11 +2,11 @@
 
 **Main:** PR #71 merged as e56100a and PR #72 merged as 221f2d9. The dashboard design now includes the minimal Overview, accessible mobile menu, page-specific titles, favicon, private metadata, reduced motion and Vercel response-header configuration. Exact-head run #1074 passed the frontend build, Vitest, all three Chromium browser tests and all eight Ubuntu/Windows Python jobs. Vercel preview failed separately on the account's deployment build-rate limit; production headers were not inspected.
 
-**PR #73:** rebased onto the new main and re-applied only the retrieval/index changes and related tests/docs. D-059 records scope-first indexes and eligible-entity alias reads. The prior exact-head run #1032 passed with the retrieval benchmark, but that result is from the pre-rebase head and does not validate this branch. Rebased exact-head CI and benchmark are pending. No latency/accuracy improvement is claimed.
+**PR #73:** rebased onto the new main and re-applied only the retrieval/index changes and related tests/docs. D-059 records scope-first indexes and eligible-entity alias reads. Rebased exact-head run #1076 passed the retrieval benchmark, all eight Ubuntu/Windows Python jobs and ui-build. No latency/accuracy improvement is claimed; query-plan and index write/storage measurements remain open.
 
 **Security review:** API scopes, tenant/project scoping, parameterized SQL, redaction/quarantine and loopback-only SSRF restrictions were confirmed by source review. Rate limiting, API response headers, dependency audit and independent Claude/security review remain open. G2 remains closed.
 
-**Next:** validate the rebased PR #73 exact-head Python matrix and retrieval benchmark, then merge only when green.
+**Next:** review exact-head Codex feedback and inspect query plans and index write/storage cost before merge.
 
 ---
 
