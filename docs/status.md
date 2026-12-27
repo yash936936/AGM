@@ -1,3 +1,19 @@
+## 2026-12-28 — Fix connection audit redaction and deletion atomicity
+
+**Review findings:** Codex identified that credential-like text in a connection name could be retained in audit metadata, and that a failed audit append after DELETE could leave a pending transaction that a later schema operation might commit.
+
+**Fixed:** Apply `agm.guard.sanitize_value` to connection names before storage and audit. Make scoped deletion, audit append and commit atomic with rollback on exceptions. Added direct-library tests for redaction and simulated audit-write failure.
+
+**Changed:** `src/agm/hub_state.py`, `tests/test_hub_state.py`, D-068, DBG-024, STATE and this log.
+
+**Verification:** NOT RUN locally per repository workflow. Exact-head CI and pip-audit must rerun after these commits. Previous run #1100 passed all eight Python jobs, UI build, frontend tests and responsive browser tests, but it predates these fixes.
+
+**Limits:** Rate limiting remains process-local. Audit coverage is limited to connection create/test/delete and has no retention policy. Independent security/privacy review and G2 remain open. Vercel preview was READY earlier, but production deployment remains blocked by the account daily deployment quota.
+
+**Next:** validate the updated PR head, resolve review threads and merge only after all required checks pass.
+
+---
+
 ## 2026-12-28 — Close API 500 response-header review finding
 
 **Review finding:** Codex identified that unhandled exceptions could escape the response-header middleware and receive a server-generated 500 without the security headers.
