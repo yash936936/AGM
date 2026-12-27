@@ -197,3 +197,39 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Minimal product surface: one subject, one live connection state. */
+.hero-visual,
+.status-grid,
+.quick-panel,
+.panel-icon,
+.metric-icon,
+.quick-icon,
+.privacy-icon,
+.nav-icon,
+.nav-badge,
+.spark,
+.heading-meta,
+.sidebar-version,
+.privacy-note {
+  display: none !important;
+}
+.nav-item { gap: 0; }
+.hero-card { min-height: 260px; }
+.hero-copy { max-width: 560px; }
+.hero-copy p { max-width: 440px; }
+.lower-grid { grid-template-columns: minmax(0, 1fr); }
+.primary-button, .secondary-button, .danger-button {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+.primary-button:hover:not(:disabled), .secondary-button:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
