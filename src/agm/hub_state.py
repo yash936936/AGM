@@ -15,6 +15,7 @@ import uuid
 from datetime import datetime, timezone
 from urllib.parse import urlsplit
 
+from .guard import sanitize_value
 from .models import Ctx
 
 _SCHEMA = """
@@ -191,8 +192,8 @@ def create_connection(
     conn, ctx: Ctx, *, name: str, endpoint: str, scopes: list[str] | None = None,
 ) -> dict[str, object]:
     ensure_hub_schema(conn)
-    safe_name = name.strip()
-    if not safe_name or len(safe_name) > 100:
+    safe_name, _ = sanitize_value(name.strip())
+    if not isinstance(safe_name, str) or not safe_name or len(safe_name) > 100:
         raise ValueError("connection name must contain 1 to 100 characters")
     safe_endpoint = _validate_loopback_endpoint(endpoint)
     if scopes is None:
@@ -289,14 +290,18 @@ def test_connection(conn, ctx: Ctx, connection_id: str, *, timeout: float = 1.5)
 
 def delete_connection(conn, ctx: Ctx, connection_id: str) -> bool:
     ensure_hub_schema(conn)
-    cursor = conn.execute(
-        """DELETE FROM agm_connections
-           WHERE id = ? AND tenant = ? AND project = ? AND writer_id = ?""",
-        (connection_id, *_scope(ctx)),
-    )
-    if cursor.rowcount == 1:
-        _append_admin_audit(
-            conn, ctx, action="connection.deleted", target_id=connection_id,
+    try:
+        cursor = conn.execute(
+            """DELETE FROM agm_connections
+               WHERE id = ? AND tenant = ? AND project = ? AND writer_id = ?""",
+            (connection_id, *_scope(ctx)),
         )
-    conn.commit()
+        if cursor.rowcount == 1:
+            _append_admin_audit(
+                conn, ctx, action="connection.deleted", target_id=connection_id,
+            )
+        conn.commit()
+    except Exception:
+        conn.rollback()
+        raise
     return cursor.rowcount == 1
