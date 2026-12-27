@@ -58,7 +58,7 @@ The health endpoint is public and proves reachability only, not that an API key 
 
 The default Overview removes decorative hero artwork, static status tiles, duplicate quick links and nonessential icons. The real feature navigation and API connection controls remain available. Theme motion is limited to short hover feedback and respects prefers-reduced-motion.
 
-The document title, description and inline SVG favicon are set in ui/index.html. The dashboard is marked noindex/nofollow because it is an operator interface, not a public marketing site.
+The document title, description and inline SVG favicon are set in ui/index.html. Vite production source maps are explicitly disabled. The dashboard is marked noindex/nofollow because it is an operator interface, not a public marketing site.
 
 ui/vercel.json configures CSP and browser security headers for the static dashboard. The CSP allows same-origin assets and loopback API calls only. This configuration applies only when Vercel uses ui/ as the project root. Production headers and CSP compatibility are NOT VERIFIED until a deployed response is inspected. The local API remains HTTP on loopback and is not made remotely reachable by this configuration.
 
