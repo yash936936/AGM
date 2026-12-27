@@ -54,3 +54,16 @@ The health endpoint is public and proves reachability only, not that an API key 
 
 ---
 
+## Minimal surface and hosted response policy
+
+The default Overview removes decorative hero artwork, static status tiles, duplicate quick links and nonessential icons. The real feature navigation and API connection controls remain available. Theme motion is limited to short hover feedback and respects prefers-reduced-motion.
+
+The document title, description and inline SVG favicon are set in ui/index.html. The dashboard is marked noindex/nofollow because it is an operator interface, not a public marketing site.
+
+ui/vercel.json configures CSP and browser security headers for the static dashboard. The CSP allows same-origin assets and loopback API calls only. This configuration applies only when Vercel uses ui/ as the project root. Production headers and CSP compatibility are NOT VERIFIED until a deployed response is inspected. The local API remains HTTP on loopback and is not made remotely reachable by this configuration.
+
+## Security review boundaries
+
+Source review found API-key scopes on every data and administration route; /healthz is the intentionally public reachability endpoint. The core uses tenant-scoped queries, parameterized SQL, secret redaction and instruction-like-text quarantine. Connection endpoints are restricted server-side to literal loopback IPs and probes disable proxy use.
+
+Not implemented or not verified: API rate limiting, API response security headers, a production npm vulnerability audit, independent Claude/security review, remote HTTPS for the API and real-host penetration testing. The UI keeps the API key in React memory, not server-side; it does not use localStorage, sessionStorage or cookies. Password reset, MFA, JWT, CAPTCHA, payment, webhook, object-storage and upload controls are not applicable to the current local dashboard because those features and endpoints do not exist. Do not describe source inspection as a penetration test or G2 acceptance.
