@@ -8,7 +8,7 @@
 
 **Regression coverage:** Added direct-library tests proving a credential-like API key in a name is redacted from the returned, stored and audited values; added an injected SQLite audit-insert failure test proving the connection remains present and no transaction remains open.
 
-**Verification:** GitHub Actions exact-head CI pending. Local pytest NOT RUN.
+**Verification:** Exact PR-head run #1110 passed all eight Ubuntu/Windows Python 3.11–3.14 jobs, UI build, component tests and responsive Chromium tests. Exact-head security audit run #20 passed pip-audit. Local pytest NOT RUN.
 
 **Residual risk:** Independent security/privacy review, audit retention and broader admin audit coverage remain open. G2 remains closed.
 
@@ -22,7 +22,7 @@
 
 **Fixed:** The API middleware now catches unhandled request exceptions, logs the exception server-side, and returns a generic 500 JSON response before applying the standard response headers. It does not expose exception details to the client. Added a regression test that triggers the duplicate scoped connection constraint and verifies the generic response and headers.
 
-**Verification:** GitHub Actions exact-head matrix pending. Local pytest NOT RUN.
+**Verification:** Exact PR-head run #1110 passed all eight Ubuntu/Windows Python 3.11–3.14 jobs, UI build, component tests and responsive Chromium tests. Exact-head security audit run #20 passed pip-audit. Local pytest NOT RUN.
 
 **Residual risk:** The test exercises an actual database constraint error through the REST route. Independent security review and G2 remain open.
 
