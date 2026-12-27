@@ -1,3 +1,28 @@
+## D-060 — Prevent dashboard writes from silently replacing an existing fact — 2026-12-27
+
+**Decision:** Before enabling a new fact write, the dashboard must have loaded the current entity history. If a non-contested, current fact exists for the same canonical entity and attribute with a different value, block the direct write and require the operator to select the existing record, use the dedicated supersede operation, and enter a reason. Keep the backend API and event model unchanged.
+
+**Why:** The core write route can automatically supersede a single-valued fact using a generic reason. That bypasses D-057's requirement for an operator-provided correction reason when the dashboard is used to replace an existing value.
+
+**Limits:** This is a dashboard workflow guard, not a replacement for server-side scopes, tenant checks, sanitization, event-first persistence or replay. The UI must fail closed when current entity history has not loaded. Existing direct API callers retain the documented backend semantics.
+
+**Affects:** `ui/src/MemoryEditor.tsx`, `ui/src/MemoryEditor.test.tsx` and the UI guide.
+
+---
+
+## D-057 — Expose existing memory lifecycle routes in the dashboard — 2026-12-27
+
+**Decision:** The Memory Explorer may call the existing authenticated POST /v1/memory, POST /v1/memory/{id}/supersede, and DELETE /v1/memory/{id} routes for explicit fact write, correction and hard deletion. Keep API keys in memory only. Let the server enforce memory:write, memory:delete, tenant ownership, core sanitization, event-first persistence and replay semantics. Require a reason typed by the operator for superseding and explicit browser confirmation before hard deletion.
+
+**Why:** The backend already implements these lifecycle operations and scopes. The dashboard previously exposed history but did not provide a direct UI for the supported write/correct/delete workflows.
+
+**Limits:** The history response omits status, so the UI must never infer that a fact is active from valid_to alone. It may offer correction only for current-entity fact records with no contested_with link and no valid_to. It must hide stale-entity actions and bind the replacement to the selected row's entity. Draft write attributes and correction attributes must remain separate, and correction reasons must start blank. This decision adds no REST route, model/schema, scope, backend policy, automatic mutation, or proposal executor. POST /v1/active/review remains advisory; an eligible proposal is not authorization. No handoff packet-list route exists, so the UI must not imply that it can browse all historical packets.
+
+**Affects:** ui/src/api.ts, ui/src/App.tsx, ui/src/MemoryEditor.tsx, UI tests and docs/components/ui.md.
+
+---
+
+
 ## D-056 — Clear dashboard-private state when the local API identity changes — 2026-12-27
 
 **Decision:** Treat the configured loopback API URL and in-memory API key as the dashboard data identity. When either changes, immediately clear all displayed tenant-scoped retrieval/history data and remount API-backed modules so their local state is discarded. Ignore responses started under an earlier identity or superseded by a newer request. Provide an explicit clear-key/sign-out action. Keep API keys in component memory only. Label `/healthz` as API reachability, never as credential authentication. Add a top-level React error boundary whose fallback does not log or display retrieved memory content.
