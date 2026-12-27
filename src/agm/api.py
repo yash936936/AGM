@@ -201,7 +201,15 @@ def create_app(
                 while len(rate_buckets) > 4096:
                     rate_buckets.pop(next(iter(rate_buckets)))
         if response is None:
-            response = await call_next(request)
+            try:
+                response = await call_next(request)
+            except Exception:
+                # Starlette's outer ServerErrorMiddleware would otherwise create
+                # the 500 response after this middleware has unwound, bypassing
+                # these headers. Return a generic response here instead.
+                _LOG.exception("Unhandled AGM API error")
+                from fastapi.responses import JSONResponse
+                response = JSONResponse({"detail": "AGM request failed."}, status_code=500)
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["X-Frame-Options"] = "DENY"
         response.headers["Referrer-Policy"] = "no-referrer"
