@@ -1,3 +1,15 @@
+## D-066 — Use exported design tokens for Overview typography and spacing — 2026-12-28
+
+**Decision:** Overview-specific typography, line height, font weight and spacing must reference the exported CSS variables in `ui/src/design-tokens.css`. Use the closest existing token rather than introducing local pixel values.
+
+**Why:** The Overview must remain part of the shared design-token contract so a future design-system adjustment updates the full dashboard consistently.
+
+**Limits:** This is a presentation-only rule. It does not change layout behavior, API calls, key handling, privacy, authorization or backend contracts.
+
+**Affects:** `ui/src/xai-theme.css` and future Overview styling.
+
+---
+
 ## D-065 — Keep the dashboard Overview focused on memory and connection — 2026-12-28
 
 **Decision:** The Overview has one subject: AGM memory. Remove the decorative hero illustration, duplicated status tiles and duplicate navigation shortcuts. Keep one short description, the local API connection form, its real reachability result, the existing navigation and the local-first privacy note. Remove decorative navigation glyphs, placeholder workspace switch, LAB badge, preview-version label and unused profile initial. Do not add marketing pages or fictitious product claims.
