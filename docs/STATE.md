@@ -17,11 +17,11 @@ AGM remains a v0.7.x local-only prototype. Main includes PR #70, #71, #72, #73 a
 ## API security work in progress
 
 - Branch security/api-guardrails-audit adds an in-process per-client fixed-window limit of 120 requests per 60 seconds by default; /healthz is exempt. CLI supports an explicit AGM_API_RATE_LIMIT_REQUESTS override. The synthetic REST benchmark sets a high cap in its isolated subprocess to measure endpoint capacity rather than the limiter. The service remains loopback-only. Limits are per process and do not coordinate across multiple workers.
-- API responses add nosniff, frame denial, no-referrer, restrictive Permissions-Policy, same-origin opener policy and no-store cache headers. HSTS is emitted only when the ASGI request is HTTPS.
+- API responses add nosniff, frame denial, no-referrer, restrictive Permissions-Policy, same-origin opener policy and no-store cache headers. HSTS is emitted only when the ASGI request is HTTPS. Unhandled exceptions are converted to a generic 500 inside the header middleware so they receive the same protections.
 - Connection create/test/delete actions append tenant/project-scoped admin audit rows. SQLite triggers reject audit-row UPDATE/DELETE. Records contain actor, action, target ID and minimal result metadata, not endpoints or credentials. GET /v1/admin/audit requires admin scope and returns the tenant/project audit stream.
 - UI dev dependencies now pin compatible major ranges at Vitest 5.1.2 and jsdom 31.3.0 to clear the npm audit findings discovered by PR #74's frontend audit.
 - A weekly and PR-triggered pip-audit workflow scans installed runtime and development dependencies. It passed on the latest security-branch head eaddb9e.
-- New API, hub-state and regression tests are added. An earlier Python 3.12 run exposed the benchmark/limiter interaction; the CLI override and benchmark isolation fix are committed. Full exact-head matrix remains pending.
+- New API, hub-state and regression tests are added. An earlier Python 3.12 run exposed the benchmark/limiter interaction; the CLI override and benchmark isolation fix are committed. Codex also identified a 500-response header bypass, now fixed with a regression test. Full exact-head matrix remains pending.
 
 ## Retrieval optimization
 
