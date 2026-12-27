@@ -5,15 +5,15 @@ import MemoryEditor from "./MemoryEditor";
 
 type Page = "Overview" | "Memory explorer" | "Retrieval lab" | "Event timeline" | "Active memory" | "Sessions" | "Connections" | "Graph explorer";
 
-const navigation: { label: Page; icon: string; group: string }[] = [
-  { label: "Overview", icon: "◫", group: "Workspace" },
-  { label: "Memory explorer", icon: "▤", group: "Workspace" },
-  { label: "Retrieval lab", icon: "⌕", group: "Workspace" },
-  { label: "Graph explorer", icon: "⌘", group: "Workspace" },
-  { label: "Event timeline", icon: "◷", group: "Workspace" },
-  { label: "Active memory", icon: "✳", group: "Operations" },
-  { label: "Sessions", icon: "▣", group: "Operations" },
-  { label: "Connections", icon: "⌘", group: "Administration" }
+const navigation: { label: Page; group: string }[] = [
+  { label: "Overview", group: "Workspace" },
+  { label: "Memory explorer", group: "Workspace" },
+  { label: "Retrieval lab", group: "Workspace" },
+  { label: "Graph explorer", group: "Workspace" },
+  { label: "Event timeline", group: "Workspace" },
+  { label: "Active memory", group: "Operations" },
+  { label: "Sessions", group: "Operations" },
+  { label: "Connections", group: "Administration" }
 ];
 
 function App() {
@@ -159,7 +159,6 @@ function App() {
           <span className="brand-copy"><strong>AGM</strong><span>ADAPTIVE GRAPH MEMORY</span></span>
         </button>
         <button className="mobile-menu-toggle" type="button" aria-expanded={mobileMenuOpen} aria-controls="primary-navigation" onClick={() => setMobileMenuOpen(open => !open)}>{mobileMenuOpen ? "Close" : "Menu"}</button>
-        <div className="workspace-switch"><span className="workspace-dot" /> Local workspace <span className="chevron">⌄</span></div>
         <nav id="primary-navigation" aria-label="Primary navigation">
           {groups.map(group => (
             <div className="nav-group" key={group}>
@@ -167,7 +166,6 @@ function App() {
               {navigation.filter(item => item.group === group).map(item => (
                 <button key={item.label} className={page === item.label ? "nav-item active" : "nav-item"} onClick={() => navigate(item.label)}>
                   {item.label}
-                  {item.label === "Retrieval lab" && <span className="nav-badge">LAB</span>}
                 </button>
               ))}
             </div>
@@ -175,7 +173,6 @@ function App() {
         </nav>
         <div className="sidebar-bottom">
           <div className="privacy-note"><div><strong>Local-first by design</strong><p>Memory stays in your AGM instance.</p></div></div>
-          <div className="sidebar-version"><span>AGM dashboard</span><span>UI preview · 0.1</span></div>
         </div>
       </aside>
 
