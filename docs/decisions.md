@@ -1,3 +1,15 @@
+## D-068 — Sanitize connection labels and make audited deletion atomic — 2026-12-28
+
+**Decision:** Run connection names through the core `sanitize_value` guard before storage or audit metadata. Wrap the scoped connection delete, its audit append and commit in one rollback-on-error transaction.
+
+**Why:** User-controlled labels are persisted and exposed in admin audit views, so credential-like text must be redacted before either copy is written. A failed audit append must never leave a pending deletion that a later SQLite operation could commit without its event.
+
+**Limits:** This applies the existing secret-redaction rules; it does not expand the audit stream to every admin action or define retention. The regression tests exercise the library directly. G2 remains closed.
+
+**Affects:** `src/agm/hub_state.py`, `tests/test_hub_state.py`.
+
+---
+
 ## D-067 — Harden the local REST API and audit connection administration — 2026-12-28
 
 **Decision:** Apply an in-process fixed-window limit of 120 requests per client address per 60 seconds to all routes except public `/healthz`. Add no-store, nosniff, frame-denial, no-referrer, restrictive Permissions-Policy and same-origin opener headers to API responses; send HSTS only when the ASGI request itself is HTTPS. Append tenant/project-scoped audit rows for connection create, test and delete actions. Expose the audit stream only through an admin-scoped route. Add a weekly and PR-triggered `pip-audit` workflow for installed runtime and development dependencies.
