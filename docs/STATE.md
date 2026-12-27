@@ -20,7 +20,7 @@ PR #73 branch retrieval/latency-accuracy-persistence has been rebased onto the p
 - RET-A1: scope-first SQLite indexes for tenant/project/status, fact/attribute, event, alias and typed-edge access.
 - RET-A2: restrict alias reads to eligible tenant/project candidate entity IDs and batch IDs to stay within SQLite bind-variable limits.
 - D-059 and DBG-015/016 record the rationale and cross-tenant alias regression.
-- Exact-head CI and the retrieval benchmark on the rebased branch are pending. Earlier run #1032 passed on the prior head; it is not acceptance evidence for the rebased head.
+- Rebased exact-head run #1076 passed the retrieval benchmark, all eight Ubuntu/Windows Python jobs, and ui-build. This validates the code/tests on this head, not the scale/performance target.
 - No latency or accuracy improvement is claimed. Query-plan selection and index write/storage overhead remain unmeasured.
 - Exact vector retrieval still scans eligible embeddings. ANN is deferred until 10k/100k/1M scale profiles justify it.
 
@@ -43,4 +43,4 @@ PR #73 branch retrieval/latency-accuracy-persistence has been rebased onto the p
 
 ## Next
 
-Validate the rebased PR #73 exact-head Python matrix and retrieval benchmark, review the query plan and index write/storage cost, then merge only if the checks pass. Keep the security and real-history gates open.
+Review the exact-head Codex feedback, inspect query plans and index write/storage cost, then merge only if no blocking findings remain. Keep the security and real-history gates open.
