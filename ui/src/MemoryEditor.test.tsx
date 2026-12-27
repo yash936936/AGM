@@ -51,7 +51,7 @@ describe("memory lifecycle editor", () => {
     });
 
     fireEvent.click(screen.getByRole("button", { name: "Correct / supersede" }));
-    expect((screen.getByLabelText("New memory attribute") as HTMLInputElement).value).toBe("owner");
+    expect((screen.getByLabelText("New memory attribute") as HTMLInputElement).value).toBe("");
     expect((screen.getByLabelText("Replacement attribute") as HTMLInputElement).value).toBe("deadline");
     expect((screen.getByRole("button", { name: "Confirm correction" }) as HTMLButtonElement).disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Replacement value"), { target: { value: "Friday" } });
