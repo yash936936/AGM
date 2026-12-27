@@ -1,3 +1,19 @@
+## DBG-024 — Connection audit metadata could retain secrets and failed deletes could remain pending — 2026-12-28
+
+**Task:** Resolve two Codex P2 findings on PR #75.
+
+**Found:** Connection names were copied verbatim into append-only audit metadata, allowing credential-like strings to persist. A failed audit insert after DELETE could leave an uncommitted deletion on the shared SQLite connection.
+
+**Fixed:** Sanitize connection names with `agm.guard.sanitize_value` before storing or auditing them. Wrap delete, audit append and commit in try/except with rollback on every exception.
+
+**Regression coverage:** Added direct-library tests proving a credential-like API key in a name is redacted from the returned, stored and audited values; added an injected SQLite audit-insert failure test proving the connection remains present and no transaction remains open.
+
+**Verification:** GitHub Actions exact-head CI pending. Local pytest NOT RUN.
+
+**Residual risk:** Independent security/privacy review, audit retention and broader admin audit coverage remain open. G2 remains closed.
+
+---
+
 ## DBG-023 — Unhandled API 500 responses bypassed response security headers — 2026-12-28
 
 **Task:** Resolve Codex P2 finding on PR #75.
