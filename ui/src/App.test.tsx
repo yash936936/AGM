@@ -44,9 +44,9 @@ describe("dashboard identity lifecycle", () => {
     await waitFor(() => expect(screen.queryByText("Private tenant A fact")).toBeNull());
     expect(screen.getByText("No retrieval run yet")).toBeTruthy();
     fireEvent.click(screen.getAllByRole("button", { name: /Overview/ })[0]);
-    fireEvent.click(screen.getByRole("button", { name: /Clear key \/ sign out/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Clear key/ }));
     expect((screen.getByLabelText(/API key/i) as HTMLInputElement).value).toBe("");
-    expect(screen.getByRole("heading", { name: "Memory overview" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Memory" })).toBeTruthy();
   });
 
   it("does not allow an older retrieval response to overwrite the latest query", async () => {
