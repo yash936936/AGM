@@ -141,12 +141,17 @@ def _query_features(store: Any, ctx: Ctx, query: str, rows: list[sqlite3.Row]) -
         if len(token) > 1 and token not in _STOP_WORDS
     }
     aliases_by_entity: dict[str, list[str]] = {}
-    for alias_row in store.conn.execute(
-        """SELECT ea.entity_id, ea.alias FROM entity_aliases ea
-           JOIN entities e ON e.id = ea.entity_id WHERE e.tenant = ?""",
-        (ctx.tenant_id,),
-    ).fetchall():
-        aliases_by_entity.setdefault(str(alias_row["entity_id"]), []).append(str(alias_row["alias"]))
+    eligible_entity_ids = sorted({str(row["entity_id"]) for row in rows if row["entity_id"]})
+    for offset in range(0, len(eligible_entity_ids), 500):
+        entity_batch = eligible_entity_ids[offset:offset + 500]
+        placeholders = ",".join("?" for _ in entity_batch)
+        for alias_row in store.conn.execute(
+            """SELECT ea.entity_id, ea.alias FROM entity_aliases ea
+               JOIN entities e ON e.id = ea.entity_id
+               WHERE e.tenant = ? AND ea.entity_id IN (""" + placeholders + ")",
+            (ctx.tenant_id, *entity_batch),
+        ).fetchall():
+            aliases_by_entity.setdefault(str(alias_row["entity_id"]), []).append(str(alias_row["alias"]))
     for node_id, row in ((str(row["id"]), row) for row in rows):
         document = " ".join(
             part for part in [
@@ -301,14 +306,20 @@ def _mentioned_entity_ids(
     for row in rows:
         if row["entity_id"] and row["canonical_entity"]:
             names.setdefault(str(row["entity_id"]), set()).add(str(row["canonical_entity"]))
-    for alias in conn.execute(
-        """SELECT ea.entity_id, ea.alias FROM entity_aliases ea
-           JOIN entities e ON e.id = ea.entity_id WHERE e.tenant = ?""",
-        (ctx.tenant_id,),
-    ).fetchall():
-        entity_id = str(alias["entity_id"])
-        if entity_id in eligible:
-            names.setdefault(entity_id, set()).add(str(alias["alias"]))
+    eligible_entity_ids = sorted(eligible)
+    for offset in range(0, len(eligible_entity_ids), 500):
+        entity_batch = eligible_entity_ids[offset:offset + 500]
+        placeholders = ",".join("?" for _ in entity_batch)
+        aliases = conn.execute(
+            """SELECT ea.entity_id, ea.alias FROM entity_aliases ea
+               JOIN entities e ON e.id = ea.entity_id
+               WHERE e.tenant = ? AND ea.entity_id IN (""" + placeholders + ")",
+            (ctx.tenant_id, *entity_batch),
+        ).fetchall()
+        for alias in aliases:
+            entity_id = str(alias["entity_id"])
+            if entity_id in eligible:
+                names.setdefault(entity_id, set()).add(str(alias["alias"]))
 
     lowered = query.casefold()
     mentioned: set[str] = set()
