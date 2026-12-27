@@ -139,7 +139,7 @@ describe("dashboard identity lifecycle", () => {
     fireEvent.change(screen.getByLabelText(/ATTRIBUTE/, { selector: "#history-attribute" }), { target: { value: "deadline" } });
     fireEvent.click(screen.getByRole("button", { name: /Load history/ }));
 
-    await waitFor(() => expect(screen.getByText("Atlas deadline is Friday.")).toBeTruthy());
+    await waitFor(() => expect(screen.getAllByText("Atlas deadline is Friday.")).toHaveLength(2));
     const historyRequest = fetchMock.mock.calls.find(([input]) => String(input).includes("/v1/memory/history"));
     expect(historyRequest).toBeTruthy();
     const historyUrl = new URL(String(historyRequest?.[0]), "http://localhost");
@@ -151,7 +151,7 @@ describe("dashboard identity lifecycle", () => {
     expect((screen.getByRole("button", { name: "Write fact" }) as HTMLButtonElement).disabled).toBe(false);
 
     fireEvent.change(screen.getByLabelText("ENTITY", { selector: "#history-entity" }), { target: { value: "Beta" } });
-    expect(screen.queryByText("Atlas deadline is Friday.")).toBeNull();
+    expect(screen.queryAllByText("Atlas deadline is Friday.")).toHaveLength(0);
     expect((screen.getByRole("button", { name: "Write fact" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
