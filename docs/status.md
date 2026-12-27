@@ -1,3 +1,19 @@
+## 2026-12-28 — Merge API security guardrails (PR #75)
+
+**Merged:** PR #75 squash-merged to main as `77ecba19a13bb9ad0eabfbd4690a9e145736ac47` (short `77ecba1`).
+
+**Implemented:** Per-client in-process rate limiting (120 requests/60 seconds; health exempt), common API security headers and HTTPS-only HSTS, generic exception responses with headers, tenant/project-scoped append-only connection audit events and admin read endpoint, sanitized connection labels, rollback-safe deletion/audit transactions, UI dependency security upgrades and weekly/PR-triggered pip-audit.
+
+**Review fixes:** All three Codex P2 threads are resolved. Regression coverage includes unhandled 500 response headers, secret redaction in connection metadata and rollback after injected audit-write failure. A fresh Codex review could not run because the account reached its code-review usage limit.
+
+**Verification:** Exact PR-head run #1110 passed UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Exact PR-head security audit run #20 passed pip-audit. Local tests were NOT RUN. Post-merge main CI #1111 and security audit #21 were queued at the last check.
+
+**Limits:** Vercel status failed due to the account deployment quota; this is separate from CI. No production deployment or production response-header inspection is claimed. Rate limiting remains process-local. Audit coverage is limited to connection create/test/delete and has no retention policy. Independent security/privacy review, broader endpoint authorization validation and G2 remain open. G1 real-history evaluation remains blocked.
+
+**Next:** Verify post-merge main CI and security audit; keep the local-only boundary until G2 passes.
+
+---
+
 ## 2026-12-28 — Fix connection audit redaction and deletion atomicity
 
 **Review findings:** Codex identified that credential-like text in a connection name could be retained in audit metadata, and that a failed audit append after DELETE could leave a pending transaction that a later schema operation might commit.
