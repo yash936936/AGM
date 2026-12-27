@@ -1,3 +1,74 @@
+## D-064 — Use an accessible mobile menu and page-specific titles — 2026-12-28
+
+**Decision:** At mobile widths, replace the fixed icon rail with an accessible menu button that reveals the existing navigation and closes after selection. Make the AGM mark a button to return to Overview, expose the navigation with an accessible name and expanded state, and set the document title to the current page name followed by AGM.
+
+**Why:** The compact icon rail hid page labels and did not provide a discoverable menu. A page-specific title improves orientation in browser tabs and assistive technology.
+
+**Limits:** Keep the same routes and server-side authorization. The menu is presentation only; it does not hide or grant admin scopes. Do not add browser persistence, cookies, analytics or remote navigation.
+
+**Affects:** ui/src/App.tsx, ui/src/xai-theme.css and ui/e2e/dashboard.spec.ts.
+
+---
+
+## D-063 — Apply restrictive response headers to the static dashboard — 2026-12-28
+
+**Decision:** Configure the static dashboard host to send CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy and HSTS. Restrict scripts and resources to the dashboard origin; allow API connections only to same-origin or loopback HTTP hosts. Keep HSTS on the hosted HTTPS frontend only. Disable production source maps explicitly in Vite.
+
+**Why:** The dashboard handles an API key in page memory and displays private memory data. Browser policy should reduce script injection, framing, referrer leakage and accidental access to device capabilities.
+
+**Limits:** The Vercel configuration is effective only if the project root is ui/ and the deployment uses this file. It does not add CORS, make the loopback API public, add HTTPS to the local API or replace API authentication. Production response headers and CSP compatibility remain unverified until a deployment is inspected.
+
+**Affects:** ui/vercel.json, static dashboard deployment and security acceptance records.
+
+---
+
+---
+
+
+## D-062 — Reduce dashboard decoration and motion — 2026-12-28
+
+**Decision:** Keep the dashboard focused on its working memory product. Remove decorative hero artwork, static status tiles, duplicate quick links and nonessential icons from the default surface. Retain the real navigation and live API connection controls. Use short hover feedback only and honor prefers-reduced-motion.
+
+**Why:** Static metrics and decorative cards made the Overview look like a generic dashboard and repeated information already available in the actual feature pages. The requested design is a single clear product surface, not simulated system telemetry.
+
+**Limits:** Do not remove working routes, API calls, status/error feedback or accessibility labels. This is a presentation change; it does not claim that all views have passed responsive browser validation. No continuous animation or telemetry is added.
+
+**Affects:** ui/src/xai-theme.css, Overview presentation and UI browser validation.
+
+---
+
+---
+
+
+## D-061 — Keep xAI theme overlays tokenized and responsive offsets aligned — 2026-12-27
+
+**Decision:** Define translucent white overlay variants in the design specification and exported CSS token sheet. Theme surfaces, outlines and focus states must reference those tokens instead of hard-coded alpha colors. At tablet widths from 761px through 1100px, the fixed sidebar width and main-content left offset must remain equal; keep a browser regression assertion at 768px.
+
+**Why:** Hard-coded alpha colors bypass the design token source of truth, and the 248px theme sidebar overlaid content whose base responsive offset was 215px.
+
+**Limits:** Visual-only. This does not change dashboard information architecture, API behavior, memory policy, credential handling, or loopback-only boundaries.
+
+**Affects:** `DESIGN.md`, `ui/src/design-tokens.css`, `ui/src/xai-theme.css`, `ui/e2e/dashboard.spec.ts`.
+
+---
+
+---
+
+
+## D-058 — Adopt the xAI-inspired visual system for the AGM dashboard — 2026-12-27
+
+**Decision:** Restyle the existing React dashboard using the xAI design system retrieved from GetDesign. Store the reference as repository-root `DESIGN.md`, export CSS variables to `ui/src/design-tokens.css`, and apply them through a dedicated `ui/src/xai-theme.css` imported after the existing dashboard stylesheet. Use a near-black canvas, white and muted body text, restrained accent colors, Geist Mono/system-monospace uppercase labels, hairline borders, flat charcoal cards, 8 px card/input corners and pill-shaped controls.
+
+**Why:** The current dashboard uses a purple/blue SaaS visual language that does not match the requested xAI reference. A separate theme layer preserves the existing layout and behavior while making the visual change easy to review or revert.
+
+**Limits:** This is a visual-only change. Preserve existing navigation, product copy, API calls, React state, identity clearing, loopback-only key handling, accessibility labels and backend contracts. Universal Sans and Geist Mono are not bundled; use Inter and the system monospace stack as documented substitutes. No remote font loading, new dependency, API route, persistence, telemetry, CORS or remote binding is added.
+
+**Affects:** `DESIGN.md`, `AGENTS.md`, `ui/src/design-tokens.css`, `ui/src/xai-theme.css`, `ui/src/main.tsx`, dashboard UI documentation and status.
+
+---
+
+---
+
 ## D-060 — Prevent dashboard writes from silently replacing an existing fact — 2026-12-27
 
 **Decision:** Before enabling a new fact write, the dashboard must have loaded the current entity history. If a non-contested, current fact exists for the same canonical entity and attribute with a different value, block the direct write and require the operator to select the existing record, use the dedicated supersede operation, and enter a reason. Keep the backend API and event model unchanged.

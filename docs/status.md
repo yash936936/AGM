@@ -1,3 +1,15 @@
+## 2026-12-28 — Merge Phase B and simplify the xAI dashboard
+
+**Did:** merged PR #71 as e56100a after exact-head run #1058 passed the frontend build, Vitest, Chromium responsive tests and all eight Ubuntu/Windows Python jobs. Retrieval benchmark was skipped on #71. PR #72 now contains the xAI theme, reduced Overview, mobile menu, page-specific titles, favicon, noindex metadata and static Vercel security headers. PR #73 remains open; its prior exact-head run #1032 passed including the retrieval benchmark, but it must be rebased onto the updated main and revalidated.
+
+**Security review:** source inspection confirms API-key scopes on data/admin routes (with public /healthz), tenant-scoped queries, parameterized SQL, core redaction/quarantine and loopback-only connection validation. Rate limiting, API response security headers, dependency audit, production header inspection and independent security review remain open. G2 remains closed.
+
+**Verification:** PR #72 exact-head run #1070 is pending. Local npm, Python, Vitest and Playwright commands are NOT RUN. Vercel production headers have not been inspected. No real-host or penetration-test acceptance is claimed.
+
+**Next:** inspect PR #72 exact-head CI/review; merge it only when green; rebase PR #73 onto main and rerun its retrieval benchmark.
+
+---
+
 ## 2026-12-27 — Close Phase B review findings and refresh PR acceptance state
 
 **Task ledger (run `docs/script.md`):**

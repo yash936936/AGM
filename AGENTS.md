@@ -2,6 +2,13 @@
 
 Applies to ChatGPT, Codex, Claude Code or any other builder. Start with `context.md` (the repository entry point), then read this file and `docs/STATE.md` before changing anything. If you cannot read files (for example in a chat window), ask the user to paste `AGENTS.md`, `context.md`, `docs/STATE.md`, `docs/architecture.md` and your phase brief. Do not guess their contents.
 
+## Design system
+- Follow the repository-root `DESIGN.md` for visual decisions and `ui/src/design-tokens.css` for exported CSS variables. Use tokens for colors, type, spacing, radius and other design values instead of hard-coded values.
+- If a font is unavailable, use the documented substitute in `DESIGN.md` consistently across every screen.
+- Preserve the product's existing information architecture, API behavior, privacy boundaries and real product copy. The design reference supplies visual language, not page content or product claims.
+- Before finishing UI work, compare the result against `DESIGN.md`, the existing AGM screens and the requested workflow.
+
+
 ## Roles
 - **Supervisor (Claude)** writes specs, contracts and phase briefs, and reviews your work by running it.
 - **Builder (you)** implements exactly the brief you are given.

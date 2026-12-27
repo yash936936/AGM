@@ -1,43 +1,44 @@
 # State — AGM prototype
 
-Last updated 2026-12-27. Entry point: [context.md](../context.md).
+Last updated 2026-12-28. Entry point: [context.md](../context.md).
 
 ## Where we are
 
-AGM remains a v0.7.x local-only prototype. PR #68 is merged as `d1dbf58`; PR #70 is merged as `9ddc443`. The dashboard is a static frontend for the loopback-only API. Vercel hosting does not make the local API remotely reachable and does not pass G2.
+AGM remains a v0.7.x local-only prototype. PR #68, #70 and #71 are merged. The React dashboard is a static frontend for the loopback-only API. Vercel hosting does not make the local API remotely reachable and does not pass G2.
 
 ## UI follow-up PRs
 
 | PR | Scope | Current head | CI |
 |---|---|---|---|
-| #71 | Phase B memory lifecycle workflows and CI trigger/concurrency correction | latest Phase B branch head | Run #1033 queued; not verified |
-| #72 | xAI-inspired dashboard design system, stacked on #71 | latest xAI branch head | Run #1034 queued; not verified |
-| #73 | Scoped retrieval reads and SQLite indexes | `21b08e09` | PR run #1032 and push run #1031 queued; benchmark pending |
+| #72 | xAI-inspired design, minimal Overview, mobile menu, page titles and static UI headers | ffe06a048797e2082f4693f5c7cc05f85680ca15 | Run #1070 pending |
+| #73 | Scoped retrieval reads and SQLite indexes | 21b08e09f7e54d613ee4788616d684cae2231e7b | Prior exact-head run #1032 passed; branch must be rebased onto updated main and revalidated |
 
 - Phase A (#70): merged. Exact-head run #945 passed eight Python jobs and ui-build. Live two-user backend isolation remains unverified.
-- Phase B (#71): implemented against existing REST contracts. Writes require loaded entity history and cannot silently replace a current same-entity/attribute fact with a different value. Corrections use the reason-required supersede operation. Session/handoff save, resume and readback exist; no packet-list route exists. D-044 keeps proposal review advisory.
-- xAI design (#72): near-black/monochrome theme and token sheet implemented. Tablet alignment and translucent-color token review findings are fixed in the branch; exact-head CI and browser validation remain pending.
-- Retrieval (#73): scope-first indexes and tenant-scoped alias reads are implemented. Cross-tenant alias regression coverage is added and review threads are resolved. No latency, recall or storage improvement is claimed until comparable measurements run.
+- Phase B (#71): merged as e56100a. Exact-head run #1058 passed frontend build, Vitest, Chromium responsive tests and all eight Ubuntu/Windows Python jobs. Retrieval benchmark was skipped on this PR.
+- xAI/minimal UI (#72): design tokens, theme, visible privacy copy, simplified Overview, mobile menu, page-specific titles, favicon, noindex metadata and Vercel response-header policy are implemented. Exact-head CI is pending. Production headers are not verified.
+- Retrieval (#73): scoped reads, indexes and cross-tenant alias regression are implemented. Prior exact-head run #1032 passed including retrieval benchmark; no performance improvement is claimed without paired measurements.
+
+## Security review
+
+- Data/admin routes use API-key scope dependencies; /healthz is intentionally public.
+- Tenant scoping, parameterized SQL, core redaction/quarantine and loopback-only connection validation are present in source.
+- API rate limiting and API response security headers are not implemented. The Vercel headers apply only to the static UI if the project root is ui/.
+- The UI API key stays in React memory, not server-side. No localStorage, sessionStorage or cookies are used.
+- Password/MFA/JWT/reset, uploads/storage buckets, webhooks, payments, CAPTCHA and public forms do not exist in this local dashboard.
+- Dependency vulnerability audit, production header inspection and independent Claude/security review remain unverified. G2 stays closed.
 
 ## UI contracts and blockers
 
 - Phase C raw events/full graph: blocked on accepted tenant-scoped REST contracts; the current API exposes entity history and retrieval-derived graph data only.
-- Phase D automatic model-turn integration and proposal mutation: blocked by D-044 and the need for an owner-approved model-agnostic architecture and host authorization design.
-- Phase E real-history, accessibility, monitoring and real-host acceptance: unverified or blocked by owner actions. Current Playwright checks are mocked smoke tests, not a full WCAG audit.
-- Vercel deployment checks for the newer UI branches have been blocked by the account daily deployment quota; this is separate from app CI.
+- Phase D automatic model-turn integration and proposal mutation: blocked by D-044 and the need for an owner-approved authorization architecture.
+- Phase E real-history, full accessibility audit, monitoring and real-host acceptance: unverified or blocked by owner actions. Playwright checks are mocked smoke tests, not WCAG or live-host acceptance.
 
 ## Retrieval evidence gates
 
 Batch 1 remains NOT ACCEPTED. Final-head paired benchmark evidence and the unanswerable-correctness threshold remain open. Synthetic results are diagnostic only.
-
-Batch 2 / G1 is blocked until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw histories must not be committed or uploaded.
-
-G2 remains closed pending the threat model/data-flow review and independent security/privacy reviewer sign-off. Remote binding remains refused. Third-party host validation and production remote deployment are not verified.
-
-## Current CI queue
-
-The old duplicate runs #974, #966 and #965 have completed, and main run #986 has completed. PR #71 contains a push-to-main filter and workflow concurrency group, but this correction is not active on main until #71 merges. The latest #71 exact-head CI remains queued; #72 needs a rebase after #71 merges; #73's latest PR and push runs remain queued, including the retrieval benchmark. None is acceptance evidence yet.
+Batch 2 / G1 is blocked until the owner freezes 20–40 de-identified, consented cases locally under private eval/real/. Raw histories must not be committed or uploaded.
+G2 remains closed pending threat-model/data-flow review and independent security/privacy reviewer sign-off. Remote binding remains refused.
 
 ## Next
 
-Poll exact-head CI and fresh Codex reviews. Merge #71 only after checks/review pass, then retarget and validate #72, and rebase/validate #73 before merging. Keep Batch 1, G1 and G2 open until their separate evidence and owner gates pass.
+Validate PR #72 exact-head CI and review, merge it, then rebase PR #73 onto the resulting main, rerun the retrieval benchmark and merge only after exact-head checks pass.

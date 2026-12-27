@@ -16,7 +16,11 @@ test("dashboard supports mobile navigation and active-memory context review", as
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
   await page.getByLabel("API key").fill("browser-test-key");
-  await page.getByRole("button", { name: "Active memory" }).click();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeHidden();
+  await page.getByRole("button", { name: "Menu" }).click();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
+  await page.getByRole("button", { name: "Active memory", exact: true }).click();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeHidden();
   await page.getByLabel("CURRENT QUERY").fill("What should I work on?");
   await page.getByRole("button", { name: /Build context pack/ }).click();
   await expect(page.getByText(/Mock context pack/)).toBeVisible();
@@ -40,9 +44,14 @@ test("dashboard landmarks, labels and navigation remain usable across viewports"
     await page.setViewportSize(viewport);
     const dimensions = await page.evaluate(() => ({
       scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth
+      client: document.documentElement.clientWidth,
+      sidebarRight: document.querySelector<HTMLElement>(".sidebar")?.getBoundingClientRect().right ?? -1,
+      mainLeft: document.querySelector<HTMLElement>(".main-area")?.getBoundingClientRect().left ?? -1
     }));
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
+    if (viewport.width > 760 && viewport.width <= 1100) {
+      expect(Math.abs(dimensions.sidebarRight - dimensions.mainLeft)).toBeLessThanOrEqual(1);
+    }
   }
 
   await page.keyboard.press("Tab");
@@ -52,3 +61,28 @@ test("dashboard landmarks, labels and navigation remain usable across viewports"
   await expect(page.getByLabel("ENTITY", { exact: true })).toBeVisible();
   await expect(page.getByLabel("ATTRIBUTE OPTIONAL", { exact: true })).toBeVisible();
 });
+
+test("mobile menu exposes every page, closes on selection and keeps the viewport contained", async ({ page }) => {
+  await page.route("**/healthz", route => route.fulfill({ json: { status: "ok", service: "agm" } }));
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+
+  const navigation = page.getByRole("navigation", { name: "Primary navigation" });
+  const routes = ["Memory explorer", "Retrieval lab", "Graph explorer", "Event timeline", "Active memory", "Sessions", "Connections"];
+  for (const routeName of routes) {
+    await page.getByRole("button", { name: "Menu" }).click();
+    await expect(navigation).toBeVisible();
+    await navigation.getByRole("button", { name: routeName, exact: true }).click();
+    await expect(navigation).toBeHidden();
+    await expect(page).toHaveTitle(routeName + " | AGM");
+    const dimensions = await page.evaluate(() => ({
+      scroll: document.documentElement.scrollWidth,
+      client: document.documentElement.clientWidth
+    }));
+    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
+  }
+
+  await page.getByRole("button", { name: "AGM overview" }).click();
+  await expect(page).toHaveTitle("Overview | AGM");
+});
+
