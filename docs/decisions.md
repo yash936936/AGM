@@ -10,8 +10,6 @@
 
 ---
 
----
-
 ## D-063 — Apply restrictive response headers to the static dashboard — 2026-12-28
 
 **Decision:** Configure the static dashboard host to send CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy and HSTS. Restrict scripts and resources to the dashboard origin; allow API connections only to same-origin or loopback HTTP hosts. Keep HSTS on the hosted HTTPS frontend only. Disable production source maps explicitly in Vite.
@@ -21,8 +19,6 @@
 **Limits:** The Vercel configuration is effective only if the project root is ui/ and the deployment uses this file. It does not add CORS, make the loopback API public, add HTTPS to the local API or replace API authentication. Production response headers and CSP compatibility remain unverified until a deployment is inspected.
 
 **Affects:** ui/vercel.json, static dashboard deployment and security acceptance records.
-
----
 
 ---
 
@@ -42,8 +38,6 @@
 
 ---
 
----
-
 ## D-061 — Keep xAI theme overlays tokenized and responsive offsets aligned — 2026-12-27
 
 **Decision:** Define translucent white overlay variants in the design specification and exported CSS token sheet. Theme surfaces, outlines and focus states must reference those tokens instead of hard-coded alpha colors. At tablet widths from 761px through 1100px, the fixed sidebar width and main-content left offset must remain equal; keep a browser regression assertion at 768px.
@@ -53,8 +47,6 @@
 **Limits:** Visual-only. This does not change dashboard information architecture, API behavior, memory policy, credential handling, or loopback-only boundaries.
 
 **Affects:** `DESIGN.md`, `ui/src/design-tokens.css`, `ui/src/xai-theme.css`, `ui/e2e/dashboard.spec.ts`.
-
----
 
 ---
 
@@ -72,8 +64,6 @@
 
 ---
 
----
-
 ## D-059 — Add scope-first indexes and restrict alias reads to eligible retrieval entities — 2026-12-27
 
 **Decision:** Add SQLite indexes for tenant/project/status/event retrieval, scoped entity/attribute and fact/writer lookups, tenant/type event scans, reverse entity-alias lookup, and directional typed-edge traversal. During retrieval feature extraction and entity mention resolution, load aliases only for entity IDs present in the already tenant/project/lifecycle-filtered candidate rows.
@@ -83,8 +73,6 @@
 **Limits:** Indexes are rebuildable derived-view structures created by the existing schema bootstrap; the event log remains authoritative. No ANN dependency or new vector store is introduced. Index write/storage overhead and query-plan benefit still require measurement at the prescribed 10k/100k/1M scales. Exact vector search remains unchanged. No retention, consolidation, scoring or public-contract behavior changes are authorized by this decision.
 
 **Affects:** `src/agm/db.py`, `src/agm/retrieve.py`, retrieval tests and component documentation.
-
----
 
 ---
 
@@ -102,8 +90,6 @@
 
 ---
 
----
-
 ## D-057 — Expose existing memory lifecycle routes in the dashboard — 2026-12-27
 
 **Decision:** The Memory Explorer may call the existing authenticated POST /v1/memory, POST /v1/memory/{id}/supersede, and DELETE /v1/memory/{id} routes for explicit fact write, correction and hard deletion. Keep API keys in memory only. Let the server enforce memory:write, memory:delete, tenant ownership, core sanitization, event-first persistence and replay semantics. Require a reason typed by the operator for superseding and explicit browser confirmation before hard deletion.
@@ -116,8 +102,6 @@
 
 ---
 
----
-
 ## D-056 — Clear dashboard-private state when the local API identity changes — 2026-12-27
 
 **Decision:** Treat the configured loopback API URL and in-memory API key as the dashboard data identity. When either changes, immediately clear all displayed tenant-scoped retrieval/history data and remount API-backed modules so their local state is discarded. Ignore responses started under an earlier identity or superseded by a newer request. Provide an explicit clear-key/sign-out action. Keep API keys in component memory only. Label `/healthz` as API reachability, never as credential authentication. Add a top-level React error boundary whose fallback does not log or display retrieved memory content.
@@ -127,8 +111,6 @@
 **Limits:** This is client-side privacy hygiene, not a substitute for server-side tenant isolation or authentication. It does not add persistence, remote access, CORS, API routes, mutation authority, telemetry or dependencies. The UI remains loopback-only. Protected requests remain the only way to discover whether a key has the required scope.
 
 **Affects:** `ui/src/App.tsx`, `ui/src/main.tsx`, `ui/src/ErrorBoundary.tsx`, UI tests and UI documentation.
-
----
 
 ---
 
