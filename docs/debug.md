@@ -1,3 +1,17 @@
+## DBG-023 — Unhandled API 500 responses bypassed response security headers — 2026-12-28
+
+**Task:** Resolve Codex P2 finding on PR #75.
+
+**Found:** Starlette's outer server-error middleware generated unhandled 500 responses after the custom API middleware unwound. Those responses could miss no-store and the other API security headers.
+
+**Fixed:** The API middleware now catches unhandled request exceptions, logs the exception server-side, and returns a generic 500 JSON response before applying the standard response headers. It does not expose exception details to the client. Added a regression test that triggers the duplicate scoped connection constraint and verifies the generic response and headers.
+
+**Verification:** GitHub Actions exact-head matrix pending. Local pytest NOT RUN.
+
+**Residual risk:** The test exercises an actual database constraint error through the REST route. Independent security review and G2 remain open.
+
+---
+
 ## DBG-022 — REST API lacked rate limiting, response headers and connection audit records — 2026-12-28
 
 **Task:** Implement executable items from the security checklist.
