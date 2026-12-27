@@ -67,3 +67,8 @@ ui/vercel.json configures CSP and browser security headers for the static dashbo
 Source review found API-key scopes on every data and administration route; /healthz is the intentionally public reachability endpoint. The core uses tenant-scoped queries, parameterized SQL, secret redaction and instruction-like-text quarantine. Connection endpoints are restricted server-side to literal loopback IPs and probes disable proxy use.
 
 Not implemented or not verified: API rate limiting, API response security headers, a production npm vulnerability audit, independent Claude/security review, remote HTTPS for the API and real-host penetration testing. The UI keeps the API key in React memory, not server-side; it does not use localStorage, sessionStorage or cookies. Password reset, MFA, JWT, CAPTCHA, payment, webhook, object-storage and upload controls are not applicable to the current local dashboard because those features and endpoints do not exist. Do not describe source inspection as a penetration test or G2 acceptance.
+## Mobile navigation and page metadata
+
+At widths up to 760px, the fixed sidebar becomes a compact header with a Menu button. The menu exposes the existing page routes, closes after selection and keeps the same server-side authorization rules. The AGM mark returns to Overview. Each page sets a distinct document title. The footer shows the current year and the local-memory privacy statement.
+
+The Playwright suite exercises every navigation destination at 320px, checks menu close behavior and verifies that the document title changes. It also checks for horizontal overflow. These are browser smoke checks, not a full device matrix or WCAG audit.
