@@ -1,3 +1,13 @@
+## 2026-12-28 — Close API 500 response-header review finding
+
+**Review finding:** Codex identified that unhandled exceptions could escape the response-header middleware and receive a server-generated 500 without the security headers.
+
+**Fixed:** Catch unhandled request exceptions inside the API middleware, log server-side, return a generic 500 response and apply the common security headers. Added a regression test using a duplicate connection constraint. Recorded DBG-023.
+
+**Verification:** Exact-head GitHub Actions pending. Local pytest NOT RUN.
+
+---
+
 ## 2026-12-28 — Implement local REST security guardrails
 
 **Did:** merged PR #74 as bd373cf after exact-head run #1097 passed ui-build, npm audit, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Added per-client in-process API throttling (120 requests/60 seconds by default, excluding /healthz), with an explicit CLI environment override used by the isolated synthetic benchmark to avoid testing throttle behavior as endpoint throughput, common API response security headers and HTTPS-only HSTS. Added a tenant/project-scoped operational audit table for connection create/test/delete, SQLite triggers rejecting audit-row UPDATE/DELETE, and an admin-scoped `GET /v1/admin/audit` route. Audit metadata excludes endpoints and credentials. Upgraded vulnerable Vitest/jsdom development dependencies in the UI as well. Added REST/hub-state tests and a weekly/PR-triggered pip-audit workflow. Recorded D-067 and DBG-022.
