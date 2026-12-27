@@ -155,4 +155,45 @@ describe("dashboard identity lifecycle", () => {
     expect((screen.getByRole("button", { name: "Write fact" }) as HTMLButtonElement).disabled).toBe(true);
   });
 
+
+  it("ignores a stale history response after the entity changes", async () => {
+    let resolveAtlas: ((response: Response) => void) | undefined;
+    const record = (entity: string, text: string) => ({
+      id: entity.toLowerCase(), kind: "fact", entity, attribute: "summary", value: text,
+      text, valid_from: "2026-01-01", valid_to: null, confidence: 1,
+      trust_tier: "human_verified", writer_id: "owner", contested_with: null
+    });
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      const url = new URL(String(input), "http://localhost");
+      if (url.pathname.endsWith("/healthz")) return Promise.resolve(jsonResponse({ status: "ok", service: "agm" }));
+      if (url.pathname.endsWith("/v1/memory/history")) {
+        if (url.searchParams.get("entity") === "Atlas") {
+          return new Promise<Response>(resolve => { resolveAtlas = resolve; });
+        }
+        return Promise.resolve(jsonResponse([record("Beta", "Beta project fact.")]));
+      }
+      return Promise.resolve(jsonResponse([]));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-key" } });
+    fireEvent.click(screen.getAllByRole("button", { name: /Memory explorer/ })[0]);
+    const entity = screen.getByLabelText("ENTITY", { selector: "#history-entity" });
+    fireEvent.change(entity, { target: { value: "Atlas" } });
+    fireEvent.click(screen.getByRole("button", { name: /Load history/ }));
+    await waitFor(() => expect(resolveAtlas).toBeTypeOf("function"));
+
+    fireEvent.change(entity, { target: { value: "Beta" } });
+    await waitFor(() => expect((screen.getByRole("button", { name: /Load history/ }) as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(screen.getByRole("button", { name: /Load history/ }));
+    await waitFor(() => expect(screen.getAllByText("Beta project fact.")).toHaveLength(2));
+
+    await act(async () => {
+      resolveAtlas?.(jsonResponse([record("Atlas", "Atlas private fact.")]));
+    });
+    expect(screen.queryAllByText("Atlas private fact.")).toHaveLength(0);
+    expect(screen.getAllByText("Beta project fact.")).toHaveLength(2);
+  });
+
 });
