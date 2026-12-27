@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import sqlite3
+
+import pytest
 from pathlib import Path
 
 from fastapi.testclient import TestClient
@@ -34,13 +36,15 @@ def _identity(scopes=None):
     }]})
 
 
-def _client(tmp_path: Path, *, scopes=None, embedder=None):
+def _client(tmp_path: Path, *, scopes=None, embedder=None, rate_limit_requests=120, rate_limit_window_seconds=60.0):
     db_path = tmp_path / "api.db"
     spy = embedder or RecordingEmbedder()
     app = create_app(
         db_path=str(db_path),
         key_registry=_identity(scopes=scopes),
         store_factory=lambda: MemoryStore(str(db_path), embedder=spy),
+        rate_limit_requests=rate_limit_requests,
+        rate_limit_window_seconds=rate_limit_window_seconds,
     )
     return TestClient(app), db_path, spy
 
@@ -267,3 +271,85 @@ def test_session_list_limit_rejects_invalid_query_values(tmp_path: Path) -> None
         for value in ("0", "-1", "201", "1.5", "not-an-int"):
             response = client.get(f"/v1/sessions?limit={value}", headers=_headers())
             assert response.status_code == 422, (value, response.text)
+
+
+
+def test_api_security_headers_are_present_and_health_is_public(tmp_path: Path) -> None:
+    client, _, _ = _client(tmp_path)
+    with client:
+        response = client.get("/healthz")
+    assert response.status_code == 200
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["x-frame-options"] == "DENY"
+    assert response.headers["referrer-policy"] == "no-referrer"
+    assert response.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=()"
+    assert response.headers["cache-control"] == "no-store"
+    assert response.headers["cross-origin-opener-policy"] == "same-origin"
+
+
+def test_api_rate_limit_returns_429_and_does_not_limit_health(tmp_path: Path) -> None:
+    client, _, _ = _client(tmp_path, rate_limit_requests=2, rate_limit_window_seconds=60)
+    with client:
+        assert client.get("/v1/sessions", headers=_headers()).status_code == 200
+        assert client.get("/healthz").status_code == 200
+        assert client.get("/v1/sessions", headers=_headers()).status_code == 200
+        limited = client.get("/v1/sessions", headers=_headers())
+    assert limited.status_code == 429
+    assert limited.headers["retry-after"].isdigit()
+    assert limited.json()["detail"] == "Rate limit exceeded. Try again later."
+
+
+def test_api_adds_hsts_only_when_served_over_https(tmp_path: Path) -> None:
+    db_path = tmp_path / "https-headers.db"
+    app = create_app(db_path=str(db_path), key_registry=_identity())
+    with TestClient(app, base_url="https://testserver") as client:
+        response = client.get("/healthz")
+    assert response.status_code == 200
+    assert response.headers["strict-transport-security"] == "max-age=63072000; includeSubDomains"
+
+
+@pytest.mark.parametrize("kwargs", [
+    {"rate_limit_requests": 0},
+    {"rate_limit_requests": True},
+    {"rate_limit_window_seconds": 0},
+    {"rate_limit_window_seconds": float("inf")},
+    {"rate_limit_window_seconds": True},
+])
+def test_rate_limit_configuration_rejects_invalid_values(kwargs) -> None:
+    with pytest.raises(ValueError):
+        create_app(key_registry=_identity(), **kwargs)
+
+
+def test_admin_audit_route_requires_admin_and_records_connection_actions(tmp_path: Path) -> None:
+    db_path = tmp_path / "admin-audit-api.db"
+    admin_app = create_app(
+        db_path=str(db_path),
+        key_registry=_identity(scopes=["admin"]),
+        store_factory=lambda: MemoryStore(str(db_path)),
+    )
+    with TestClient(admin_app) as client:
+        created = client.post("/v1/connections", headers=_headers(), json={
+            "name": "audit-agent", "endpoint": "http://127.0.0.1:1", "scopes": ["memory:read"],
+        })
+        assert created.status_code == 200, created.text
+        connection_id = created.json()["id"]
+        tested = client.post(f"/v1/connections/{connection_id}/test", headers=_headers())
+        assert tested.status_code == 200, tested.text
+        deleted = client.delete(f"/v1/connections/{connection_id}", headers=_headers())
+        assert deleted.json() == {"deleted": True}
+        audit = client.get("/v1/admin/audit", headers=_headers())
+        assert audit.status_code == 200, audit.text
+        assert [row["action"] for row in audit.json()] == [
+            "connection.deleted", "connection.tested", "connection.created",
+        ]
+        assert all(row["target_id"] == connection_id for row in audit.json())
+        assert "endpoint" not in str(audit.json()).lower()
+
+    reader_app = create_app(
+        db_path=str(db_path),
+        key_registry=_identity(scopes=["memory:read"]),
+        store_factory=lambda: MemoryStore(str(db_path)),
+    )
+    with TestClient(reader_app) as reader:
+        denied = reader.get("/v1/admin/audit", headers=_headers())
+    assert denied.status_code == 403

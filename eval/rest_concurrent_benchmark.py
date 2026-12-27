@@ -70,7 +70,13 @@ async def main_async(args: argparse.Namespace) -> int:
             "trust_tier": "trusted_agent", "scopes": ["memory:read", "memory:write"],
         }]}), encoding="utf-8")
         port = free_port()
-        env = {**os.environ, "AGM_KEYS_FILE": str(key_file), "AGM_DB_PATH": str(db_file)}
+        # This benchmark measures endpoint capacity, not the protective request throttle.
+        # Keep the API guardrail enabled in normal CLI use; raise its cap only for this
+        # isolated synthetic benchmark process so duration-mode samples do not become 429 tests.
+        env = {
+            **os.environ, "AGM_KEYS_FILE": str(key_file), "AGM_DB_PATH": str(db_file),
+            "AGM_API_RATE_LIMIT_REQUESTS": "1000000",
+        }
         flags = subprocess.CREATE_NEW_PROCESS_GROUP if os.name == "nt" else 0
         proc = subprocess.Popen(
             [sys.executable, "-m", "agm", "serve-api", "--host", "127.0.0.1", "--port", str(port)],
@@ -205,6 +211,7 @@ async def main_async(args: argparse.Namespace) -> int:
                         "Synthetic data and loopback HTTP only; no network, model inference, or real host.",
                         "Measures retrieval endpoint latency, not full assistant-turn latency.",
                         "Single local server process and SQLite; results depend on machine and OS.",
+                        "Synthetic benchmark process raises the API rate-limit cap to isolate endpoint capacity.",
                         "RSS/working-set sampling is approximate and OS-dependent.",
                         "No performance threshold or production-readiness claim is implied.",
                     ],

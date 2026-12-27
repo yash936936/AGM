@@ -46,6 +46,28 @@ CREATE TABLE IF NOT EXISTS agm_connections (
 );
 CREATE INDEX IF NOT EXISTS idx_agm_connections_scope
     ON agm_connections(tenant, project, writer_id);
+CREATE TABLE IF NOT EXISTS agm_admin_audit (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tenant TEXT NOT NULL,
+    project TEXT NOT NULL,
+    actor_writer_id TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    metadata_json TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_agm_admin_audit_scope
+    ON agm_admin_audit(tenant, project, id DESC);
+CREATE TRIGGER IF NOT EXISTS trg_agm_admin_audit_no_update
+BEFORE UPDATE ON agm_admin_audit
+BEGIN
+    SELECT RAISE(ABORT, 'admin audit is append-only');
+END;
+CREATE TRIGGER IF NOT EXISTS trg_agm_admin_audit_no_delete
+BEFORE DELETE ON agm_admin_audit
+BEGIN
+    SELECT RAISE(ABORT, 'admin audit is append-only');
+END;
 """
 
 
@@ -56,6 +78,37 @@ def _now() -> str:
 def ensure_hub_schema(conn) -> None:
     conn.executescript(_SCHEMA)
     conn.commit()
+
+
+def _append_admin_audit(
+    conn, ctx: Ctx, *, action: str, target_id: str, metadata: dict[str, object] | None = None,
+) -> None:
+    """Append a minimal operational audit record without credentials or endpoint secrets."""
+    conn.execute(
+        """INSERT INTO agm_admin_audit
+           (tenant, project, actor_writer_id, action, target_id, metadata_json, created_at)
+           VALUES (?, ?, ?, ?, ?, ?, ?)""",
+        (*_scope(ctx), action, target_id,
+         json.dumps(metadata or {}, sort_keys=True, separators=(",", ":")), _now()),
+    )
+
+
+def list_admin_audit(conn, ctx: Ctx, *, limit: int = 50) -> list[dict[str, object]]:
+    """List tenant/project administrative events; caller authorization is enforced by REST."""
+    ensure_hub_schema(conn)
+    if isinstance(limit, bool) or not isinstance(limit, int) or not 1 <= limit <= 200:
+        raise ValueError("limit must be an integer between 1 and 200")
+    rows = conn.execute(
+        """SELECT id, actor_writer_id, action, target_id, metadata_json, created_at
+           FROM agm_admin_audit WHERE tenant = ? AND project = ?
+           ORDER BY id DESC LIMIT ?""",
+        (ctx.tenant_id, ctx.project, limit),
+    ).fetchall()
+    return [{
+        "id": row["id"], "actor_writer_id": row["actor_writer_id"],
+        "action": row["action"], "target_id": row["target_id"],
+        "metadata": json.loads(row["metadata_json"]), "created_at": row["created_at"],
+    } for row in rows]
 
 
 def _scope(ctx: Ctx) -> tuple[str, str, str]:
@@ -163,6 +216,10 @@ def create_connection(
             (connection_id, *_scope(ctx), safe_name, safe_endpoint,
              json.dumps(requested_scopes, separators=(",", ":")), now, now),
         )
+        _append_admin_audit(
+            conn, ctx, action="connection.created", target_id=connection_id,
+            metadata={"name": safe_name, "scopes": requested_scopes},
+        )
         conn.commit()
     except Exception:
         conn.rollback()
@@ -222,6 +279,11 @@ def test_connection(conn, ctx: Ctx, connection_id: str, *, timeout: float = 1.5)
         result["error"] = "could not reach loopback health endpoint"
     finally:
         result["latency_ms"] = round((time.monotonic() - started) * 1000, 2)
+        _append_admin_audit(
+            conn, ctx, action="connection.tested", target_id=connection_id,
+            metadata={"ok": bool(result["ok"]), "status_code": result["status_code"]},
+        )
+        conn.commit()
     return result
 
 
@@ -232,5 +294,9 @@ def delete_connection(conn, ctx: Ctx, connection_id: str) -> bool:
            WHERE id = ? AND tenant = ? AND project = ? AND writer_id = ?""",
         (connection_id, *_scope(ctx)),
     )
+    if cursor.rowcount == 1:
+        _append_admin_audit(
+            conn, ctx, action="connection.deleted", target_id=connection_id,
+        )
     conn.commit()
     return cursor.rowcount == 1

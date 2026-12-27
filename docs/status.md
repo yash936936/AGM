@@ -1,26 +1,12 @@
-## 2026-12-28 — Fix PR #74 design-token review finding
+## 2026-12-28 — Implement local REST security guardrails
 
-**Did:** addressed Codex's P1 finding on the Overview styles. The Overview heading/body now use exported type, leading and weight tokens; spacing uses exported spacing tokens. No new design token or dependency was added. Added D-066 and DBG-021.
+**Did:** merged PR #74 as bd373cf after exact-head run #1097 passed ui-build, npm audit, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Added per-client in-process API throttling (120 requests/60 seconds by default, excluding /healthz), with an explicit CLI environment override used by the isolated synthetic benchmark to avoid testing throttle behavior as endpoint throughput, common API response security headers and HTTPS-only HSTS. Added a tenant/project-scoped operational audit table for connection create/test/delete, SQLite triggers rejecting audit-row UPDATE/DELETE, and an admin-scoped `GET /v1/admin/audit` route. Audit metadata excludes endpoints and credentials. Upgraded vulnerable Vitest/jsdom development dependencies in the UI as well. Added REST/hub-state tests and a weekly/PR-triggered pip-audit workflow. Recorded D-067 and DBG-022.
 
-**Review:** resolved the only inline review thread on PR #74. Previous exact-head run #1083 passed ui-build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. The correction commit is b5b9c5a; those checks predate it, so the corrected head remains unverified until its own CI run passes. Local npm, Vitest and Playwright commands are NOT RUN.
+**Verification:** NOT RUN locally. The branch `security/api-guardrails-audit` has a passing pip-audit run on exact head eaddb9e. Its full Python matrix previously exposed two benchmark failures because the new default limiter returned HTTP 429 during duration-mode throughput tests; the CLI override and benchmark isolation fix are committed. The current exact-head Python matrix is pending. Test coverage includes allowed/denied admin access, audit ordering and scope isolation, no-store/security headers, HTTPS-only HSTS and rate-limit responses. The dependency audit result is pending.
 
-**Security scope:** this commit changes CSS only. API rate limiting, API response security headers, full connection-administration audit coverage, dependency vulnerability audit and independent security review remain open. G2 stays closed.
+**Limits:** Rate limiting is process-local, not shared across multiple workers, and all local callers share the loopback address. Audit retention and complete coverage of all admin operations remain open. The pip-audit workflow scans installed base/dev dependencies, not the optional sentence-transformer evaluation extra. No remote binding, CORS expansion, cookie authentication or new runtime dependency was added.
 
-**Next:** verify exact-head CI for b5b9c5a before merging PR #74. Continue the remaining executable security controls in separate scoped changes.
-
----
-
-## 2026-12-28 — Merge retrieval optimization and simplify the Overview
-
-**PR #73 merged:** squash commit 4b41bac. Exact-head run #1077 passed the retrieval benchmark, all eight Ubuntu/Windows Python 3.11–3.14 jobs and ui-build. Codex reviewed exact head f85dc8d and reported no major issues. The change adds scope-first SQLite indexes and restricts alias reads to eligible tenant/project candidates. No REST, ranking, persistence or ANN contract changed.
-
-**Synthetic benchmark diagnostic from #1077:** graph p50 34.70 → 23.91 ms (no-hint) and 25.07 → 14.32 ms (hint). Pooled strict pass 0.773 → 0.953 (no-hint), 1.000 → 0.961 (hint). Unanswerable correctness 0.507 (no-hint), 1.000 (hint); unflagged leaks 0%. The hint/no-hint results differ, and this is synthetic corpus evidence only. It does not close Batch 1 or G1. [Paired artifact](https://github.com/yash936936/AGM/actions/runs/52168664924/artifacts/17998924144).
-
-**PR #74 opened:** the current Overview still had a decorative graph hero, four static status cards, duplicate status heading, duplicate quick links, decorative nav glyphs, a placeholder workspace switch and a fake profile initial. PR #74 replaces that with one memory subject, a real local API connection form and actual reachability. Adds a 320px Playwright check. Exact-head run #1081 is pending. An earlier component-test failure on #1078 was due stale expected labels; the test was corrected and that run was superseded. Local commands remain NOT RUN.
-
-**Security boundaries:** API routes use scope dependencies except public /healthz. API rate limiting and API response security headers remain absent. Static UI headers do not protect the API. Password/MFA, uploads, webhooks, payments, public forms and cookie consent are not part of the local dashboard. G2 remains open.
-
-**Next:** validate PR #74 exact-head CI and review, then merge only when all checks pass. Keep query-plan/index-cost and independent security/real-history gates open.
+**Next:** PR #75 is open. Complete the exact-head Python matrix against the updated main, resolve any failures and merge only when green. G2 remains closed pending independent security/privacy review.
 
 ---
 

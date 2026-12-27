@@ -1,29 +1,16 @@
-## DBG-021 — Overview sizing bypassed exported design tokens — 2026-12-28
+## DBG-022 — REST API lacked rate limiting, response headers and connection audit records — 2026-12-28
 
-**Task:** Resolve Codex P1 review finding on PR #74.
+**Task:** Implement executable items from the security checklist.
 
-**Inspected:** `AGENTS.md`, `ui/src/design-tokens.css` and the Overview rules at the end of `ui/src/xai-theme.css`.
+**Inspected:** `src/agm/api.py`, `src/agm/hub_state.py`, `tests/test_e2e_rest.py`, `tests/test_hub_state.py`, `pyproject.toml` and `.github/workflows/tests.yml`.
 
-**Found:** Overview heading/body typography and spacing used local pixel values rather than the exported `--text-*` and `--spacing-*` variables, so the new surface bypassed the design-system contract.
+**Found:** The REST adapter had body-size checks and API-key scopes but no request-rate guard or common API response security headers. Connection create/test/delete actions were not recorded in an admin-readable audit stream. The repository had no automated dependency vulnerability audit.
 
-**Fixed in commit b5b9c5a:** Replaced hard-coded heading/body font sizes, line height, font weight and Overview gaps/margins/padding with existing type and spacing tokens. No new token or dependency was needed. The P1 review thread is resolved.
+**Changed on `security/api-guardrails-audit`:** Add a 120-request/60-second per-client in-process fixed window (health exempt), configurable via `AGM_API_RATE_LIMIT_REQUESTS`; configure the isolated synthetic REST benchmark to raise that cap so its throughput tests measure the endpoint rather than the throttle; add nosniff, frame denial, no-referrer, Permissions-Policy, COOP, no-store and HTTPS-only HSTS headers; append tenant/project-scoped audit rows for connection create/test/delete without storing endpoint or credential values; add SQLite triggers that reject audit-row UPDATE/DELETE; add admin-scoped `GET /v1/admin/audit`; add rate/header/audit/isolation/immutability regression tests; add weekly and PR-triggered pip-audit workflow; upgrade vulnerable UI Vitest/jsdom dev dependencies to the fixed major versions.
 
-**Verification:** Previous exact-head run #1083 passed ui-build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python jobs, but it predates this correction. New-head CI is pending. Local frontend commands are NOT RUN.
+**Verification:** NOT RUN locally. GitHub Actions has not yet produced exact-head results for this branch. Tests are written but not claimed as passed.
 
-**Residual risk:** Visual browser validation must pass on the corrected head before merge. The Vercel deployment remains blocked by the account build-rate limit.
-## DBG-020 — Overview repeated product content and decorative elements — 2026-12-28
-
-**Task:** Simplify the dashboard as requested: one product subject, less text, fewer icons and no duplicate layouts.
-
-**Found:** The Overview still rendered a decorative graph hero, four static status cards, a second status heading, and a duplicate navigation shortcut panel. The top bar also displayed a hard-coded profile initial. The previous theme-only PR had not removed these elements.
-
-**Fixed in ui/minimal-product-surface:** Replace the Overview with one short AGM memory description, the actual local API connection form and its live reachability result. Remove the hero illustration, status-card grid, duplicate shortcuts, decorative navigation glyphs, placeholder workspace switch, LAB badge, preview-version label and hard-coded profile initial. Preserve real route navigation, the local-first privacy note and connection controls.
-
-**Verification:** Playwright coverage added for the single-subject Overview and 320px overflow. Exact-head GitHub Actions pending; local commands not run.
-
-**Residual risk:** This is a local API console, not a public marketing site. Waitlist, contact, payment, testimonials, reviews, FAQs and cookie-consent pages are not applicable to the current product. Security controls that belong in the API remain separate from frontend presentation.
-
----
+**Residual risk:** Rate limiting is per process and client IP, not distributed; all local callers share loopback source identity. SQLite triggers reject audit-row updates/deletes, but the table has no retention/compaction policy and does not yet cover every admin operation. The dependency scan excludes optional evaluation dependencies. G2 and independent security review remain open.
 
 ---
 
