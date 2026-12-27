@@ -50,6 +50,10 @@ The health endpoint is public and proves reachability only, not that an API key 
 - Identity regression tests cover key replacement/sign-out, a stale response after a newer query, and a pending tenant-A response after switching to tenant B. Memory lifecycle tests assert the existing write/supersede/delete HTTP methods and payloads. These tests are not evidence of backend tenant isolation.
 - These checks do not replace live backend or third-party host acceptance.
 
+## Overview design tokens
+
+Overview typography, line height, font weight and spacing must use the exported variables in `ui/src/design-tokens.css`. Reuse the closest `--text-*`, `--leading-*`, `--font-weight-*` and `--spacing-*` values rather than hard-coded values.
+
 ## Minimal surface and hosted response policy
 
 ---
