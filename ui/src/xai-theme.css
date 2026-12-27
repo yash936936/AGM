@@ -244,3 +244,87 @@ button { cursor: pointer; }
 @media (max-width: 760px) {
   .sidebar-bottom { display: none !important; }
 }
+
+/* Accessible compact navigation and page landmarks. */
+.brand {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.brand-copy { display: block; }
+.mobile-menu-toggle {
+  display: none;
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-ink);
+  padding: 8px 14px;
+  font-size: 12px;
+}
+.breadcrumb-link {
+  border: 0;
+  background: transparent;
+  color: var(--color-body);
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.breadcrumb-link:hover { color: var(--color-ink); text-decoration: underline; }
+@media (max-width: 760px) {
+  .app-shell { display: block; }
+  .sidebar {
+    position: sticky;
+    inset: auto;
+    top: 0;
+    width: 100%;
+    height: auto;
+    min-height: 64px;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    border-right: 0;
+    border-bottom: 1px solid var(--color-hairline);
+    z-index: 30;
+    overflow: visible;
+  }
+  .brand { width: auto; padding: 0; gap: 10px; }
+  .brand-copy { display: block; }
+  .brand-copy > span { display: none; }
+  .mobile-menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+  .workspace-switch, .sidebar-bottom { display: none !important; }
+  .sidebar nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    padding: 12px 14px 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    background: var(--color-canvas);
+    border-bottom: 1px solid var(--color-hairline);
+    box-shadow: 0 12px 28px rgb(0 0 0 / 24%);
+  }
+  .sidebar.mobile-open nav { display: grid; }
+  .nav-group { margin: 0; min-width: 0; }
+  .nav-heading { display: none; }
+  .nav-item {
+    width: 100%;
+    min-width: 0;
+    justify-content: flex-start;
+    padding: 10px 12px;
+    gap: 8px;
+    font-size: 11px !important;
+    white-space: normal;
+  }
+  .nav-icon, .nav-badge { display: none !important; }
+  .main-area { margin-left: 0; min-width: 0; }
+  .topbar { min-height: 58px; height: auto; padding: 12px 14px; }
+  .content { width: 100%; min-width: 0; padding: 20px 14px; }
+  .footer { flex-wrap: wrap; gap: 8px 14px; line-height: 1.5; }
+}
