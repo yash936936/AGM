@@ -1,3 +1,16 @@
+## DBG-021 — Overview sizing bypassed exported design tokens — 2026-12-28
+
+**Task:** Resolve Codex P1 review finding on PR #74.
+
+**Inspected:** `AGENTS.md`, `ui/src/design-tokens.css` and the Overview rules at the end of `ui/src/xai-theme.css`.
+
+**Found:** Overview heading/body typography and spacing used local pixel values rather than the exported `--text-*` and `--spacing-*` variables, so the new surface bypassed the design-system contract.
+
+**Fixed in commit b5b9c5a:** Replaced hard-coded heading/body font sizes, line height, font weight and Overview gaps/margins/padding with existing type and spacing tokens. No new token or dependency was needed. The P1 review thread is resolved.
+
+**Verification:** Previous exact-head run #1083 passed ui-build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python jobs, but it predates this correction. New-head CI is pending. Local frontend commands are NOT RUN.
+
+**Residual risk:** Visual browser validation must pass on the corrected head before merge. The Vercel deployment remains blocked by the account build-rate limit.
 ## DBG-020 — Overview repeated product content and decorative elements — 2026-12-28
 
 **Task:** Simplify the dashboard as requested: one product subject, less text, fewer icons and no duplicate layouts.
