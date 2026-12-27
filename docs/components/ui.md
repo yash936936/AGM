@@ -49,3 +49,8 @@ The health endpoint is public and proves reachability only, not that an API key 
 - `npm run test:e2e`: Playwright Chromium checks at 390, 768 and 1280 pixel widths, navigation, semantic landmarks, accessible labels and keyboard focus.
 - Identity regression tests cover key replacement/sign-out, a stale response after a newer query, and a pending tenant-A response after switching to tenant B. Memory lifecycle tests assert the existing write/supersede/delete HTTP methods and payloads. These tests are not evidence of backend tenant isolation.
 - These checks do not replace live backend or third-party host acceptance.
+
+## Minimal surface and hosted response policy
+
+---
+
