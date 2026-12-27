@@ -128,13 +128,13 @@ Owner request: improve retrieval latency, accuracy, efficiency and relevant-memo
 
 | Loop | Scope | Status | Exit evidence |
 |---|---|---|---|
-| RET-A1 | Scope-first SQLite indexes | in progress | Exact-head Python matrix, fresh/existing DB schema tests, query-plan and write/storage measurements |
-| RET-A2 | Restrict alias reads to eligible entities; bound SQL parameter batches | in progress | Retrieval/entity alias regression tests and exact-head Python matrix |
+| RET-A1 | Scope-first SQLite indexes | in progress | Exact-head Python matrix and fresh/existing DB schema tests passed in run #1076; query-plan and write/storage measurements remain open |
+| RET-A2 | Restrict alias reads to eligible entities; bound SQL parameter batches | in progress | Cross-tenant alias regression and exact-head Python matrix passed in run #1076 |
 | RET-B | Ranking calibration, entity/attribute accuracy, abstention and diversity | blocked | Frozen paired labels, held-out split, no forbidden leaks, benchmark improvement without unacceptable recall loss |
 | RET-C | Exact-vs-ANN vector retrieval | deferred | Exact baseline at 10k/100k/1M; accepted dependency/architecture decision; ANN recall and latency comparison |
 | RET-D | Importance, consolidation and lifecycle-aware persistence | deferred | Event-first/replay-safe design, conflict/provenance preservation, retention and cross-session tests |
 | RET-E | Feedback-driven ranking and retention | deferred | Accepted feedback event contract, tenant-scoped data model, privacy and replay tests |
-| RET-F | Full acceptance | pending | Exact-head CI, paired benchmark, query-plan/scale report; real-history evaluation remains owner-gated |
+| RET-F | Full acceptance | pending | Exact-head CI and retrieval benchmark passed in run #1076; query-plan/scale report and real-history evaluation remain open |
 
 **Current boundary:** D-059 adds only derived-view indexes and narrows alias reads. Exact vector search, ranking coefficients, abstention thresholds and persistence mutation semantics are unchanged. No ANN dependency or new event type is approved. Real-history evaluation requires 20–40 owner-frozen, de-identified, consented cases under private `eval/real/`; raw histories must not be uploaded or committed.
 
