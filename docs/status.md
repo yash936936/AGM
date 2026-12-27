@@ -1,3 +1,17 @@
+## 2026-12-28 — Merge retrieval optimization and simplify the Overview
+
+**PR #73 merged:** squash commit 4b41bac. Exact-head run #1077 passed the retrieval benchmark, all eight Ubuntu/Windows Python 3.11–3.14 jobs and ui-build. Codex reviewed exact head f85dc8d and reported no major issues. The change adds scope-first SQLite indexes and restricts alias reads to eligible tenant/project candidates. No REST, ranking, persistence or ANN contract changed.
+
+**Synthetic benchmark diagnostic from #1077:** graph p50 34.70 → 23.91 ms (no-hint) and 25.07 → 14.32 ms (hint). Pooled strict pass 0.773 → 0.953 (no-hint), 1.000 → 0.961 (hint). Unanswerable correctness 0.507 (no-hint), 1.000 (hint); unflagged leaks 0%. The hint/no-hint results differ, and this is synthetic corpus evidence only. It does not close Batch 1 or G1. [Paired artifact](https://github.com/yash936936/AGM/actions/runs/52168664924/artifacts/17998924144).
+
+**PR #74 opened:** the current Overview still had a decorative graph hero, four static status cards, duplicate status heading, duplicate quick links, decorative nav glyphs, a placeholder workspace switch and a fake profile initial. PR #74 replaces that with one memory subject, a real local API connection form and actual reachability. Adds a 320px Playwright check. Exact-head run #1081 is pending. An earlier component-test failure on #1078 was due stale expected labels; the test was corrected and that run was superseded. Local commands remain NOT RUN.
+
+**Security boundaries:** API routes use scope dependencies except public /healthz. API rate limiting and API response security headers remain absent. Static UI headers do not protect the API. Password/MFA, uploads, webhooks, payments, public forms and cookie consent are not part of the local dashboard. G2 remains open.
+
+**Next:** validate PR #74 exact-head CI and review, then merge only when all checks pass. Keep query-plan/index-cost and independent security/real-history gates open.
+
+---
+
 ## 2026-12-28 — Rebase retrieval optimization after UI merges
 
 **Main:** PR #71 merged as e56100a and PR #72 merged as 221f2d9. The dashboard design now includes the minimal Overview, accessible mobile menu, page-specific titles, favicon, private metadata, reduced motion and Vercel response-header configuration. Exact-head run #1074 passed the frontend build, Vitest, all three Chromium browser tests and all eight Ubuntu/Windows Python jobs. Vercel preview failed separately on the account's deployment build-rate limit; production headers were not inspected.
