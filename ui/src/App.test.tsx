@@ -145,7 +145,7 @@ describe("dashboard identity lifecycle", () => {
     const historyUrl = new URL(String(historyRequest?.[0]), "http://localhost");
     expect(historyUrl.searchParams.get("attribute")).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("New memory attribute"), { target: { value: "deadline" } });
+    fireEvent.change(screen.getByLabelText("New memory attribute"), { target: { value: "status" } });
     fireEvent.change(screen.getByLabelText("New memory value"), { target: { value: "Monday" } });
     fireEvent.change(screen.getByLabelText("New memory text"), { target: { value: "Atlas deadline is Monday." } });
     expect((screen.getByRole("button", { name: "Write fact" }) as HTMLButtonElement).disabled).toBe(false);
