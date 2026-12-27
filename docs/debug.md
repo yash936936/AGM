@@ -70,7 +70,7 @@
 
 **Changed:** Restrict both alias reads to the distinct entity IDs already present in eligible rows. Add scope-first SQLite indexes as derived-view indexes during normal schema bootstrap. Add a schema regression test asserting all expected indexes exist.
 
-**Verification:** NOT RUN. Exact-head GitHub Actions is required; no performance improvement is claimed until paired measurements and query-plan inspection are captured. Index storage/write overhead is also unmeasured.
+**Verification:** Exact-head run #1076 passed the retrieval benchmark, all eight Ubuntu/Windows Python jobs and ui-build. No performance improvement is claimed until paired measurements and query-plan inspection are captured. Index storage/write overhead is also unmeasured.
 
 **Residual risk:** Exact vector retrieval still scans eligible embeddings; ANN remains unimplemented. Batch corroboration still reads tenant-level corroboration/revocation evidence. Large-store scale targets and real-history acceptance remain open.
 
