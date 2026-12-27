@@ -1,3 +1,19 @@
+## DBG-018 — xAI theme used untracked alpha colors and mismatched tablet offsets — 2026-12-27
+
+**Task:** Resolve the xAI design-system review findings on PR #72.
+
+**Inspected:** `DESIGN.md`, `ui/src/design-tokens.css`, `ui/src/xai-theme.css`, `ui/src/styles.css` and the Playwright responsive smoke test.
+
+**Found:** Theme alpha colors were hard-coded in component styles instead of the design token sheet. At 761–1100px, the theme restored the sidebar to 248px while the underlying layout kept a 215px main-content offset, covering part of the content.
+
+**Fixed in PR #72:** Added named alpha tokens to the design specification and CSS export, replaced hard-coded alpha values in the theme with token references, and aligned the sidebar and content offset at 215px for tablet widths. Added a Playwright assertion that compares the sidebar edge and content start at tablet widths.
+
+**Verification:** NOT RUN locally. The exact-head CI run is pending; no browser or build pass is claimed.
+
+---
+
+---
+
 ## DBG-017 — Dashboard writes could bypass the operator correction reason — 2026-12-27
 
 **Task:** Resolve the final Phase B memory-editor review finding and canonical-entity correction issue.
