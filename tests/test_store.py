@@ -469,3 +469,44 @@ def test_independent_connection_cannot_observe_uncommitted_write(store, ctx, tmp
         assert observer.conn.execute("SELECT COUNT(*) FROM nodes WHERE id = ?", (result.item_id,)).fetchone()[0] == 1
     finally:
         observer.close()
+
+
+
+def test_scope_first_indexes_are_installed_during_schema_bootstrap(store):
+    expected = {
+        "idx_nodes_scope_status_event",
+        "idx_nodes_scope_entity_attribute_status",
+        "idx_nodes_scope_fact_writer_status",
+        "idx_events_tenant_type_id",
+        "idx_entity_aliases_entity_alias",
+        "idx_edges_src_type_event",
+        "idx_edges_dst_type_event",
+    }
+    actual = {
+        str(row["name"])
+        for table in ("nodes", "events", "entity_aliases", "edges")
+        for row in store.conn.execute(f"PRAGMA index_list('{table}')").fetchall()
+    }
+    assert expected <= actual
+
+
+
+def test_scope_first_indexes_are_added_when_opening_an_existing_database(tmp_path):
+    path = str(tmp_path / "existing.db")
+    initial = MemoryStore(path)
+    initial.conn.execute("DROP INDEX idx_nodes_scope_status_event")
+    initial.conn.execute("DROP INDEX idx_entity_aliases_entity_alias")
+    initial.close()
+
+    reopened = MemoryStore(path)
+    try:
+        node_indexes = {
+            str(row["name"]) for row in reopened.conn.execute("PRAGMA index_list('nodes')")
+        }
+        alias_indexes = {
+            str(row["name"]) for row in reopened.conn.execute("PRAGMA index_list('entity_aliases')")
+        }
+        assert "idx_nodes_scope_status_event" in node_indexes
+        assert "idx_entity_aliases_entity_alias" in alias_indexes
+    finally:
+        reopened.close()
