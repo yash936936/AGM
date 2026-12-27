@@ -10,6 +10,8 @@
 
 ---
 
+---
+
 ## D-063 — Apply restrictive response headers to the static dashboard — 2026-12-28
 
 **Decision:** Configure the static dashboard host to send CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy and HSTS. Restrict scripts and resources to the dashboard origin; allow API connections only to same-origin or loopback HTTP hosts. Keep HSTS on the hosted HTTPS frontend only. Disable production source maps explicitly in Vite.
@@ -24,6 +26,7 @@
 
 ---
 
+---
 
 ## D-062 — Reduce dashboard decoration and motion — 2026-12-28
 
@@ -39,6 +42,7 @@
 
 ---
 
+---
 
 ## D-061 — Keep xAI theme overlays tokenized and responsive offsets aligned — 2026-12-27
 
@@ -51,19 +55,6 @@
 **Affects:** `DESIGN.md`, `ui/src/design-tokens.css`, `ui/src/xai-theme.css`, `ui/e2e/dashboard.spec.ts`.
 
 ---
-
----
-
-
-## D-058 — Adopt the xAI-inspired visual system for the AGM dashboard — 2026-12-27
-
-**Decision:** Restyle the existing React dashboard using the xAI design system retrieved from GetDesign. Store the reference as repository-root `DESIGN.md`, export CSS variables to `ui/src/design-tokens.css`, and apply them through a dedicated `ui/src/xai-theme.css` imported after the existing dashboard stylesheet. Use a near-black canvas, white and muted body text, restrained accent colors, Geist Mono/system-monospace uppercase labels, hairline borders, flat charcoal cards, 8 px card/input corners and pill-shaped controls.
-
-**Why:** The current dashboard uses a purple/blue SaaS visual language that does not match the requested xAI reference. A separate theme layer preserves the existing layout and behavior while making the visual change easy to review or revert.
-
-**Limits:** This is a visual-only change. Preserve existing navigation, product copy, API calls, React state, identity clearing, loopback-only key handling, accessibility labels and backend contracts. Universal Sans and Geist Mono are not bundled; use Inter and the system monospace stack as documented substitutes. No remote font loading, new dependency, API route, persistence, telemetry, CORS or remote binding is added.
-
-**Affects:** `DESIGN.md`, `AGENTS.md`, `ui/src/design-tokens.css`, `ui/src/xai-theme.css`, `ui/src/main.tsx`, dashboard UI documentation and status.
 
 ---
 
@@ -81,6 +72,38 @@
 
 ---
 
+---
+
+## D-059 — Add scope-first indexes and restrict alias reads to eligible retrieval entities — 2026-12-27
+
+**Decision:** Add SQLite indexes for tenant/project/status/event retrieval, scoped entity/attribute and fact/writer lookups, tenant/type event scans, reverse entity-alias lookup, and directional typed-edge traversal. During retrieval feature extraction and entity mention resolution, load aliases only for entity IDs present in the already tenant/project/lifecycle-filtered candidate rows.
+
+**Why:** The previous retrieval path loaded every alias belonging to a tenant twice per request, even when the current project/candidate set contained only a small subset of those entities. The schema also lacked composite indexes matching several repeated scope-first predicates. These changes reduce unrelated alias reads and give SQLite indexes aligned with existing filters without changing ranking or candidate eligibility.
+
+**Limits:** Indexes are rebuildable derived-view structures created by the existing schema bootstrap; the event log remains authoritative. No ANN dependency or new vector store is introduced. Index write/storage overhead and query-plan benefit still require measurement at the prescribed 10k/100k/1M scales. Exact vector search remains unchanged. No retention, consolidation, scoring or public-contract behavior changes are authorized by this decision.
+
+**Affects:** `src/agm/db.py`, `src/agm/retrieve.py`, retrieval tests and component documentation.
+
+---
+
+---
+
+## D-058 — Adopt the xAI-inspired visual system for the AGM dashboard — 2026-12-27
+
+**Decision:** Restyle the existing React dashboard using the xAI design system retrieved from GetDesign. Store the reference as repository-root `DESIGN.md`, export CSS variables to `ui/src/design-tokens.css`, and apply them through a dedicated `ui/src/xai-theme.css` imported after the existing dashboard stylesheet. Use a near-black canvas, white and muted body text, restrained accent colors, Geist Mono/system-monospace uppercase labels, hairline borders, flat charcoal cards, 8 px card/input corners and pill-shaped controls.
+
+**Why:** The current dashboard uses a purple/blue SaaS visual language that does not match the requested xAI reference. A separate theme layer preserves the existing layout and behavior while making the visual change easy to review or revert.
+
+**Limits:** This is a visual-only change. Preserve existing navigation, product copy, API calls, React state, identity clearing, loopback-only key handling, accessibility labels and backend contracts. Universal Sans and Geist Mono are not bundled; use Inter and the system monospace stack as documented substitutes. No remote font loading, new dependency, API route, persistence, telemetry, CORS or remote binding is added.
+
+**Affects:** `DESIGN.md`, `AGENTS.md`, `ui/src/design-tokens.css`, `ui/src/xai-theme.css`, `ui/src/main.tsx`, dashboard UI documentation and status.
+
+---
+
+---
+
+---
+
 ## D-057 — Expose existing memory lifecycle routes in the dashboard — 2026-12-27
 
 **Decision:** The Memory Explorer may call the existing authenticated POST /v1/memory, POST /v1/memory/{id}/supersede, and DELETE /v1/memory/{id} routes for explicit fact write, correction and hard deletion. Keep API keys in memory only. Let the server enforce memory:write, memory:delete, tenant ownership, core sanitization, event-first persistence and replay semantics. Require a reason typed by the operator for superseding and explicit browser confirmation before hard deletion.
@@ -93,6 +116,7 @@
 
 ---
 
+---
 
 ## D-056 — Clear dashboard-private state when the local API identity changes — 2026-12-27
 
@@ -103,6 +127,8 @@
 **Limits:** This is client-side privacy hygiene, not a substitute for server-side tenant isolation or authentication. It does not add persistence, remote access, CORS, API routes, mutation authority, telemetry or dependencies. The UI remains loopback-only. Protected requests remain the only way to discover whether a key has the required scope.
 
 **Affects:** `ui/src/App.tsx`, `ui/src/main.tsx`, `ui/src/ErrorBoundary.tsx`, UI tests and UI documentation.
+
+---
 
 ---
 
