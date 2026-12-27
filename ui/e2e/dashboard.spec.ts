@@ -37,7 +37,7 @@ test("dashboard landmarks, labels and navigation remain usable across viewports"
   await page.goto("/");
 
   await expect(page.getByRole("main")).toBeVisible();
-  await expect(page.getByRole("heading", { level: 1, name: "Memory overview" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Memory" })).toBeVisible();
   await expect(page.getByLabel("API key")).toBeVisible();
 
   for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 900 }]) {
@@ -84,5 +84,27 @@ test("mobile menu exposes every page, closes on selection and keeps the viewport
 
   await page.getByRole("button", { name: "AGM overview" }).click();
   await expect(page).toHaveTitle("Overview | AGM");
+});
+
+test("Overview stays focused on memory and the local API connection", async ({ page }) => {
+  await page.route("**/healthz", route => route.fulfill({ json: { status: "ok", service: "agm" } }));
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/");
+
+  await expect(page.getByRole("heading", { level: 1, name: "Memory" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 2, name: "AGM memory" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Connect to your instance" })).toBeVisible();
+  await expect(page.getByLabel("API base URL")).toBeVisible();
+  await expect(page.getByLabel("API key")).toBeVisible();
+  await expect(page.getByText("System status")).toHaveCount(0);
+  await expect(page.getByText("Explore AGM")).toHaveCount(0);
+  await expect(page.locator(".hero-visual")).toHaveCount(0);
+  await expect(page.locator(".status-grid")).toHaveCount(0);
+
+  const dimensions = await page.evaluate(() => ({
+    scroll: document.documentElement.scrollWidth,
+    client: document.documentElement.clientWidth
+  }));
+  expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
 });
 
