@@ -4,7 +4,7 @@ Last updated 2026-12-28. Entry point: context.md.
 
 ## Where we are
 
-AGM remains a v0.7.x local-only prototype. Main includes PRs #70–#74; PR #74 is bd373cf. Vercel hosts only the static UI and cannot reach the loopback-only API.
+AGM remains a v0.7.x local-only prototype. Main includes PRs #70–#75; PR #75 is squash commit `77ecba1`. Vercel hosts only the static UI and cannot reach the loopback-only API.
 
 ## Dashboard
 
@@ -20,8 +20,9 @@ AGM remains a v0.7.x local-only prototype. Main includes PRs #70–#74; PR #74 i
 - Connection create/test/delete append tenant/project-scoped admin audit records. Audit rows reject UPDATE/DELETE. Connection names pass through the core secret sanitizer before storage and audit. Failed delete/audit operations roll back atomically.
 - GET /v1/admin/audit requires admin scope and returns only the tenant/project audit stream. Audit retention and coverage of every admin action remain open.
 - UI dev dependencies were updated to Vitest 5.1.2 and jsdom 31.3.0. Weekly and PR-triggered pip-audit workflow added.
-- Exact-head run #1100 passed UI build, frontend tests, responsive browser tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. The pip-audit workflow passed on the earlier security head; rerun after the latest review fixes.
-- Two latest Codex P2 findings are fixed with direct-library regression tests. New exact-head CI and review are pending. Local tests are NOT RUN.
+- PR #75 merged as `77ecba1`. Exact-head run #1110 passed UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Exact-head security audit run #20 passed `pip-audit`.
+- The final PR head included fixes for all three Codex P2 findings: generic 500 responses retain security headers; connection names are secret-sanitized before storage/audit; failed delete/audit transactions roll back. Added REST and direct-library regression tests. All three review threads are resolved. Codex could not complete another review because the account reached its code-review usage limit. Local tests were NOT RUN.
+- Post-merge main CI run #1111 and security audit run #21 were queued at the last check. Vercel preview status failed separately due to the account deployment quota; no production deployment or production header inspection is claimed.
 
 ## Retrieval optimization
 
@@ -38,4 +39,4 @@ PR #73 merged as 4b41bac. Scope-first SQLite indexes and eligible-entity alias r
 
 ## Next
 
-Rerun exact-head Python/UI matrix and pip-audit after the two audit fixes. Resolve new review feedback before merging PR #75. Keep G1/G2 and deployment limits explicit.
+Verify post-merge main runs #1111 and #21. Keep G1/G2, independent security review, broader endpoint authorization, audit retention, and deployment limits explicit.
