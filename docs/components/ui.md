@@ -72,3 +72,7 @@ Not implemented or not verified: API rate limiting, API response security header
 At widths up to 760px, the fixed sidebar becomes a compact header with a Menu button. The menu exposes the existing page routes, closes after selection and keeps the same server-side authorization rules. The AGM mark returns to Overview. Each page sets a distinct document title. The footer shows the current year and the local-memory privacy statement.
 
 The Playwright suite exercises every navigation destination at 320px, checks menu close behavior and verifies that the document title changes. It also checks for horizontal overflow. These are browser smoke checks, not a full device matrix or WCAG audit.
+
+## Overview content
+
+The Overview is intentionally limited to one subject: AGM memory. It contains a short description, the local API address/key fields, a Connect action and the actual API reachability result. Decorative hero art, duplicate status cards and duplicate quick links are not part of the Overview. Route navigation and the local-first privacy note remain available. Marketing-only pages and claims are not added to this local API console.
