@@ -240,3 +240,7 @@ button { cursor: pointer; }
   .nav-group { align-items: center; }
   .nav-heading { font-size: 8px; }
 }
+
+@media (max-width: 760px) {
+  .sidebar-bottom { display: none !important; }
+}
