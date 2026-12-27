@@ -49,6 +49,6 @@ test("dashboard landmarks, labels and navigation remain usable across viewports"
   await expect(page.locator(":focus")).toBeVisible();
   await page.getByRole("button", { name: "Memory explorer" }).first().click();
   await expect(page.getByRole("heading", { name: "Inspect entity history" })).toBeVisible();
-  await expect(page.getByLabel("ENTITY")).toBeVisible();
-  await expect(page.getByLabel("ATTRIBUTE OPTIONAL")).toBeVisible();
+  await expect(page.getByLabel("ENTITY", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("ATTRIBUTE OPTIONAL", { exact: true })).toBeVisible();
 });
