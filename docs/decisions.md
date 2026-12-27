@@ -1,3 +1,27 @@
+## D-063 — Apply restrictive response headers to the static dashboard — 2026-12-28
+
+**Decision:** Configure the static dashboard host to send CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy and HSTS. Restrict scripts and resources to the dashboard origin; allow API connections only to same-origin or loopback HTTP hosts. Keep HSTS on the hosted HTTPS frontend only.
+
+**Why:** The dashboard handles an API key in page memory and displays private memory data. Browser policy should reduce script injection, framing, referrer leakage and accidental access to device capabilities.
+
+**Limits:** The Vercel configuration is effective only if the project root is ui/ and the deployment uses this file. It does not add CORS, make the loopback API public, add HTTPS to the local API or replace API authentication. Production response headers and CSP compatibility remain unverified until a deployment is inspected.
+
+**Affects:** ui/vercel.json, static dashboard deployment and security acceptance records.
+
+---
+
+## D-062 — Reduce dashboard decoration and motion — 2026-12-28
+
+**Decision:** Keep the dashboard focused on its working memory product. Remove decorative hero artwork, static status tiles, duplicate quick links and nonessential icons from the default surface. Retain the real navigation and live API connection controls. Use short hover feedback only and honor prefers-reduced-motion.
+
+**Why:** Static metrics and decorative cards made the Overview look like a generic dashboard and repeated information already available in the actual feature pages. The requested design is a single clear product surface, not simulated system telemetry.
+
+**Limits:** Do not remove working routes, API calls, status/error feedback or accessibility labels. This is a presentation change; it does not claim that all views have passed responsive browser validation. No continuous animation or telemetry is added.
+
+**Affects:** ui/src/xai-theme.css, Overview presentation and UI browser validation.
+
+---
+
 ## D-061 — Keep xAI theme overlays tokenized and responsive offsets aligned — 2026-12-27
 
 **Decision:** Define translucent white overlay variants in the design specification and exported CSS token sheet. Theme surfaces, outlines and focus states must reference those tokens instead of hard-coded alpha colors. At tablet widths from 761px through 1100px, the fixed sidebar width and main-content left offset must remain equal; keep a browser regression assertion at 768px.
