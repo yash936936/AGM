@@ -353,3 +353,30 @@ def test_admin_audit_route_requires_admin_and_records_connection_actions(tmp_pat
     with TestClient(reader_app) as reader:
         denied = reader.get("/v1/admin/audit", headers=_headers())
     assert denied.status_code == 403
+
+
+
+def test_unhandled_api_errors_keep_security_headers(tmp_path: Path) -> None:
+    db_path = tmp_path / "unhandled-error-headers.db"
+    app = create_app(
+        db_path=str(db_path),
+        key_registry=_identity(scopes=["admin"]),
+        store_factory=lambda: MemoryStore(str(db_path)),
+    )
+    with TestClient(app, raise_server_exceptions=False) as client:
+        payload = {
+            "name": "duplicate-agent",
+            "endpoint": "http://127.0.0.1:1",
+            "scopes": ["memory:read"],
+        }
+        first = client.post("/v1/connections", headers=_headers(), json=payload)
+        assert first.status_code == 200, first.text
+        duplicate = client.post("/v1/connections", headers=_headers(), json=payload)
+
+    assert duplicate.status_code == 500
+    assert duplicate.json() == {"detail": "AGM request failed."}
+    assert duplicate.headers["cache-control"] == "no-store"
+    assert duplicate.headers["x-content-type-options"] == "nosniff"
+    assert duplicate.headers["x-frame-options"] == "DENY"
+    assert duplicate.headers["referrer-policy"] == "no-referrer"
+    assert duplicate.headers["cross-origin-opener-policy"] == "same-origin"
