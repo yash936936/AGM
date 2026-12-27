@@ -190,3 +190,42 @@ def test_connection_admin_actions_are_audited_and_scoped(tmp_path):
         for invalid in (0, -1, 201, True, 1.5, "2"):
             with pytest.raises(ValueError, match="limit"):
                 list_admin_audit(store.conn, owner, limit=invalid)
+
+
+
+def test_connection_names_are_sanitized_before_storage_and_audit(tmp_path):
+    with MemoryStore(str(tmp_path / "hub-connection-name-redaction.db")) as store:
+        created = create_connection(
+            store.conn, _ctx(), name="agent api_key=supersecretvalue",
+            endpoint="http://127.0.0.1:8765",
+        )
+        assert "supersecretvalue" not in created["name"]
+        assert "[REDACTED]" in created["name"]
+        stored = list_connections(store.conn, _ctx())[0]
+        audit = list_admin_audit(store.conn, _ctx())[0]
+        assert stored["name"] == created["name"]
+        assert audit["metadata"]["name"] == created["name"]
+        assert "supersecretvalue" not in json.dumps(audit)
+
+
+def test_delete_rolls_back_when_audit_append_fails(tmp_path):
+    with MemoryStore(str(tmp_path / "hub-connection-delete-rollback.db")) as store:
+        created = create_connection(
+            store.conn, _ctx(), name="rollback-agent",
+            endpoint="http://127.0.0.1:8765",
+        )
+        store.conn.execute(
+            """CREATE TRIGGER fail_deleted_audit
+               BEFORE INSERT ON agm_admin_audit
+               WHEN NEW.action = 'connection.deleted'
+               BEGIN SELECT RAISE(ABORT, 'simulated audit write failure'); END"""
+        )
+        store.conn.commit()
+
+        with pytest.raises(sqlite3.IntegrityError, match="simulated audit write failure"):
+            delete_connection(store.conn, _ctx(), created["id"])
+
+        assert store.conn.in_transaction is False
+        assert list_connections(store.conn, _ctx())[0]["id"] == created["id"]
+        records = list_admin_audit(store.conn, _ctx())
+        assert [row["action"] for row in records] == ["connection.created"]
