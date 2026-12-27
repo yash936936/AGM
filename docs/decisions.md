@@ -1,6 +1,6 @@
 ## D-065 — Keep the dashboard Overview focused on memory and connection — 2026-12-28
 
-**Decision:** The Overview has one subject: AGM memory. Remove the decorative hero illustration, duplicated status tiles and duplicate navigation shortcuts. Keep one short description, the local API connection form, its real reachability result, the existing navigation and the local-first privacy note. Remove decorative navigation glyphs and the unused profile initial. Do not add marketing pages or fictitious product claims.
+**Decision:** The Overview has one subject: AGM memory. Remove the decorative hero illustration, duplicated status tiles and duplicate navigation shortcuts. Keep one short description, the local API connection form, its real reachability result, the existing navigation and the local-first privacy note. Remove decorative navigation glyphs, placeholder workspace switch, LAB badge, preview-version label and unused profile initial. Do not add marketing pages or fictitious product claims.
 
 **Why:** The dashboard is a local product console, not a SaaS landing page. Duplicate status and shortcut panels repeated information already available elsewhere and made the main task harder to find.
 
