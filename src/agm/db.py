@@ -43,6 +43,17 @@ CREATE TABLE IF NOT EXISTS nodes (
 );
 CREATE INDEX IF NOT EXISTS idx_nodes_tenant_project ON nodes(tenant, project);
 CREATE INDEX IF NOT EXISTS idx_nodes_entity_attribute ON nodes(entity_id, attribute, status);
+-- Scope-first indexes support the tenant/project/status predicates used by
+-- retrieval and lifecycle reads. They are derived-view indexes, not sources
+-- of truth, and are recreated automatically for existing databases.
+CREATE INDEX IF NOT EXISTS idx_nodes_scope_status_event
+    ON nodes(tenant, project, status, event_id);
+CREATE INDEX IF NOT EXISTS idx_nodes_scope_entity_attribute_status
+    ON nodes(tenant, project, entity_id, attribute, status);
+CREATE INDEX IF NOT EXISTS idx_nodes_scope_fact_writer_status
+    ON nodes(tenant, project, entity_id, attribute, value, status, writer_id);
+CREATE INDEX IF NOT EXISTS idx_events_tenant_type_id
+    ON events(tenant, type, id);
 CREATE TABLE IF NOT EXISTS entities (
     id TEXT PRIMARY KEY,
     tenant TEXT NOT NULL,
@@ -62,6 +73,12 @@ CREATE TABLE IF NOT EXISTS edges (
     event_id INTEGER NOT NULL,
     PRIMARY KEY(src, dst, type, event_id)
 );
+CREATE INDEX IF NOT EXISTS idx_entity_aliases_entity_alias
+    ON entity_aliases(entity_id, alias);
+CREATE INDEX IF NOT EXISTS idx_edges_src_type_event
+    ON edges(src, type, event_id);
+CREATE INDEX IF NOT EXISTS idx_edges_dst_type_event
+    ON edges(dst, type, event_id);
 CREATE INDEX IF NOT EXISTS idx_edges_src ON edges(src);
 CREATE INDEX IF NOT EXISTS idx_edges_dst ON edges(dst);
 CREATE VIRTUAL TABLE IF NOT EXISTS nodes_fts USING fts5(

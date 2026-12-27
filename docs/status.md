@@ -1,3 +1,15 @@
+## 2026-12-28 — Rebase retrieval optimization after UI merges
+
+**Main:** PR #71 merged as e56100a and PR #72 merged as 221f2d9. The dashboard design now includes the minimal Overview, accessible mobile menu, page-specific titles, favicon, private metadata, reduced motion and Vercel response-header configuration. Exact-head run #1074 passed the frontend build, Vitest, all three Chromium browser tests and all eight Ubuntu/Windows Python jobs. Vercel preview failed separately on the account's deployment build-rate limit; production headers were not inspected.
+
+**PR #73:** rebased onto the new main and re-applied only the retrieval/index changes and related tests/docs. D-059 records scope-first indexes and eligible-entity alias reads. Rebased exact-head run #1076 passed the retrieval benchmark, all eight Ubuntu/Windows Python jobs and ui-build. No latency/accuracy improvement is claimed; query-plan and index write/storage measurements remain open.
+
+**Security review:** API scopes, tenant/project scoping, parameterized SQL, redaction/quarantine and loopback-only SSRF restrictions were confirmed by source review. Rate limiting, API response headers, dependency audit and independent Claude/security review remain open. G2 remains closed.
+
+**Next:** review exact-head Codex feedback and inspect query plans and index write/storage cost before merge.
+
+---
+
 ## 2026-12-28 — Merge Phase B and simplify the xAI dashboard
 
 **Did:** merged PR #71 as e56100a after exact-head run #1058 passed the frontend build, Vitest, Chromium responsive tests and all eight Ubuntu/Windows Python jobs. Retrieval benchmark was skipped on #71. PR #72 now contains the xAI theme, reduced Overview, mobile menu, page-specific titles, favicon, noindex metadata and static Vercel security headers. PR #73 remains open; its prior exact-head run #1032 passed including the retrieval benchmark, but it must be rebased onto the updated main and revalidated.
