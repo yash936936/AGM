@@ -166,7 +166,7 @@ function App() {
               <div className="nav-heading">{group}</div>
               {navigation.filter(item => item.group === group).map(item => (
                 <button key={item.label} className={page === item.label ? "nav-item active" : "nav-item"} onClick={() => navigate(item.label)}>
-                  <span className="nav-icon">{item.icon}</span>{item.label}
+                  {item.label}
                   {item.label === "Retrieval lab" && <span className="nav-badge">LAB</span>}
                 </button>
               ))}
@@ -174,7 +174,7 @@ function App() {
           ))}
         </nav>
         <div className="sidebar-bottom">
-          <div className="privacy-note"><span className="privacy-icon">◇</span><div><strong>Local-first by design</strong><p>Memory stays in your AGM instance.</p></div></div>
+          <div className="privacy-note"><div><strong>Local-first by design</strong><p>Memory stays in your AGM instance.</p></div></div>
           <div className="sidebar-version"><span>AGM dashboard</span><span>UI preview · 0.1</span></div>
         </div>
       </aside>
@@ -184,37 +184,44 @@ function App() {
           <div className="breadcrumbs"><button className="breadcrumb-link" onClick={() => navigate("Overview")}>Workspace</button><b>/</b><strong>{page}</strong></div>
           <div className="top-actions">
             <div className={health ? "connection-pill online" : "connection-pill offline"}><span />{health ? "API reachable" : "API unavailable"}</div>
-            <button className="icon-button" title="Refresh API status" onClick={() => void connect()}>↻</button>
-            <div className="avatar">Y</div>
-          </div>
+            <button className="text-button" onClick={() => void connect()} disabled={checking}>{checking ? "Checking…" : "Refresh"}</button>
+            </div>
         </header>
 
         <div className="content">
           <section className="page-heading">
-            <div><div className="eyebrow">AGM CONTROL CENTER</div><h1>{page === "Overview" ? "Memory overview" : page}</h1><p>{page === "Overview" ? "A clear view of your local memory system." : pageDescription(page)}</p></div>
-            <div className="heading-meta"><span className="live-dot" /> LOCAL INSTANCE</div>
+            <div><h1>{page === "Overview" ? "Memory" : page}</h1>{page !== "Overview" && <p>{pageDescription(page)}</p>}</div>
           </section>
 
           {page === "Overview" ? (
-            <>
-              <section className="hero-card">
-                <div className="hero-copy"><div className="hero-kicker"><span className="spark">✳</span> YOUR MEMORY LAYER</div><h2>Context that stays<br /><em>connected.</em></h2><p>AGM stores facts, links them through a graph, and retrieves relevant context for your agents. Explore the system from one place.</p><button className="primary-button" onClick={() => setPage("Retrieval lab")}>Try memory retrieval <span>↗</span></button></div>
-                <div className="hero-visual" aria-hidden="true"><div className="orbit orbit-one" /><div className="orbit orbit-two" /><div className="orbit orbit-three" /><div className="core-node">AGM</div><div className="graph-node node-a">fact</div><div className="graph-node node-b">entity</div><div className="graph-node node-c">event</div><div className="graph-node node-d">link</div><div className="graph-line line-a" /><div className="graph-line line-b" /><div className="graph-line line-c" /><div className="graph-line line-d" /></div>
-              </section>
-
-              <div className="section-title-row"><div><h2>System status</h2><p>Live checks from your local AGM API</p></div><button className="text-button" onClick={() => void connect()}>Refresh status ↻</button></div>
-              <section className="status-grid">
-                <article className="status-card"><div className="card-top"><span className="metric-icon purple">⌘</span><span className={health ? "status-tag good" : "status-tag warn"}>{health ? "REACHABLE" : "NOT REACHABLE"}</span></div><div className="metric-label">REST API</div><div className="metric-value">{health ? "Reachable" : "Awaiting connection"}</div><div className="metric-foot">{health ? `${health.service} · ${baseUrl}` : "Start AGM with agm serve-api"}</div></article>
-                <article className="status-card"><div className="card-top"><span className="metric-icon blue">▤</span><span className="status-tag neutral">API READY</span></div><div className="metric-label">Memory store</div><div className="metric-value">SQLite core</div><div className="metric-foot">Event log with rebuildable views</div></article>
-                <article className="status-card"><div className="card-top"><span className="metric-icon amber">◇</span><span className="status-tag neutral">ENFORCED IN CORE</span></div><div className="metric-label">Privacy & trust</div><div className="metric-value">Scoped access</div><div className="metric-foot">Tenant isolation · trust tiers · quarantine</div></article>
-                <article className="status-card"><div className="card-top"><span className="metric-icon green">⌕</span><span className="status-tag neutral">AVAILABLE</span></div><div className="metric-label">Retrieval</div><div className="metric-value">Hybrid search</div><div className="metric-foot">Keyword · vector · optional graph expansion</div></article>
-              </section>
-
-              <div className="lower-grid">
-                <section className="panel connection-panel"><div className="panel-heading"><div><h3>Connect to AGM</h3><p>Use your local REST API endpoint.</p></div><span className="panel-icon">⌁</span></div><label htmlFor="api-base-url">API base URL</label><input id="api-base-url" value={baseUrl} onChange={event => updateBaseUrl(event.target.value)} placeholder="http://127.0.0.1:8765" /><label htmlFor="api-key">API key <span className="optional">OPTIONAL FOR HEALTH CHECK</span></label><input id="api-key" type="password" value={apiKey} onChange={event => updateApiKey(event.target.value)} placeholder="Paste your AGM API key" autoComplete="off" /><div className="form-foot"><span>{apiKey ? "Key entered · not verified. Protected requests verify access." : "No API key entered. Health checks are public."}</span><div className="connection-controls"><button className="secondary-button" onClick={() => void connect()} disabled={checking}>{checking ? "Checking…" : "Check API health"}</button>{apiKey && <button className="secondary-button danger-button" onClick={clearApiKey}>Clear key / sign out</button>}</div></div>{connectionError && <div className="inline-error">{connectionError}</div>}</section>
-                <section className="panel quick-panel"><div className="panel-heading"><div><h3>Explore AGM</h3><p>Tools for inspecting memory behavior.</p></div></div>{navigation.slice(1, 5).map(item => <button className="quick-link" key={item.label} onClick={() => setPage(item.label)}><span className="quick-icon">{item.icon}</span><span>{item.label}</span><b>↗</b></button>)}</section>
+            <section className="overview-layout">
+              <div className="overview-intro">
+                <h2>AGM memory</h2>
+                <p>Connect this dashboard to your local AGM API to inspect memory, retrieval and agent sessions.</p>
               </div>
-            </>
+              <section className="panel connection-panel">
+                <div className="panel-heading">
+                  <div><h3>Connect to your instance</h3><p>Enter the local API address and, when required, an API key.</p></div>
+                </div>
+                <label htmlFor="api-base-url">API base URL</label>
+                <input id="api-base-url" value={baseUrl} onChange={event => updateBaseUrl(event.target.value)} placeholder="http://127.0.0.1:8765" />
+                <label htmlFor="api-key">API key <span className="optional">OPTIONAL FOR HEALTH CHECK</span></label>
+                <input id="api-key" type="password" value={apiKey} onChange={event => updateApiKey(event.target.value)} placeholder="Paste your AGM API key" autoComplete="off" />
+                <div className="form-foot">
+                  <span>{apiKey ? "Key entered · not verified. Protected requests verify access." : "Health checks are public. Protected requests require an API key."}</span>
+                  <div className="connection-controls">
+                    <button className="primary-button" onClick={() => void connect()} disabled={checking}>{checking ? "Checking…" : "Connect"}</button>
+                    {apiKey && <button className="secondary-button danger-button" onClick={clearApiKey}>Clear key</button>}
+                  </div>
+                </div>
+                {connectionError && <div className="inline-error">{connectionError}</div>}
+              </section>
+              <div className="overview-status">
+                <span className={health ? "status-tag good" : "status-tag warn"}>{health ? "API reachable" : "API not reachable"}</span>
+                {health && <span>{health.service} · {baseUrl}</span>}
+                {!health && <span>Start AGM with agm serve-api, then connect.</span>}
+              </div>
+            </section>
           ) : page === "Memory explorer" ? (
             <section className="memory-explorer">
               <div className="panel history-query-panel"><div className="panel-heading"><div><h3>Inspect entity history</h3><p>History is scoped to the authenticated tenant and requires an exact entity name.</p></div><span className="panel-icon">▤</span></div><div className="history-fields"><div><label htmlFor="history-entity">ENTITY</label><input id="history-entity" value={historyEntity} onChange={event => { historyRequest.current += 1; setHistoryItems(null); setHistoryError(""); setHistoryLoading(false); setHistoryEntity(event.target.value); }} placeholder="e.g. Atlas" onKeyDown={event => { if (event.key === "Enter") void loadHistory(); }} /></div><div><label htmlFor="history-attribute">ATTRIBUTE <span className="optional">OPTIONAL</span></label><input id="history-attribute" value={historyAttribute} onChange={event => setHistoryAttribute(event.target.value)} placeholder="e.g. deadline" onKeyDown={event => { if (event.key === "Enter") void loadHistory(); }} /></div><button className="primary-button" onClick={() => void loadHistory()} disabled={historyLoading || !historyEntity.trim()}>{historyLoading ? "Loading…" : "Load history"} <span>↗</span></button></div>{historyError && <div className="inline-error">{historyError}</div>}</div>
