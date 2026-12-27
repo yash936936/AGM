@@ -1,3 +1,17 @@
+## D-065 — Keep the dashboard Overview focused on memory and connection — 2026-12-28
+
+**Decision:** The Overview has one subject: AGM memory. Remove the decorative hero illustration, duplicated status tiles and duplicate navigation shortcuts. Keep one short description, the local API connection form, its real reachability result, the existing navigation and the local-first privacy note. Remove decorative navigation glyphs, placeholder workspace switch, LAB badge, preview-version label and unused profile initial. Do not add marketing pages or fictitious product claims.
+
+**Why:** The dashboard is a local product console, not a SaaS landing page. Duplicate status and shortcut panels repeated information already available elsewhere and made the main task harder to find.
+
+**Limits:** Preserve the real API connection workflow, API-key-in-memory handling, page routes, server-side authorization, responsive menu, page titles and privacy copy. No new API, browser persistence, analytics, waitlist, payment, testimonial or contact form.
+
+**Affects:** ui/src/App.tsx, ui/src/xai-theme.css and ui/e2e/dashboard.spec.ts.
+
+---
+
+---
+
 ## D-064 — Use an accessible mobile menu and page-specific titles — 2026-12-28
 
 **Decision:** At mobile widths, replace the fixed icon rail with an accessible menu button that reveals the existing navigation and closes after selection. Make the AGM mark a button to return to Overview, expose the navigation with an accessible name and expanded state, and set the document title to the current page name followed by AGM.
