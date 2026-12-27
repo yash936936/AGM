@@ -117,4 +117,42 @@ describe("dashboard identity lifecycle", () => {
     expect(screen.getByText("No retrieval run yet")).toBeTruthy();
   });
 
+
+  it("loads complete entity history and invalidates it when the entity changes", async () => {
+    const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+      const url = new URL(String(input), "http://localhost");
+      if (url.pathname.endsWith("/healthz")) return jsonResponse({ status: "ok", service: "agm" });
+      if (url.pathname.endsWith("/v1/memory/history")) return jsonResponse([{
+        id: "atlas-fact", kind: "fact", entity: "Atlas", attribute: "deadline",
+        value: "Friday", text: "Atlas deadline is Friday.", valid_from: "2026-01-01",
+        valid_to: null, confidence: 1, trust_tier: "human_verified", writer_id: "owner",
+        contested_with: null
+      }]);
+      return jsonResponse([]);
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    render(<App />);
+    fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-key" } });
+    fireEvent.click(screen.getAllByRole("button", { name: /Memory explorer/ })[0]);
+    fireEvent.change(screen.getByLabelText("ENTITY"), { target: { value: "Atlas" } });
+    fireEvent.change(screen.getByLabelText(/ATTRIBUTE/), { target: { value: "deadline" } });
+    fireEvent.click(screen.getByRole("button", { name: /Load history/ }));
+
+    await waitFor(() => expect(screen.getByText("Atlas deadline is Friday.")).toBeTruthy());
+    const historyRequest = fetchMock.mock.calls.find(([input]) => String(input).includes("/v1/memory/history"));
+    expect(historyRequest).toBeTruthy();
+    const historyUrl = new URL(String(historyRequest?.[0]), "http://localhost");
+    expect(historyUrl.searchParams.get("attribute")).toBeNull();
+
+    fireEvent.change(screen.getByLabelText("New memory attribute"), { target: { value: "deadline" } });
+    fireEvent.change(screen.getByLabelText("New memory value"), { target: { value: "Monday" } });
+    fireEvent.change(screen.getByLabelText("New memory text"), { target: { value: "Atlas deadline is Monday." } });
+    expect((screen.getByRole("button", { name: "Write fact" }) as HTMLButtonElement).disabled).toBe(false);
+
+    fireEvent.change(screen.getByLabelText("ENTITY"), { target: { value: "Beta" } });
+    expect(screen.queryByText("Atlas deadline is Friday.")).toBeNull();
+    expect((screen.getByRole("button", { name: "Write fact" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
 });
