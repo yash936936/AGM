@@ -1,26 +1,24 @@
-## D-066 — Use exported design tokens for Overview typography and spacing — 2026-12-28
+## D-068 — Sanitize connection labels and make audited deletion atomic — 2026-12-28
 
-**Decision:** Overview-specific typography, line height, font weight and spacing must reference the exported CSS variables in `ui/src/design-tokens.css`. Use the closest existing token rather than introducing local pixel values.
+**Decision:** Run connection names through the core `sanitize_value` guard before storage or audit metadata. Wrap the scoped connection delete, its audit append and commit in one rollback-on-error transaction.
 
-**Why:** The Overview must remain part of the shared design-token contract so a future design-system adjustment updates the full dashboard consistently.
+**Why:** User-controlled labels are persisted and exposed in admin audit views, so credential-like text must be redacted before either copy is written. A failed audit append must never leave a pending deletion that a later SQLite operation could commit without its event.
 
-**Limits:** This is a presentation-only rule. It does not change layout behavior, API calls, key handling, privacy, authorization or backend contracts.
+**Limits:** This applies the existing secret-redaction rules; it does not expand the audit stream to every admin action or define retention. The regression tests exercise the library directly. G2 remains closed.
 
-**Affects:** `ui/src/xai-theme.css` and future Overview styling.
-
----
-
-## D-065 — Keep the dashboard Overview focused on memory and connection — 2026-12-28
-
-**Decision:** The Overview has one subject: AGM memory. Remove the decorative hero illustration, duplicated status tiles and duplicate navigation shortcuts. Keep one short description, the local API connection form, its real reachability result, the existing navigation and the local-first privacy note. Remove decorative navigation glyphs, placeholder workspace switch, LAB badge, preview-version label and unused profile initial. Do not add marketing pages or fictitious product claims.
-
-**Why:** The dashboard is a local product console, not a SaaS landing page. Duplicate status and shortcut panels repeated information already available elsewhere and made the main task harder to find.
-
-**Limits:** Preserve the real API connection workflow, API-key-in-memory handling, page routes, server-side authorization, responsive menu, page titles and privacy copy. No new API, browser persistence, analytics, waitlist, payment, testimonial or contact form.
-
-**Affects:** ui/src/App.tsx, ui/src/xai-theme.css and ui/e2e/dashboard.spec.ts.
+**Affects:** `src/agm/hub_state.py`, `tests/test_hub_state.py`.
 
 ---
+
+## D-067 — Harden the local REST API and audit connection administration — 2026-12-28
+
+**Decision:** Apply an in-process fixed-window limit of 120 requests per client address per 60 seconds to all routes except public `/healthz`. Add no-store, nosniff, frame-denial, no-referrer, restrictive Permissions-Policy and same-origin opener headers to API responses; send HSTS only when the ASGI request itself is HTTPS. Append tenant/project-scoped audit rows for connection create, test and delete actions. Expose the audit stream only through an admin-scoped route. Add a weekly and PR-triggered `pip-audit` workflow for installed runtime and development dependencies.
+
+**Why:** The local API lacked basic request throttling, browser response protections and an operator-readable record of connection administration. Dependency vulnerability checks were manual and not scheduled.
+
+**Limits:** The limiter is process-local and is not shared across workers or restarts. The CLI defaults to 120 requests per 60 seconds and permits an explicit `AGM_API_RATE_LIMIT_REQUESTS` override; the synthetic REST benchmark sets a high cap in its isolated subprocess so it measures endpoint capacity rather than throttling. It is a local prototype safeguard, not a substitute for a reverse proxy/WAF or remote deployment design. Health remains public and rate-limit exempt. SQLite triggers reject updates and deletes of audit rows; audit rows omit endpoints and credentials, cover connection actions rather than every admin action, and have no retention policy yet. HSTS is never inferred from forwarded headers. The dependency scan covers the installed default/dev environment, not the optional sentence-transformer evaluation extra. G2 remains closed.
+
+**Affects:** `src/agm/api.py`, `src/agm/cli.py`, `src/agm/hub_state.py`, `eval/rest_concurrent_benchmark.py`, REST and hub-state tests, `ui/package.json` (Vitest/jsdom security updates), `.github/workflows/security-audit.yml`, API documentation.
 
 ---
 

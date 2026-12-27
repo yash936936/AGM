@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import tempfile
 from pathlib import Path
 
@@ -110,8 +111,12 @@ def _serve_api(args: argparse.Namespace) -> int:
             "No API keys are configured. Copy examples/agm.keys.example.json to agm.keys.json, "
             "replace the sample values with long random keys, and retry."
         )
+    try:
+        rate_limit_requests = int(os.environ.get("AGM_API_RATE_LIMIT_REQUESTS", "120"))
+    except ValueError as exc:
+        raise SystemExit("AGM_API_RATE_LIMIT_REQUESTS must be a positive integer.") from exc
     uvicorn.run(
-        create_app(db_path=args.db, key_registry=registry),
+        create_app(db_path=args.db, key_registry=registry, rate_limit_requests=rate_limit_requests),
         host=args.host,
         port=args.port,
         log_level="info",

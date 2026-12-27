@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import json
+import sqlite3
 
 import pytest
 
 from agm import Ctx, MemoryStore
 from agm.hub_state import (
     close_session, create_connection, create_session, delete_connection,
-    list_connections, list_sessions, test_connection as probe_connection,
+    list_admin_audit, list_connections, list_sessions, test_connection as probe_connection,
 )
 
 
@@ -156,3 +157,75 @@ def test_connection_diagnostic_timeout_must_be_finite_and_positive(tmp_path, tim
             probe_connection(
                 store.conn, _ctx(), str(created["id"]), timeout=timeout,
             )
+
+
+
+def test_connection_admin_actions_are_audited_and_scoped(tmp_path):
+    with MemoryStore(str(tmp_path / "hub-admin-audit.db")) as store:
+        owner = _ctx()
+        foreign_tenant = _ctx(tenant="tenant-b")
+        foreign_project = _ctx(project="project-b")
+        created = create_connection(
+            store.conn, owner, name="audit-target", endpoint="http://127.0.0.1:1",
+            scopes=["memory:read"],
+        )
+        tested = probe_connection(store.conn, owner, created["id"], timeout=0.1)
+        assert tested["ok"] is False
+        assert delete_connection(store.conn, owner, created["id"]) is True
+
+        records = list_admin_audit(store.conn, owner)
+        assert [row["action"] for row in records] == [
+            "connection.deleted", "connection.tested", "connection.created",
+        ]
+        assert all(row["target_id"] == created["id"] for row in records)
+        assert records[1]["metadata"]["ok"] is False
+        assert records[2]["metadata"] == {"name": "audit-target", "scopes": ["memory:read"]}
+        assert "endpoint" not in json.dumps(records).lower()
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            store.conn.execute("UPDATE agm_admin_audit SET action = 'tampered' WHERE id = ?", (records[0]["id"],))
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            store.conn.execute("DELETE FROM agm_admin_audit WHERE id = ?", (records[0]["id"],))
+        assert list_admin_audit(store.conn, foreign_tenant) == []
+        assert list_admin_audit(store.conn, foreign_project) == []
+        for invalid in (0, -1, 201, True, 1.5, "2"):
+            with pytest.raises(ValueError, match="limit"):
+                list_admin_audit(store.conn, owner, limit=invalid)
+
+
+
+def test_connection_names_are_sanitized_before_storage_and_audit(tmp_path):
+    with MemoryStore(str(tmp_path / "hub-connection-name-redaction.db")) as store:
+        created = create_connection(
+            store.conn, _ctx(), name="agent api_key=supersecretvalue",
+            endpoint="http://127.0.0.1:8765",
+        )
+        assert "supersecretvalue" not in created["name"]
+        assert "[REDACTED]" in created["name"]
+        stored = list_connections(store.conn, _ctx())[0]
+        audit = list_admin_audit(store.conn, _ctx())[0]
+        assert stored["name"] == created["name"]
+        assert audit["metadata"]["name"] == created["name"]
+        assert "supersecretvalue" not in json.dumps(audit)
+
+
+def test_delete_rolls_back_when_audit_append_fails(tmp_path):
+    with MemoryStore(str(tmp_path / "hub-connection-delete-rollback.db")) as store:
+        created = create_connection(
+            store.conn, _ctx(), name="rollback-agent",
+            endpoint="http://127.0.0.1:8765",
+        )
+        store.conn.execute(
+            """CREATE TRIGGER fail_deleted_audit
+               BEFORE INSERT ON agm_admin_audit
+               WHEN NEW.action = 'connection.deleted'
+               BEGIN SELECT RAISE(ABORT, 'simulated audit write failure'); END"""
+        )
+        store.conn.commit()
+
+        with pytest.raises(sqlite3.IntegrityError, match="simulated audit write failure"):
+            delete_connection(store.conn, _ctx(), created["id"])
+
+        assert store.conn.in_transaction is False
+        assert list_connections(store.conn, _ctx())[0]["id"] == created["id"]
+        records = list_admin_audit(store.conn, _ctx())
+        assert [row["action"] for row in records] == ["connection.created"]

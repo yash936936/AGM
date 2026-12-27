@@ -6,6 +6,8 @@ run through the CLI to bind a host with an explicit loopback check.
 from __future__ import annotations
 
 import logging
+import math
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from dataclasses import asdict
@@ -20,7 +22,7 @@ from .active_memory_turn import begin_active_memory_turn, review_active_memory_p
 from .config import KeyIdentity, KeyRegistry, ReloadingKeyRegistry, database_path, ensure_loopback_host, load_key_registry
 from .models import Ctx, Readback, RetrieveResult, TaskState, WriteItem, WriteResult
 from .store import MemoryStore
-from .hub_state import (close_session, create_connection, create_session, delete_connection, list_connections, list_sessions, test_connection)
+from .hub_state import (close_session, create_connection, create_session, delete_connection, list_admin_audit, list_connections, list_sessions, test_connection)
 
 _LOG = logging.getLogger(__name__)
 
@@ -120,8 +122,16 @@ def create_app(
     key_registry: KeyRegistry | ReloadingKeyRegistry | None = None,
     store: MemoryStore | None = None,
     store_factory: Callable[[], MemoryStore] | None = None,
+    rate_limit_requests: int = 120,
+    rate_limit_window_seconds: float = 60.0,
 ) -> FastAPI:
     """App factory used by the CLI and isolated API tests."""
+    if isinstance(rate_limit_requests, bool) or not isinstance(rate_limit_requests, int) or rate_limit_requests < 1:
+        raise ValueError("rate_limit_requests must be a positive integer")
+    if (isinstance(rate_limit_window_seconds, bool) or
+            not isinstance(rate_limit_window_seconds, (int, float)) or
+            not math.isfinite(rate_limit_window_seconds) or rate_limit_window_seconds <= 0):
+        raise ValueError("rate_limit_window_seconds must be finite and positive")
     registry = key_registry or load_key_registry(keys_file)
     db_target = database_path(db_path)
     injected_store = store is not None
@@ -160,6 +170,56 @@ def create_app(
             from fastapi.responses import JSONResponse
             return JSONResponse({"detail": "Chunked request bodies are not accepted; send Content-Length."}, status_code=411)
         return await call_next(request)
+
+    # Per-process, per-client fixed-window limit. The service is loopback-only;
+    # forwarded IP headers are deliberately ignored because callers can spoof them.
+    rate_buckets: dict[str, tuple[float, int]] = {}
+
+    @app.middleware("http")
+    async def api_security_headers_and_rate_limit(request: Request, call_next):
+        response = None
+        if request.url.path != "/healthz":
+            client_host = request.client.host if request.client is not None else "unknown"
+            now = time.monotonic()
+            started, count = rate_buckets.get(client_host, (now, 0))
+            if now - started >= rate_limit_window_seconds:
+                started, count = now, 0
+            if count >= rate_limit_requests:
+                from fastapi.responses import JSONResponse
+                response = JSONResponse(
+                    {"detail": "Rate limit exceeded. Try again later."},
+                    status_code=429,
+                    headers={"Retry-After": str(max(1, math.ceil(rate_limit_window_seconds - (now - started))))},
+                )
+            else:
+                rate_buckets[client_host] = (started, count + 1)
+            if len(rate_buckets) > 4096:
+                expired = [host for host, (window_start, _) in rate_buckets.items()
+                           if now - window_start >= rate_limit_window_seconds]
+                for host in expired:
+                    rate_buckets.pop(host, None)
+                while len(rate_buckets) > 4096:
+                    rate_buckets.pop(next(iter(rate_buckets)))
+        if response is None:
+            try:
+                response = await call_next(request)
+            except Exception:
+                # Starlette's outer ServerErrorMiddleware would otherwise create
+                # the 500 response after this middleware has unwound, bypassing
+                # these headers. Return a generic response here instead.
+                _LOG.exception("Unhandled AGM API error")
+                from fastapi.responses import JSONResponse
+                response = JSONResponse({"detail": "AGM request failed."}, status_code=500)
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "no-referrer"
+        response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
+        response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
+        response.headers["Cache-Control"] = "no-store"
+        response.headers["Pragma"] = "no-cache"
+        if request.url.scheme == "https":
+            response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
+        return response
 
     api_key_header = APIKeyHeader(name="X-API-Key", auto_error=False, scheme_name="AGMApiKey")
 
@@ -365,6 +425,17 @@ def create_app(
             value = request_store(request).handoff_readback(identity.ctx, packet_id, payload.readback)
             return value.model_dump(mode="json")
         except (ValueError, KeyError, NotImplementedError) as exc:
+            raise api_error(exc) from exc
+
+    @app.get("/v1/admin/audit", tags=["admin"])
+    async def admin_audit(
+        request: Request,
+        limit: int = 50,
+        identity: KeyIdentity = Depends(require_scope("admin")),
+    ) -> list[dict[str, Any]]:
+        try:
+            return list_admin_audit(request_store(request).conn, identity.ctx, limit=limit)
+        except ValueError as exc:
             raise api_error(exc) from exc
 
     @app.post("/v1/admin/revoke", tags=["admin"])
