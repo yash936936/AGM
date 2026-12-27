@@ -230,7 +230,7 @@ function App() {
           ) : (
             <DashboardModules key={identityEpoch} page={page as "Active memory" | "Sessions" | "Event timeline" | "Connections" | "Graph explorer"} baseUrl={baseUrl} apiKey={apiKey} />
           )}
-          <footer className="footer"><span>AGM · Adaptive Graph Memory</span><span>Local-first · Loopback only</span></footer>
+          <footer className="footer"><span>AGM · Adaptive Graph Memory</span><span>Memory stays in your AGM instance.</span><span>Local-first · Loopback only</span></footer>
         </div>
       </main>
     </div>
