@@ -12,7 +12,7 @@
 
 ## D-063 — Apply restrictive response headers to the static dashboard — 2026-12-28
 
-**Decision:** Configure the static dashboard host to send CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy and HSTS. Restrict scripts and resources to the dashboard origin; allow API connections only to same-origin or loopback HTTP hosts. Keep HSTS on the hosted HTTPS frontend only.
+**Decision:** Configure the static dashboard host to send CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy and HSTS. Restrict scripts and resources to the dashboard origin; allow API connections only to same-origin or loopback HTTP hosts. Keep HSTS on the hosted HTTPS frontend only. Disable production source maps explicitly in Vite.
 
 **Why:** The dashboard handles an API key in page memory and displays private memory data. Browser policy should reduce script injection, framing, referrer leakage and accidental access to device capabilities.
 
