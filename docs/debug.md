@@ -4,7 +4,7 @@
 
 **Found:** The Overview still rendered a decorative graph hero, four static status cards, a second status heading, and a duplicate navigation shortcut panel. The top bar also displayed a hard-coded profile initial. The previous theme-only PR had not removed these elements.
 
-**Fixed in ui/minimal-product-surface:** Replace the Overview with one short AGM memory description, the actual local API connection form and its live reachability result. Remove the hero illustration, status-card grid, duplicate shortcuts, decorative navigation glyphs and hard-coded profile initial. Preserve real route navigation, the local-first privacy note and connection controls.
+**Fixed in ui/minimal-product-surface:** Replace the Overview with one short AGM memory description, the actual local API connection form and its live reachability result. Remove the hero illustration, status-card grid, duplicate shortcuts, decorative navigation glyphs, placeholder workspace switch, LAB badge, preview-version label and hard-coded profile initial. Preserve real route navigation, the local-first privacy note and connection controls.
 
 **Verification:** Playwright coverage added for the single-subject Overview and 320px overflow. Exact-head GitHub Actions pending; local commands not run.
 
