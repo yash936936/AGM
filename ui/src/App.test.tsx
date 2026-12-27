@@ -136,7 +136,7 @@ describe("dashboard identity lifecycle", () => {
     fireEvent.change(screen.getByLabelText(/API key/i), { target: { value: "tenant-key" } });
     fireEvent.click(screen.getAllByRole("button", { name: /Memory explorer/ })[0]);
     fireEvent.change(screen.getByLabelText("ENTITY", { selector: "#history-entity" }), { target: { value: "Atlas" } });
-    fireEvent.change(screen.getByLabelText(/ATTRIBUTE/), { target: { value: "deadline" } });
+    fireEvent.change(screen.getByLabelText(/ATTRIBUTE/, { selector: "#history-attribute" }), { target: { value: "deadline" } });
     fireEvent.click(screen.getByRole("button", { name: /Load history/ }));
 
     await waitFor(() => expect(screen.getByText("Atlas deadline is Friday.")).toBeTruthy());
