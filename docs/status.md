@@ -1,3 +1,15 @@
+## 2026-12-28 — Fix PR #74 design-token review finding
+
+**Did:** addressed Codex's P1 finding on the Overview styles. The Overview heading/body now use exported type, leading and weight tokens; spacing uses exported spacing tokens. No new design token or dependency was added. Added D-066 and DBG-021.
+
+**Review:** resolved the only inline review thread on PR #74. Previous exact-head run #1083 passed ui-build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. The correction commit is b5b9c5a; those checks predate it, so the corrected head remains unverified until its own CI run passes. Local npm, Vitest and Playwright commands are NOT RUN.
+
+**Security scope:** this commit changes CSS only. API rate limiting, API response security headers, full connection-administration audit coverage, dependency vulnerability audit and independent security review remain open. G2 stays closed.
+
+**Next:** verify exact-head CI for b5b9c5a before merging PR #74. Continue the remaining executable security controls in separate scoped changes.
+
+---
+
 ## 2026-12-28 — Merge retrieval optimization and simplify the Overview
 
 **PR #73 merged:** squash commit 4b41bac. Exact-head run #1077 passed the retrieval benchmark, all eight Ubuntu/Windows Python 3.11–3.14 jobs and ui-build. Codex reviewed exact head f85dc8d and reported no major issues. The change adds scope-first SQLite indexes and restricts alias reads to eligible tenant/project candidates. No REST, ranking, persistence or ANN contract changed.
