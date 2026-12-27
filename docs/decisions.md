@@ -1,3 +1,15 @@
+## D-064 — Use an accessible mobile menu and page-specific titles — 2026-12-28
+
+**Decision:** At mobile widths, replace the fixed icon rail with an accessible menu button that reveals the existing navigation and closes after selection. Make the AGM mark a button to return to Overview, expose the navigation with an accessible name and expanded state, and set the document title to the current page name followed by AGM.
+
+**Why:** The compact icon rail hid page labels and did not provide a discoverable menu. A page-specific title improves orientation in browser tabs and assistive technology.
+
+**Limits:** Keep the same routes and server-side authorization. The menu is presentation only; it does not hide or grant admin scopes. Do not add browser persistence, cookies, analytics or remote navigation.
+
+**Affects:** ui/src/App.tsx, ui/src/xai-theme.css and ui/e2e/dashboard.spec.ts.
+
+---
+
 ## D-063 — Apply restrictive response headers to the static dashboard — 2026-12-28
 
 **Decision:** Configure the static dashboard host to send CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy, Cross-Origin-Opener-Policy and HSTS. Restrict scripts and resources to the dashboard origin; allow API connections only to same-origin or loopback HTTP hosts. Keep HSTS on the hosted HTTPS frontend only.
