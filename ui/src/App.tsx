@@ -18,6 +18,7 @@ const navigation: { label: Page; icon: string; group: string }[] = [
 
 function App() {
   const [page, setPage] = useState<Page>("Overview");
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [baseUrl, setBaseUrl] = useState(() => window.location.origin);
   const [apiKey, setApiKey] = useState("");
   const [health, setHealth] = useState<ApiHealth | null>(null);
@@ -144,22 +145,27 @@ function App() {
     }
   };
 
+  useEffect(() => { document.title = `${page} | AGM`; }, [page]);
+
+  const navigate = (nextPage: Page) => { setPage(nextPage); setMobileMenuOpen(false); };
+
   const groups = ["Workspace", "Operations", "Administration"];
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark">A</div>
-          <div><strong>AGM</strong><span>ADAPTIVE GRAPH MEMORY</span></div>
-        </div>
+      <aside className={mobileMenuOpen ? "sidebar mobile-open" : "sidebar"}>
+        <button className="brand" type="button" aria-label="AGM overview" onClick={() => navigate("Overview")}>
+          <span className="brand-mark">A</span>
+          <span className="brand-copy"><strong>AGM</strong><span>ADAPTIVE GRAPH MEMORY</span></span>
+        </button>
+        <button className="mobile-menu-toggle" type="button" aria-expanded={mobileMenuOpen} aria-controls="primary-navigation" onClick={() => setMobileMenuOpen(open => !open)}>{mobileMenuOpen ? "Close" : "Menu"}</button>
         <div className="workspace-switch"><span className="workspace-dot" /> Local workspace <span className="chevron">⌄</span></div>
-        <nav>
+        <nav id="primary-navigation" aria-label="Primary navigation">
           {groups.map(group => (
             <div className="nav-group" key={group}>
               <div className="nav-heading">{group}</div>
               {navigation.filter(item => item.group === group).map(item => (
-                <button key={item.label} className={page === item.label ? "nav-item active" : "nav-item"} onClick={() => setPage(item.label)}>
+                <button key={item.label} className={page === item.label ? "nav-item active" : "nav-item"} onClick={() => navigate(item.label)}>
                   <span className="nav-icon">{item.icon}</span>{item.label}
                   {item.label === "Retrieval lab" && <span className="nav-badge">LAB</span>}
                 </button>
@@ -175,7 +181,7 @@ function App() {
 
       <main className="main-area">
         <header className="topbar">
-          <div className="breadcrumbs"><span>Workspace</span><b>/</b><strong>{page}</strong></div>
+          <div className="breadcrumbs"><button className="breadcrumb-link" onClick={() => navigate("Overview")}>Workspace</button><b>/</b><strong>{page}</strong></div>
           <div className="top-actions">
             <div className={health ? "connection-pill online" : "connection-pill offline"}><span />{health ? "API reachable" : "API unavailable"}</div>
             <button className="icon-button" title="Refresh API status" onClick={() => void connect()}>↻</button>
@@ -230,7 +236,7 @@ function App() {
           ) : (
             <DashboardModules key={identityEpoch} page={page as "Active memory" | "Sessions" | "Event timeline" | "Connections" | "Graph explorer"} baseUrl={baseUrl} apiKey={apiKey} />
           )}
-          <footer className="footer"><span>AGM · Adaptive Graph Memory</span><span>Memory stays in your AGM instance.</span><span>Local-first · Loopback only</span></footer>
+          <footer className="footer"><span>© {new Date().getFullYear()} AGM</span><span>Memory stays in your AGM instance.</span><span>Local-first · Loopback only</span></footer>
         </div>
       </main>
     </div>
