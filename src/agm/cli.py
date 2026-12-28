@@ -197,6 +197,8 @@ def main(argv: list[str] | None = None) -> int:
     api.add_argument("--host", default="127.0.0.1", help="loopback bind address; remote binds are disabled")
     api.add_argument("--port", type=int, default=8765)
 
+    subparsers.add_parser("serve-mcp", help="run the MCP stdio wrapper over a running AGM API (needs the mcp extra)")
+
     from .cli_client import add_client_commands
     add_client_commands(subparsers)
 
@@ -241,6 +243,17 @@ def main(argv: list[str] | None = None) -> int:
         return _bootstrap_owner(args)
     if args.command == "serve-api":
         return _serve_api(args)
+    if args.command == "serve-mcp":
+        try:
+            from .mcp_server import main as serve_mcp
+        except ImportError as exc:
+            raise SystemExit('MCP support is not installed. Run: pip install -e ".[mcp]"') from exc
+        from .client import AgmError
+        try:
+            serve_mcp()
+        except AgmError as exc:
+            raise SystemExit(str(exc)) from exc
+        return 0
     if args.command == "doctor":
         return _doctor(args)
     if args.command == "hash-keys":

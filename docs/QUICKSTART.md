@@ -72,3 +72,14 @@ Use the REST API directly (`/docs` on the running server shows the OpenAPI schem
 ### Temporary private test through a tunnel (at your own risk)
 
 A tunnel (for example Cloudflare Tunnel or ngrok) connects to `127.0.0.1`, so the bind guard is not bypassed, but your memory API becomes reachable from the internet through a third party. Only do this with throwaway data, a `--read-only` key made for the test, and remove the key (or delete the file) afterwards. There are no rate limits or audit logs yet, and the tunnel provider can see the traffic. Do not use real personal or client data.
+
+## Use AGM through MCP
+
+With `serve-api` running:
+
+```
+pip install -e ".[mcp]"
+claude mcp add agm --env AGM_API_KEY=<agent key> -- python -m agm serve-mcp
+```
+
+Use the Python that has AGM installed, and an agent key from `agm connect`, not the owner key. The key is saved in your MCP client's config file.
