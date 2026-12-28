@@ -283,7 +283,8 @@ def _has_unresolved_identifier(query: str) -> bool:
     This deliberately handles structured hyphenated identifiers only. Arbitrary natural-language
     names still rely on the ordinary evidence threshold; no general-purpose NER is implied.
     """
-    return bool(re.search(r"(?<![\w-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])", query.casefold()))
+    target = r"\b(?:is|are|owns?|owner of|about|for|of|on|from|at|with)\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)+)\b"
+    return bool(re.search(target, query.casefold()))
 
 
 def _query_relation_intent(query: str) -> bool:
