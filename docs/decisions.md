@@ -1,3 +1,15 @@
+## D-069 — Keep a versioned synthetic memory dataset separate from acceptance fixtures
+
+**Decision:** Add a small, fully fictional seed-memory corpus plus separate validation and held-out test case files. Validate seed rows against the frozen `Ctx` and `WriteItem` models and evaluation cases against the existing JSONL evaluator schema. Keep the existing 10-case acceptance suite unchanged.
+
+**Why:** Contributors need repeatable examples for seeding AGM and testing recall, relevance, abstention, temporal correction, deletion, revocation, expiry, pinned retention and tenant isolation without using private histories.
+
+**Limits:** The `training` split seeds AGM; it does not train model weights. All results remain synthetic diagnostics and cannot support or refute H1–H7 or close the real-history acceptance gate. Real histories remain local and gitignored.
+
+**Affects:** `examples/synthetic_memory_v1/`, `examples/seed_synthetic_memory.py`, dataset schema tests and evaluation documentation.
+
+---
+
 ## D-068 — Sanitize connection labels and make audited deletion atomic — 2026-12-28
 
 **Decision:** Run connection names through the core `sanitize_value` guard before storage or audit metadata. Wrap the scoped connection delete, its audit append and commit in one rollback-on-error transaction.
