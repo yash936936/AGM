@@ -269,6 +269,32 @@ def test_graph_does_not_follow_superseded_dependency_edges(store, ctx):
     assert not any(item.attribute == "owner" and item.value == "old-team" for item in result.items)
 
 
+
+
+def test_unknown_hyphenated_entity_identifier_abstains_in_graph(store, ctx):
+    store.write(ctx, WriteItem(
+        kind="fact", entity="known-gateway", attribute="owner", value="platform-core",
+        text="known-gateway is owned by platform-core.",
+    ))
+
+    result = store.retrieve(ctx, "Who owns unknown-gateway?", k=5, expand=True)
+
+    assert result.abstain is True
+    assert result.items == []
+    assert "identifier" in (result.abstain_reason or "")
+
+
+def test_known_hyphenated_entity_identifier_still_retrieves(store, ctx):
+    store.write(ctx, WriteItem(
+        kind="fact", entity="known-gateway", attribute="owner", value="platform-core",
+        text="known-gateway is owned by platform-core.",
+    ))
+
+    result = store.retrieve(ctx, "Who owns known-gateway?", k=5, expand=True)
+
+    assert result.abstain is False
+    assert any(item.entity == "known-gateway" and item.value == "platform-core" for item in result.items)
+
 def test_unresolved_catalogued_numeric_entity_id_abstains_in_flat_and_graph(store, ctx):
     store.write(ctx, WriteItem(
         kind="fact", entity="svc-12", attribute="owner", value="team-12",
