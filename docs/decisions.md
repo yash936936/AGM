@@ -1,3 +1,15 @@
+## D-069 — Re-add MCP as a thin wrapper over REST (supersedes D-042) — 2026-12-28
+
+**Decision:** Owner overrides D-042. Add `src/agm/mcp_server.py` (stdio) and `agm serve-mcp`, behind the optional `mcp` extra. It calls only `AgmClient`; storage, scopes, trust and guard stay in the REST server. Tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, `handoff_resume`. No delete tool and no supersede tool.
+
+**Why:** Agents get native tool calls without a second core adapter, which was D-042's cost. Corrections go through the write path because `supersede` currently skips the trust-gap check.
+
+**Limits:** stdio only, loopback REST by default. Not yet accepted in a real MCP host. REST and library contracts are unchanged.
+
+**Affects:** `mcp_server.py`, `cli.py`, `pyproject.toml`, `tests/test_mcp_server.py`, docs.
+
+---
+
 ## D-068 — Sanitize connection labels and make audited deletion atomic — 2026-12-28
 
 **Decision:** Run connection names through the core `sanitize_value` guard before storage or audit metadata. Wrap the scoped connection delete, its audit append and commit in one rollback-on-error transaction.
@@ -279,6 +291,8 @@
 **Affects:** `client.py`, `agent_keys.py`, `cli_client.py`, `cli.py`, `__init__.py` (version 0.7.0), `tests/test_client.py`, docs. No new dependency.
 
 ## D-042 — Remove MCP adapter; REST + library are the only integration surfaces — 2026-11-02
+
+**Status:** Superseded by D-069.
 
 **Decision:** Delete `src/agm/mcp_server.py`, the `serve-mcp` CLI command, `runtime_identity_from_env`, the `mcp` dependency, MCP tests/examples and the MCP CI step. REST (`api.py`) and the Python library are the supported surfaces. Agents that cannot call HTTP directly use the REST client / CLI wrappers on the roadmap.
 
