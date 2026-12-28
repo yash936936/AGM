@@ -14,7 +14,7 @@
 
 **`tests/`**: pytest suite, one file per area (names in the other guides). CI runs it on Ubuntu and Windows, Python 3.11–3.13, plus hygiene, `git diff --check`, the REST smoke client and the package check.
 
-**`examples/`**: clients and sample data, including `rest_smoke_client.py` (also run in CI), `chatgpt_actions.md`, `curl.md`.
+**`examples/`**: clients and sample data, including `rest_smoke_client.py` (also run in CI), `chatgpt_actions.md`, `curl.md`, and the versioned synthetic seed/validation/test fixtures in `synthetic_memory_v1/`. Run `seed_synthetic_memory.py` only against a disposable database. The fixture schema checks live in `tests/test_synthetic_memory_dataset.py`.
 
 **Easy to break:** committing real case data (`eval/real/` is gitignored), tuning to the held-out set, reporting only the cases graph wins.
 
