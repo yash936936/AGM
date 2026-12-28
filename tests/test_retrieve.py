@@ -271,6 +271,24 @@ def test_graph_does_not_follow_superseded_dependency_edges(store, ctx):
 
 
 
+
+@pytest.mark.parametrize("expand", (False, True))
+def test_runtime_written_in_paraphrase_uses_runtime_answer_slot(store, ctx, expand):
+    store.write(ctx, WriteItem(
+        kind="fact", entity="known-gateway", attribute="runtime", value="python-3.12",
+        text="known-gateway is built with python-3.12.",
+    ))
+
+    result = store.retrieve(ctx, "What is known-gateway written in?", k=5, expand=expand)
+
+    assert result.abstain is False
+    assert any(
+        item.entity == "known-gateway" and item.attribute == "runtime" and item.value == "python-3.12"
+        for item in result.items
+    )
+
+
+
 def test_unknown_hyphenated_entity_identifier_abstains_in_graph(store, ctx):
     store.write(ctx, WriteItem(
         kind="fact", entity="known-gateway", attribute="owner", value="platform-core",
