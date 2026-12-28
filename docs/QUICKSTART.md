@@ -83,3 +83,7 @@ claude mcp add agm --env AGM_API_KEY=<agent key> -- python -m agm serve-mcp
 ```
 
 Use the Python that has AGM installed, and an agent key from `agm connect`, not the owner key. The key is saved in your MCP client's config file.
+
+### Claude Desktop
+
+Set `AGM_API_KEY` to the agent key, then run `python -m agm mcp-config` and merge the output into `claude_desktop_config.json` (Settings, Developer, Edit Config). Restart Claude Desktop. `serve-api` must stay running. The output contains the key, so don't share it.

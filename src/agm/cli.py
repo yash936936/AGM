@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import argparse
+import sys
 import os
 import tempfile
 from pathlib import Path
@@ -199,6 +200,9 @@ def main(argv: list[str] | None = None) -> int:
 
     subparsers.add_parser("serve-mcp", help="run the MCP stdio wrapper over a running AGM API (needs the mcp extra)")
 
+    mcp_config = subparsers.add_parser("mcp-config", help="print the MCP client config for this Python and AGM_API_KEY")
+    mcp_config.add_argument("--base-url", default="http://127.0.0.1:8765")
+
     from .cli_client import add_client_commands
     add_client_commands(subparsers)
 
@@ -243,6 +247,17 @@ def main(argv: list[str] | None = None) -> int:
         return _bootstrap_owner(args)
     if args.command == "serve-api":
         return _serve_api(args)
+    if args.command == "mcp-config":
+        import json
+        import os
+        key = os.environ.get("AGM_API_KEY")
+        if not key:
+            raise SystemExit("Set AGM_API_KEY to an agent key (from 'agm connect') first.")
+        print(json.dumps({"mcpServers": {"agm": {
+            "command": sys.executable, "args": ["-m", "agm", "serve-mcp"],
+            "env": {"AGM_API_KEY": key, "AGM_BASE_URL": args.base_url},
+        }}}, indent=2))
+        return 0
     if args.command == "serve-mcp":
         try:
             from .mcp_server import main as serve_mcp

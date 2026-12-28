@@ -118,6 +118,13 @@ def build_server(client: AgmClient) -> MCPServer:
         result = client.handoff_resume(packet_id, target_model, max(1, min(token_budget, 16000)))
         return str(result.get("context", result))
 
+    @server.tool()
+    @_explain
+    def memory_status() -> str:
+        """Check that the AGM server is reachable. Use this first when another tool fails."""
+        client.health()
+        return f"AGM is reachable at {client.base_url}."
+
     return server
 
 

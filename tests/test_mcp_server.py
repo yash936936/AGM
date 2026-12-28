@@ -1,4 +1,5 @@
 import asyncio
+import json
 import os
 import socket
 import subprocess
@@ -50,7 +51,8 @@ def test_exposes_no_destructive_tools(api):
         async with Client(build_server(api)) as mcp:
             return {t.name for t in (await mcp.list_tools()).tools}
     assert asyncio.run(run()) == {
-        "memory_recall", "memory_remember", "memory_history", "handoff_save", "handoff_resume"}
+        "memory_recall", "memory_remember", "memory_history", "memory_status",
+        "handoff_save", "handoff_resume"}
 
 
 def test_remember_correct_recall_history(api):
@@ -91,4 +93,13 @@ def test_stdio_server_starts_from_cli(api):
             env={**os.environ, "AGM_API_KEY": api._api_key, "AGM_BASE_URL": api.base_url})
         async with Client(stdio_client(params)) as mcp:
             return len((await mcp.list_tools()).tools)
-    assert asyncio.run(run()) == 5
+    assert asyncio.run(run()) == 6
+
+
+def test_status_and_printed_config(api):
+    assert "reachable" in _call(api, "memory_status", {})[1]
+    out = subprocess.run(
+        [sys.executable, "-m", "agm", "mcp-config", "--base-url", api.base_url],
+        env={**os.environ, "AGM_API_KEY": api._api_key}, capture_output=True, text=True, check=True).stdout
+    server = json.loads(out)["mcpServers"]["agm"]
+    assert server["command"] == sys.executable and server["args"][-1] == "serve-mcp"
