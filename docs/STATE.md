@@ -6,6 +6,13 @@ Last updated 2026-12-28. Entry point: context.md.
 
 AGM remains a v0.7.x local-only prototype. Main includes PRs #70–#75; PR #75 is squash commit `77ecba1`. Vercel hosts only the static UI and cannot reach the loopback-only API.
 
+## Synthetic memory fixtures
+
+- Added `examples/synthetic_memory_v1/`: 30 seed memories, 8 validation cases and 16 held-out synthetic test cases. The cases cover all eight scenarios accepted by the existing evaluator.
+- `examples/seed_synthetic_memory.py` validates the seed rows against AGM's public models and writes them through `MemoryStore` to a caller-selected SQLite database.
+- Added schema regression tests for the seed corpus and both evaluation splits. The original 10-case acceptance benchmark remains unchanged.
+- These are development fixtures only. They do not train model weights, provide real-history evidence or close G1.
+
 ## Dashboard
 
 - PR #74 merged. Overview is reduced to the AGM memory subject, real local API connection form and live reachability result; routes and responsive navigation remain.
