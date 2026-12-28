@@ -1,6 +1,7 @@
 """Graph-aware Phase 2 retrieval built on the Phase 1 flat seed baseline."""
 from __future__ import annotations
 
+
 import logging
 import re
 import sqlite3
@@ -266,8 +267,8 @@ def _query_attribute_intent(query: str) -> str | None:
     patterns = (
         ("owner", r"\b(owner|owns|owned|ownership|responsible|responsibility|accountable|maintains?|handles?)\b|\b(in charge of|looks after|takes care of)\b"),
         ("runtime", r"\b(runtime|runs|running|execute|executes|language|stack|implemented|written|programmed|coded)\b"),
-        ("location", r"\b(location|located|where)\b"),
         ("region", r"\b(region|hosted|datacenter|data center)\b"),
+        ("location", r"\b(location|located|where)\b"),
         ("oncall", r"\b(on[- ]call|paged|pager|escalate|escalation|incident contact)\b"),
         ("environment", r"\b(environment|deployment|configured)\b"),
     )
@@ -277,14 +278,42 @@ def _query_attribute_intent(query: str) -> str | None:
     return None
 
 
-def _has_unresolved_identifier(query: str) -> bool:
-    """Detect an identifier-shaped query target absent from the eligible entity catalogue.
+def _known_names(conn, ctx: Ctx) -> list[str]:
+    """Entity names and aliases that have at least one memory in this tenant and project."""
+    rows = conn.execute(
+        """SELECT e.canonical FROM entities e JOIN nodes n ON n.entity_id = e.id
+           WHERE n.tenant = ? AND n.project = ?
+           UNION SELECT ea.alias FROM entity_aliases ea JOIN nodes n ON n.entity_id = ea.entity_id
+           WHERE n.tenant = ? AND n.project = ?""",
+        (ctx.tenant_id, ctx.project, ctx.tenant_id, ctx.project),
+    ).fetchall()
+    return [str(r[0]) for r in rows]
 
-    This deliberately handles structured hyphenated identifiers only. Arbitrary natural-language
-    names still rely on the ordinary evidence threshold; no general-purpose NER is implied.
+
+_IDENTIFIER_RE = re.compile(r"(?<![\w-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\w-])")
+
+
+def _has_unknown_sibling_identifier(query: str, known_names: list[str]) -> bool:
+    """True when the query names something shaped like this scope's entities but absent from them.
+
+    A hyphenated token counts only if a known name has the same number of segments
+    and shares its first or last one, so ordinary words such as "follow-up" or
+    "end-to-end" rarely trigger it. A new name sharing neither is not detected.
     """
-    target = r"\b(?:is|are|owns?|owner of|about|for|of|on|from|at|with)\s+([a-z][a-z0-9]*(?:-[a-z0-9]+)+)\b"
-    return bool(re.search(target, query.casefold()))
+    known = {name.casefold() for name in known_names}
+    shapes: set[tuple[int, str, str]] = set()
+    for name in known:
+        if _IDENTIFIER_RE.fullmatch(name):
+            parts = name.split("-")
+            shapes.add((len(parts), "first", parts[0]))
+            shapes.add((len(parts), "last", parts[-1]))
+    for token in _IDENTIFIER_RE.findall(query.casefold()):
+        parts = token.split("-")
+        if token not in known and (
+            (len(parts), "first", parts[0]) in shapes or (len(parts), "last", parts[-1]) in shapes
+        ):
+            return True
+    return False
 
 
 def _query_relation_intent(query: str) -> bool:
@@ -524,7 +553,7 @@ def graph_retrieve(
     mentioned_ids = _mentioned_entity_ids(store.conn, ctx, query, rows)
     # If no eligible entity was named but the query contains a structured identifier,
     # do not answer from an unrelated memory that merely shares generic query words.
-    if entity is None and not mentioned_ids and _has_unresolved_identifier(query):
+    if entity is None and not mentioned_ids and _has_unknown_sibling_identifier(query, _known_names(store.conn, ctx)):
         return RetrieveResult(
             items=[],
             route=RetrieveRoute(seed_n=0, expanded_n=0, widened=False, expand_used=True),

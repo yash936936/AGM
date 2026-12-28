@@ -436,3 +436,26 @@ def test_retrieval_alias_features_are_scoped_to_eligible_tenant_entities(store, 
         # contribute. The other tenant's alias must not add lexical relevance.
         expected = 0.5 * max(0.0, cosine.get(node_id, 0.0))
         assert score == pytest.approx(expected)
+
+
+def test_ordinary_hyphenated_words_do_not_abstain(tmp_path):
+    from agm import Ctx, MemoryStore, WriteItem
+    ctx = Ctx(tenant_id="t", writer_id="o", tier="human_verified")
+    with MemoryStore(str(tmp_path / "h.db")) as store:
+        store.write(ctx, WriteItem(kind="episode", text="End-to-end tests run nightly"))
+        for name in ("amber-gateway", "cobalt-gateway"):
+            store.write(ctx, WriteItem(kind="fact", entity=name, attribute="owner", value="sam",
+                                       text=f"{name} is owned by sam"))
+        assert not store.retrieve(ctx, "when do end-to-end tests run").abstain
+        assert store.retrieve(ctx, "delta-gateway owner").abstain
+
+
+def test_hosted_question_answers_from_region(tmp_path):
+    from agm import Ctx, MemoryStore, WriteItem
+    ctx = Ctx(tenant_id="t", writer_id="o", tier="human_verified")
+    with MemoryStore(str(tmp_path / "r.db")) as store:
+        store.write(ctx, WriteItem(kind="fact", entity="amber-gateway", attribute="region",
+                                   value="ap-south-1", text="amber-gateway is deployed in ap-south-1"))
+        for expand in (True, False):
+            items = store.retrieve(ctx, "Where is amber-gateway hosted?", expand=expand).items
+            assert [i.value for i in items] == ["ap-south-1"]
