@@ -277,6 +277,15 @@ def _query_attribute_intent(query: str) -> str | None:
     return None
 
 
+def _has_unresolved_identifier(query: str) -> bool:
+    """Detect an identifier-shaped query target absent from the eligible entity catalogue.
+
+    This deliberately handles structured hyphenated identifiers only. Arbitrary natural-language
+    names still rely on the ordinary evidence threshold; no general-purpose NER is implied.
+    """
+    return bool(re.search(r"(?<![\\w-])[a-z][a-z0-9]*(?:-[a-z0-9]+)+(?![\\w-])", query.casefold()))
+
+
 def _query_relation_intent(query: str) -> bool:
     """Identify questions asking for an answer about a related entity."""
     return bool(re.search(
@@ -512,6 +521,16 @@ def graph_retrieve(
     seed_limit = min(10, max(1, k // 8))
     directed_relation_query = _query_relation_intent(query)
     mentioned_ids = _mentioned_entity_ids(store.conn, ctx, query, rows)
+    # If no eligible entity was named but the query contains a structured identifier,
+    # do not answer from an unrelated memory that merely shares generic query words.
+    if entity is None and not mentioned_ids and _has_unresolved_identifier(query):
+        return RetrieveResult(
+            items=[],
+            route=RetrieveRoute(seed_n=0, expanded_n=0, widened=False, expand_used=True),
+            abstain=True,
+            abstain_reason="The query names an identifier that is not present in the eligible entity catalogue.",
+            notice=_UNTRUSTED_NOTICE,
+        )
     target_entity_ids = set(mentioned_ids)
     if entity is not None:
         # `_eligible_rows` has already enforced the requested entity scope. Treat
