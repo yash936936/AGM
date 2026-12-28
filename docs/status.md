@@ -1,3 +1,23 @@
+## 2026-12-29 — Start Batch 0 cleanup reconciliation and Batch 1 final acceptance
+
+**Task ledger (run `docs/script.md`):**
+- B0-1 source-of-truth and repository baseline: **passed by inspection**. Read `context.md`, `AGENTS.md`, `docs/STATE.md`, `docs/status.md`, `docs/decisions.md`, `docs/ROADMAP.md`, `docs/BUILD-PLAN.md` and `docs/script.md`. Current main is `579a48662edbbe66ddb75c224b9096d5b9116411` (PR #77).
+- B0-2 merged cleanup and CI reconciliation: **passed by GitHub evidence**. Phase 0 cleanup PRs #62/#63 are merged; main includes the Python 3.14 matrix and the two former uncommitted test files. Main CI #1118 and security audit #24 both passed on exact main SHA `579a486`.
+- B0-3 old local working-copy retirement (R0.5): **blocked**. GitHub cannot verify or retire a local folder; owner must confirm the old copy is retired and contains no unique uncommitted work. Do not delete it based on remote inspection.
+- B0-4 release tag (R0.4): **deferred** until Batch 1 acceptance and package checks; no v0.7.x tag created.
+- B1-1 retrieval implementation and regression coverage: **passed by source/CI inspection**. R2.6f/c/d fixes, optional lazy sentence-transformer extra, BM25/vector/whole-log baselines and removal of the two xfail markers are present. Latest ordinary main CI #1118 is green, but this does not execute the opt-in paired benchmark.
+- B1-2 final paired base/head benchmark: **in progress**. This PR is intentionally labelled `retrieval-benchmark` to run the five-seed, 1,200-distractor paired benchmark against the final main head. Inspect the artifact and verify unanswerable correctness >= 0.80, single-fact recall loss <= 0.02 and leak constraints before acceptance.
+- B1-3 Batch 1 acceptance, v0.7.x tag and release checks: **pending** benchmark artifact and review. Do not infer acceptance from green ordinary CI.
+- B1-4 real-data/G1: **blocked** on owner freezing 20–40 de-identified, consented cases locally under private `eval/real/`; raw histories must not be uploaded or committed.
+
+**Baseline and verification:** main `579a486`; CI [#1118](https://github.com/yash936936/AGM/actions/runs/52374438879) passed; dependency audit [#24](https://github.com/yash936936/AGM/actions/runs/52374438955) passed. These runs are on the exact main SHA. Local tests are NOT RUN; this workflow uses GitHub Actions under `docs/script.md`.
+
+**Safety and scope:** no retrieval thresholds, public API, frozen contract, dependency, tenant boundary or loopback-only restriction changed. Synthetic benchmark evidence is diagnostic only under D-007 and cannot close G1.
+
+**Next:** inspect the labelled paired benchmark jobs and artifact; fix only evidence-backed in-scope defects, rerun exact-head CI/benchmark, then update current state and acceptance docs. R0.5 remains owner-blocked.
+ 
+---
+
 ## 2026-12-28 — Merge API security guardrails (PR #75)
 
 **Merged:** PR #75 squash-merged to main as `77ecba19a13bb9ad0eabfbd4690a9e145736ac47` (short `77ecba1`).
