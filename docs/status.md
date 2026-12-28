@@ -1,3 +1,15 @@
+## 2026-12-28 — Add synthetic memory dataset v1
+
+**Did:** Added a 30-record seed corpus, 8 validation cases and 16 held-out synthetic test cases under `examples/synthetic_memory_v1/`. Added a local seeder that writes validated `Ctx`/`WriteItem` records through `MemoryStore`, plus schema regression tests. The existing acceptance fixture was not changed. Recorded D-069.
+
+**Verification:** JSONL syntax, unique case IDs and scenario coverage were checked after reading the committed files back from the branch. Local pytest, the seed command and paired benchmark runner are NOT RUN in this session; the new regression tests require exact-head CI.
+
+**Limits:** This is a synthetic development dataset, not ML model training or real-history evidence. G1 and G2 remain open.
+
+**Next:** Review the PR and require the Python CI matrix to pass before merging.
+
+---
+
 ## 2026-12-28 — Merge API security guardrails (PR #75)
 
 **Merged:** PR #75 squash-merged to main as `77ecba19a13bb9ad0eabfbd4690a9e145736ac47` (short `77ecba1`).
