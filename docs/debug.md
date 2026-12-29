@@ -4,9 +4,9 @@
 
 **Root causes:** URL user-info credentials were not covered by the existing labelled-secret/token patterns. Revocation deleted a superseding writer's node without restoring its predecessor, and deleted independently corroborated source nodes despite the confirmation event. `WriteItem.valid_from` was a plain optional string and write paths did not parse it before persistence.
 
-**Fix:** Add URL user-info password redaction. Validate `valid_from` with the store's ISO-8601 parser on write and supersede. Record independently confirmed node IDs and eligible predecessor IDs in the immutable revoke event; apply these decisions both during the live mutation and view rebuild. Add direct regression tests for URL redaction, malformed dates, revocation restore and replay preservation.
+**Fix:** Add URL user-info password redaction. Validate `valid_from` with the store's ISO-8601 parser on write and supersede. Record independently confirmed node IDs and eligible predecessor IDs in the immutable revoke event; apply these decisions both during the live mutation and view rebuild. Expand the dependent closure before preserving confirmed sources, and ignore corroboration event IDs withdrawn by an earlier revocation. Add direct regression tests for URL redaction, malformed dates, revocation restore, replay preservation and withdrawn confirmations.
 
-**Verification:** New exact-head GitHub Actions run is pending after the implementation and regression tests. Local pytest NOT RUN under `docs/script.md`.
+**Verification:** Exact-head PR #83 run #1178 on `f41331c` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #42 passed. The retrieval benchmark was skipped. Local pytest NOT RUN under `docs/script.md`.
 
 ---
 
