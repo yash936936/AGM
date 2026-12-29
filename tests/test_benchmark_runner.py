@@ -190,7 +190,7 @@ def test_paired_benchmark_handles_multiple_seeded_memory_timestamps(tmp_path):
         },
     })
     path = tmp_path / "multiple-timestamps.jsonl"
-    path.write_text(json.dumps(case) + "\\n", encoding="utf-8")
+    path.write_text(json.dumps(case) + "\n", encoding="utf-8")
 
     report = run_benchmark(path)
     assert report["cases"] == 1
