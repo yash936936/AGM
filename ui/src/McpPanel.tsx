@@ -68,7 +68,7 @@ export default function McpPanel({ baseUrl, apiReachable }: Props) {
       </div>
 
       <section className="panel mcp-card">
-        <div className="panel-heading"><div><h3>Available MCP tools</h3><p>Five non-destructive tools exposed by the current adapter.</p></div><span className="status-tag neutral">D-069</span></div>
+        <div className="panel-heading"><div><h3>Available MCP tools</h3><p>Five tools exposed by the current adapter; no delete or explicit supersede operation.</p></div><span className="status-tag neutral">D-069</span></div>
         <div className="mcp-tool-list">
           {tools.map(([name, description]) => <article key={name}><code>{name}</code><p>{description}</p></article>)}
         </div>
