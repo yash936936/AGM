@@ -255,6 +255,8 @@ def create_app(
     def api_error(exc: Exception) -> HTTPException:
         if isinstance(exc, KeyError):
             return HTTPException(status_code=404, detail="Memory item not found or not active.")
+        if isinstance(exc, PermissionError):
+            return HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail=str(exc))
         if isinstance(exc, NotImplementedError):
             return HTTPException(status_code=501, detail="This operation is scheduled for a later AGM phase.")
         if isinstance(exc, ValueError):
@@ -274,7 +276,7 @@ def create_app(
     ) -> WriteResult:
         try:
             return request_store(request).write(identity.ctx, item)
-        except (ValueError, KeyError, NotImplementedError) as exc:
+        except (ValueError, KeyError, NotImplementedError, PermissionError) as exc:
             raise api_error(exc) from exc
 
     @app.post("/v1/memory/retrieve", response_model=RetrieveResult, tags=["memory"])
