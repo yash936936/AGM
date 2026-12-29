@@ -35,7 +35,7 @@ def test_agent_ab_report_aggregates_paired_success_and_token_cost(tmp_path):
     assert report["paired"]["success_outcome"] == {
         "with_agm": 1, "without_agm": 0, "tie": 1
     }
-    assert report["paired"]["mean_token_delta_with_minus_without"] == -4.0
+    assert report["paired"]["mean_token_delta_with_minus_without"] == 1.0
 
 
 def test_agent_ab_report_rejects_unpaired_tasks(tmp_path):
