@@ -116,7 +116,7 @@ Copy this table into a dated report for each benchmark run. Replace every NOT RU
 
 ## Current next step
 
-The paired runner now reports operation-level timing, best-effort peak process RSS, and opt-in concurrent retrieval load. A frozen 10-case synthetic acceptance suite covers cross-session recall, relevance, abstention, temporal correction, deletion, revocation, expiry, and tenant isolation. A transparent token-overlap keyword baseline is available both inside the paired report and as a standalone CLI. Keep this synthetic suite labelled as a regression fixture, not a held-out real-history benchmark.
+The paired runner reports operation-level timing, best-effort peak process RSS, and opt-in concurrent retrieval load. The original 10-case synthetic acceptance suite remains a compact smoke fixture. D-072 adds a deterministic 64-case suite covering cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention, and tenant/project isolation. A transparent token-overlap keyword baseline is available both inside the paired report and as a standalone CLI. Keep this synthetic suite labelled as a regression fixture, not a held-out real-history benchmark.
 
 ## Paired runner usage
 
@@ -162,3 +162,22 @@ The paired runner's `comparative_baselines` section adds three fixture-level com
 These comparators replay declared fixture lifecycle operations independently of `MemoryStore`. They do not test production retrieval, and missing creation timestamps during writer revocation are conservatively excluded. This can over-exclude unknown-time memories and should be considered when interpreting results. The reports emit aggregate counts, rates and timing only; they omit case IDs, prompts, memory text and retrieved values.
 
 The comparison is implemented for synthetic fixture regression and future frozen real-history runs. It does not itself run a benchmark or provide a result. Real-history use remains blocked until the owner freezes 20–40 consented, de-identified cases locally. Do not use synthetic CI as G1 evidence.
+
+
+## Expanded deterministic synthetic regression suite (D-072)
+
+Regenerate the frozen 64-case fixture:
+
+```bash
+python scripts/build_synthetic_eval_cases.py
+```
+
+Run the paired flat/graph benchmark and fixture comparators:
+
+```bash
+python -m eval.benchmark_runner examples/benchmark_acceptance.synthetic.v2.jsonl --output synthetic-v2-report.json
+```
+
+The generator emits eight cases per family and validates output with the evaluator's existing JSONL schema. The tests compare generated output byte-for-byte with the committed fixture, check scenario balance, run flat and graph retrieval through lifecycle operations and replay, and check that reports omit case IDs and memory values. Comparator reports remain aggregate-only. Whole-log-in-context is an upper bound and is expected to expose unrelated active values in some cases.
+
+This is invented regression data only. It does not establish H1–H7, real-history retrieval quality, or G1. Keep real-history cases private and separate.
