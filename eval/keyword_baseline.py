@@ -33,7 +33,7 @@ def main() -> int:
     output = json.dumps(report, indent=2, sort_keys=True)
     print(output)
     if args.output:
-        args.output.write_text(output + "\\n", encoding="utf-8")
+        args.output.write_text(output + "\n", encoding="utf-8")
     return 0
 
 
