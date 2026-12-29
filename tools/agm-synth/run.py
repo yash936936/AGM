@@ -22,7 +22,7 @@ from graph import write_graph
 
 KEYS = {
     "owner": ("k-owner", "acme", "human_verified", ["admin"]),
-    "agent": ("k-agent", "acme", "trusted_agent", ["memory:read", "memory:write", "memory:delete"]),
+    "agent": ("k-agent", "acme", "trusted_agent", ["memory:read", "memory:write"]),
     "agent2": ("k-agent2", "acme", "trusted_agent", ["memory:read", "memory:write"]),
     "low": ("k-low", "acme", "untrusted", ["memory:read", "memory:write"]),
     "other": ("k-other", "globex", "human_verified", ["admin"]),
