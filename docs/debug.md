@@ -1,3 +1,15 @@
+## DBG-029 — Synthetic security checks exposed revocation, URL-secret and temporal-input defects — 2026-12-30
+
+**Found by:** PR #83's throwaway REST synthetic integration test. The latest failing Python matrix reported URL password redaction, restoration after writer revocation, preservation of owner-confirmed facts and rejection of malformed dates.
+
+**Root causes:** URL user-info credentials were not covered by the existing labelled-secret/token patterns. Revocation deleted a superseding writer's node without restoring its predecessor, and deleted independently corroborated source nodes despite the confirmation event. `WriteItem.valid_from` was a plain optional string and write paths did not parse it before persistence.
+
+**Fix:** Add URL user-info password redaction. Validate `valid_from` with the store's ISO-8601 parser on write and supersede. Record independently confirmed node IDs and eligible predecessor IDs in the immutable revoke event; apply these decisions both during the live mutation and view rebuild. Add direct regression tests for URL redaction, malformed dates, revocation restore and replay preservation.
+
+**Verification:** New exact-head GitHub Actions run is pending after the implementation and regression tests. Local pytest NOT RUN under `docs/script.md`.
+
+---
+
 ## DBG-028 — Supersede endpoint allowed lower-trust writers to replace owner facts — 2026-12-30
 
 **Found by:** New CI integration test for `tools/agm-synth` on PR #83. The untrusted supersede scenario failed consistently across Linux and Windows Python jobs.
