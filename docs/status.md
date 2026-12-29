@@ -1,3 +1,20 @@
+## 2026-12-30 — Reconcile MCP implementation and roadmap
+
+**Task ledger:**
+- MCP-1 current-state review: **passed by source inspection**. Read the entry point, standing instructions, current state, build plan, roadmap, decisions, task workflow, MCP source, tests, CI workflow and host acceptance checklist.
+- MCP-2 documentation alignment: **in progress**. D-069 already re-added MCP as a thin optional STDIO REST client, but context/build-plan/architecture/interface docs still described D-042 as current or listed MCP as future work. Updated docs on branch `docs/mcp-and-build-plan-reconciliation`.
+- MCP-3 real-host acceptance: **blocked** on an independent MCP host session and sanitized evidence. ChatGPT Free does not support adding a custom MCP server; no ChatGPT host acceptance is claimed.
+- B1-1 final paired benchmark: **pending**. Main commit `9a56d4f` CI #1126 passed; security audit #30 passed; retrieval-benchmark was skipped. Batch 1 remains NOT ACCEPTED pending the labelled five-seed, 1,200-distractor artifact.
+- B2-1 real-history evaluation: **blocked** on the owner freezing 20–40 de-identified, consented cases locally. No raw history is requested or uploaded.
+
+**Baseline evidence:** main `9a56d4f58342454d70580347b892f886d38fa1fb`; [CI #1126](https://github.com/yash936936/AGM/actions/runs/52489135758); [security audit #30](https://github.com/yash936936/AGM/actions/runs/52489135793). CI passed UI build, responsive Chromium tests and eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit passed. The paired retrieval benchmark was skipped. Local tests were NOT RUN.
+
+**Scope:** No runtime code, REST/MCP schema, dependencies, authorization, or loopback boundary changed. D-069 remains the accepted MCP design. Documentation records MCP as implemented but not accepted in an independent host.
+
+**Next:** finish documentation alignment, validate the PR head in CI, then run the labelled Batch 1 paired benchmark. Do not claim Batch 1 acceptance until its artifact meets the roadmap thresholds. Batch 2 remains blocked on owner-frozen local cases.
+
+---
+
 ## 2026-12-29 — Start Batch 0 cleanup reconciliation and Batch 1 final acceptance
 
 **Task ledger (run `docs/script.md`):**
