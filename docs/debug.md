@@ -1,3 +1,15 @@
+## DBG-027 — Synthetic runner could wait forever for API startup and skip shutdown on failure — 2026-12-30
+
+**Task:** Review synthetic runner process lifecycle.
+
+**Found:** `start_server` waited without a deadline if Uvicorn never reported startup. The main evaluation path stopped the server only after all scenarios completed, so an exception could leave its daemon thread running while the temporary database was being removed.
+
+**Fixed:** Bound startup wait to 10 seconds, detect an exited startup thread, and always request shutdown and join in a `finally` block. Fail explicitly if shutdown does not complete.
+
+**Verification:** Exact-head GitHub Actions pending on PR #83. Local pytest NOT RUN.
+
+---
+
 ## DBG-026 — Synthetic delete-scrub scenario could pass without storing its marker — 2026-12-30
 
 **Task:** Review the execution scenarios in `tools/agm-synth/run.py`.
