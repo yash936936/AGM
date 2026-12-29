@@ -31,5 +31,5 @@ It writes `report.json` and `graph.html` (open it in a browser). The graph expor
 
 - The questions come from a few templates, so scores show regressions better than real-world quality. A different seed changes names, not phrasing.
 - "Unrelated" and "unanswerable" pass only if nothing at all is returned. That is strict on purpose, because a hook would inject whatever comes back.
-- It does not test the dashboard, the hook or the MCP wrapper. Check those by hand.
+- The CI integration test executes the security scenarios against a throwaway loopback API. It does not test the dashboard, the hook or the MCP wrapper; check those separately.
 - Server and client share one process, so latency is a little optimistic about network cost and pessimistic under CPU contention.
