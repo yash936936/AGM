@@ -14,6 +14,9 @@ _LABELLED_SECRET = re.compile(
     r"secret|password|passwd|authorization)\b(\s*[:=]\s*)([\"']?)([^\s,;\"']{8,})([\"']?)"
 )
 _BEARER_SECRET = re.compile(r"(?i)\b(bearer)\s+([A-Za-z0-9._~+/=-]{12,})")
+_URL_PASSWORD = re.compile(
+    r"(?i)\\b((?:https?|postgres(?:ql)?|mysql|mariadb|mongodb(?:\\+srv)?|redis)://[^:/@\\s]+:)([^@/\\s]+)(@)"
+)
 _TOKEN_PATTERNS = [
     re.compile(r"\b(?:sk-[A-Za-z0-9_-]{12,}|sk_(?:live|test)_[A-Za-z0-9]{12,})\b"),
     re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
@@ -46,6 +49,13 @@ def _redact_text(value: str) -> tuple[str, int]:
         return f"{match.group(1)}{match.group(2)}{match.group(3)}[REDACTED]{match.group(5)}"
 
     result = _LABELLED_SECRET.sub(labelled, value)
+
+    def url_password(match: re.Match[str]) -> str:
+        nonlocal count
+        count += 1
+        return f"{match.group(1)}[REDACTED]{match.group(3)}"
+
+    result = _URL_PASSWORD.sub(url_password, result)
 
     def bearer(match: re.Match[str]) -> str:
         nonlocal count
