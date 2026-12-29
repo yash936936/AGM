@@ -8,7 +8,7 @@
 
 **Fix:** Collect validated timestamp updates during seeding, apply them after all writes complete, then commit once. Add a paired-runner regression test with two timestamped memories in one case.
 
-**Verification:** Fix and regression test are committed on PR #86. Exact-head CI rerun is pending. Local pytest NOT RUN under `docs/script.md`.
+**Verification:** Exact-head CI run #1206 passed on code head `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a`: 373 passed on Ubuntu/Python 3.14; the 64-case paired benchmark passed both flat and graph; all eight Python matrix jobs passed. Local pytest NOT RUN under `docs/script.md`.
 
 **Scope:** Evaluation harness only. No production store behavior, REST/MCP contract, dependency, authorization or loopback boundary changed.
  
