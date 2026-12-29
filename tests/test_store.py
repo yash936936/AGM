@@ -510,3 +510,11 @@ def test_scope_first_indexes_are_added_when_opening_an_existing_database(tmp_pat
         assert "idx_entity_aliases_entity_alias" in alias_indexes
     finally:
         reopened.close()
+
+
+def test_write_rejects_invalid_valid_from_timestamp(store, ctx):
+    with pytest.raises(ValueError, match="valid_from must be an ISO 8601 timestamp"):
+        store.write(ctx, WriteItem(
+            kind="fact", entity="release", attribute="date", value="x",
+            text="Release date is invalid.", valid_from="yesterday",
+        ))
