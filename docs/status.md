@@ -4,7 +4,7 @@
 - MCP-H1 adapter and host checklist review: **passed by source inspection**. Confirmed the optional STDIO adapter delegates to `AgmClient`, and reviewed the required independent-host matrix. No independently maintained MCP host runtime is available in this session; real-host acceptance remains **blocked / NOT VERIFIED**.
 - MCP-H2 live host interoperability: **blocked**. Requires an actual host product/version and an operator-controlled local session using disposable synthetic data. No custom Python client or CI smoke test is substituted for this gate.
 - B2-1 private dataset entry criteria: **blocked**. No owner-frozen 20–40 case dataset is present or verified. Raw histories must remain local and must not be committed or uploaded.
-- B2-2 harness inspection: **passed by source inspection**. Existing case builder, evaluator, keyword baseline, synthetic fixture and local runbook are present. The real-data evaluation was not run.
+- B2-2 harness inspection: **partial**. Existing case builder, evaluator, paired flat/graph runner and keyword baseline are present. BM25/vector-only/whole-log comparisons are not integrated into the real-history workflow, and the R2.5 agent A/B harness is not implemented. No real-data evaluation was run.
 - B2-3 aggregate report output: **in progress**. Found that the keyword baseline CLI wrote a literal backslash-n suffix to its `--output` file. Fixed the serialization and added a regression test on branch `batch2/fix-keyword-report-output`; exact-head CI is pending.
 
 **Changed:** `eval/keyword_baseline.py`, `tests/test_real_history_eval.py`, `docs/debug.md` (DBG-025). The fix only changes report-file serialization; it does not alter retrieval behavior or thresholds.
