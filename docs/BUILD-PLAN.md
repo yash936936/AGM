@@ -42,7 +42,7 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Automated coverage:** `tests/test_mcp_server.py` covers tool discovery, a write/correction/recall/history flow, invalid fact input, handoff round-trip, rejected API credentials, and STDIO startup. This is MCP SDK integration coverage, not proof of interoperability with Claude Desktop, Claude Code, Codex, or another independent host.
 
-**Dashboard guidance:** PR #83 adds a read-only local MCP setup page. It cannot launch STDIO processes, hold API credentials, or claim host acceptance. Exact-head CI run #1182 passed the UI and Python matrix; security audit #46 passed. PR #83 remains open and unmerged pending owner review.
+**Dashboard guidance:** PR #83 merged into `main` as `d632bef4c7ce3d50c8903cbc9c109b36258863e2`. It adds a read-only local MCP setup page and hardens synthetic graph export and core revocation behavior. Exact-head CI run #1183 passed the UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs; security audit #47 passed. This does not establish independent host acceptance.
 
 **Remaining acceptance:** run the matrix in `docs/acceptance/third_party_host_validation.md` with at least one named independent host and disposable synthetic data; capture host/version, exact AGM SHA, sanitized logs, and results. ChatGPT Free does not provide the custom MCP server connection needed to count ChatGPT as this host. Do not expose AGM beyond loopback or use production/real user memories for this test. Mark host acceptance NOT VERIFIED until evidence is reviewed.
 
@@ -50,6 +50,8 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Batch 1: Retrieval correctness.** R2.6f (wording-independent answer-slot), R2.6c (abstention, before/after on v3), R2.6d (near-duplicate names), R2.1 (optional sentence-embedder extra, lazy import), R2.3 (BM25, vector-only, whole-log baselines), R0.3 (add 3.14 to CI), R0.4 (CHANGELOG, release procedure), identify and resolve the 2 xfails.
 Done when: each item meets its "done when" in ROADMAP; no new leaks; before/after numbers in `docs/benchmarks/`; one decision entry per contract change.
+
+**Comparative retrieval baselines (R2.3):** PR #84's comparator work was merged into an intermediate branch, not `main`; PR #86 carries it onto a clean branch based on current `main`. It adds fixture-only in-memory BM25, cosine ranking with AGM `HashEmbedder` (`hash-256-v1`), and whole-log-in-context upper-bound metrics to the paired benchmark report. These comparators independently replay fixture lifecycle labels and are not AGM SQLite FTS, semantic sentence embeddings, or production retrieval. PR #86 exact-head CI on code commit `8d338cdf207679f563c76fcae622e5a69f526310` passed the UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs; retrieval benchmark skipped. Follow-up documentation commit checks are tracked separately. PR #86 remains open and unmerged pending owner review and explicit authorization. This is synthetic harness capability, not Batch 2 real-history acceptance.
 
 **Batch 2: Real-data evidence.** You first write 20–40 real cases (R2.2) and freeze them. ChatGPT builds: runner for the frozen cases against all baselines, R2.5 agent A/B harness (same tasks with and without AGM, success and token cost), report generator that emits aggregates only.
 Gate G1 (R2.7): you decide using the margin fixed in advance. If graph fails, `expand` defaults off and later batches drop graph work.
