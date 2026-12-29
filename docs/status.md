@@ -1,3 +1,22 @@
+## 2026-12-30 — Fix PR #83 synthetic security regressions
+
+**Task ledger (run `docs/script.md`):**
+- SYNTH-4 URL credential redaction: **implemented**, with a direct core-store regression test.
+- SYNTH-5 malformed `valid_from`: **implemented**, with ISO-8601 validation on write and supersede plus a direct regression test.
+- SYNTH-6 writer revocation: **implemented**, with predecessor restoration and preservation of equal/higher-trust independent confirmations recorded in the revoke event for replay.
+- SYNTH-7 regression coverage: **implemented**, including rebuild verification for an independently confirmed node.
+- MCP-UI, graph-export and delete-scrub work: carried forward from the preceding entry; no scope or host-acceptance claims changed.
+
+**Changed:** `src/agm/store.py`, `src/agm/guard.py`, `tests/test_trust.py`, `tests/test_store.py`, `docs/decisions.md` (D-071), `docs/debug.md` (DBG-029), `docs/STATE.md`, `docs/status.md`.
+
+**Verification:** Local pytest NOT RUN under `docs/script.md`. PR #83 exact-head GitHub Actions is pending after the code and regression-test commits. No test pass is claimed yet.
+
+**Safety:** URL secrets are redacted before persistence/embedding. Revocation source events remain audit-preserved. No REST/MCP schema, scopes, credentials, remote binding or loopback behavior changed. No real histories were used.
+
+**Next:** inspect exact-head CI, fix any remaining failures, then review the full PR diff. Keep PR #83 open and unmerged pending explicit merge authorization.
+
+---
+
 ## 2026-12-30 — Add MCP dashboard guide and harden synthetic graph export
 
 **Task ledger (run `docs/script.md`):**
