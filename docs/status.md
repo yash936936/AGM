@@ -4,6 +4,7 @@
 - MCP-UI-1 local host setup page: **implemented**, awaiting exact-head UI/component/responsive CI. The page documents the existing D-069 STDIO server and five tools, provides a config template with a placeholder key, and explicitly states it cannot launch or verify a host process.
 - SYNTH-1 graph export tenant boundary: **implemented**, awaiting exact-head Python CI. SQLite opens read-only; graph edge counts and exported relations are scoped to the requested tenant's node/entity IDs.
 - SYNTH-2 regression tests: **implemented**, awaiting CI. Tests cover cross-tenant exclusion and missing-database read-only behavior.
+- SYNTH-3 delete-scrub scenario: **fixed**, awaiting CI. The marker is now confirmed in the event log before deletion, then checked against event, node and FTS views (DBG-026).
 - B2-4 A/B JSONL fixture regression: **fixed on PR #82** in commit `70e698c`. Run #1154 exposed 1 failing test (357 passed) on Ubuntu Python 3.14 and Windows Python 3.12; run #1155 is queued for the corrected head.
 - MCP-REAL and B2-REAL: **blocked** on independent named-host evidence and owner-frozen 20–40 de-identified, consented cases respectively. No host acceptance or real-history results are claimed.
 
