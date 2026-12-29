@@ -1,21 +1,25 @@
-## 2026-12-30 — Add deterministic synthetic retrieval regression corpus
+## 2026-12-30 — Complete synthetic retrieval regression suite and verify PR #86
 
 **Task ledger (run `docs/script.md`):**
-- B1-INT-1 PR #86 exact-head verification: **passed** before this task. Run #1196 on head `3d4b8c66195be995ca20c2e744693bd53f0997ee` passed UI build, frontend component/browser tests, repository hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark skipped.
-- B1-INT-2 independent review: **blocked**. PR #86 has no submitted review or inline review threads; automated Codex review could not complete because its review usage limit was reached.
+- B1-INT-1 PR #86 exact-head CI: **passed**. Run #1206 completed successfully on code-bearing head `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a`: UI build, frontend component/browser tests, repository hygiene, all eight Ubuntu/Windows Python 3.11–3.14 jobs, REST smoke and package inspection passed. Retrieval benchmark workflow remains skipped.
+- B1-INT-2 independent review: **blocked**. Requested `@codex review` on the current code head; Codex failed because review usage limits were reached. No independent human approval exists.
 - B1-INT-3 merge: **blocked** pending explicit owner authorization. PR #86 remains open and unmerged.
-- SYNTH-1 generator and frozen fixture: **implemented**. D-072 defines 64 deterministic cases, eight each for cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention and tenant/project isolation.
-- SYNTH-2 generator/schema/frozen-fixture parity tests: **implemented**, pending exact-head CI.
-- SYNTH-3 paired flat/graph run and comparator coverage: **in progress**. First run #1201 found an evaluator transaction bug when a case has multiple timestamped memories. Fixed by batching timestamp updates after writes; added a regression test. Exact-head rerun pending.
+- SYNTH-1 generator and frozen fixture: **passed**. D-072 provides 64 deterministic synthetic cases, eight each for cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention and tenant/project isolation.
+- SYNTH-2 generator/schema/frozen-fixture parity tests: **passed** in all eight Python matrix jobs.
+- SYNTH-3 paired flat/graph benchmark: **passed** in Ubuntu/Python 3.14. Both AGM modes passed 64/64 cases, expected-value recall 1.000, abstention accuracy 1.000 and zero forbidden-value leaks. Flat retrieval p95 1.2268 ms; graph p95 2.1120 ms (+0.8852 ms). This is one synthetic diagnostic run, not production performance or G1 evidence.
+- Comparator results: keyword, BM25, HashEmbedder vector-only and whole-log fixture baselines each passed 48/64 (0.75), with recall 1.000, abstention accuracy 0.75 and zero forbidden-value leaks. These fixture baselines do not implement AGM's abstention policy; whole-log is a high-context upper bound.
+- Benchmark artifact: [run #1206 report](https://github.com/yash936936/AGM/actions/runs/52637582565/artifacts/18193228413), artifact ID `18193228413`, retained until 2027-01-12.
 - G1: **blocked** pending 20–40 owner-frozen, consented, de-identified real-history cases kept privately. Synthetic fixtures do not close G1.
+
+**Evaluator defect found and fixed:** run #1201 exposed a nested SQLite transaction when multiple fixture memories carried explicit timestamps. DBG-031 records the cause and fix. Run #1206 verified the fix; Ubuntu/Python 3.14 full suite reported 373 passed.
 
 **Files changed:** `scripts/build_synthetic_eval_cases.py`, `examples/benchmark_acceptance.synthetic.v2.jsonl`, `tests/test_synthetic_eval_cases.py`, `tests/test_benchmark_runner.py`, `scripts/evaluate_real_history.py`, `.github/workflows/tests.yml`, `docs/decisions.md` (D-072), `docs/debug.md` (DBG-031), `docs/BUILD-PLAN.md`, `docs/STATE.md`, `docs/core_benchmarking.md`, `context.md`, `docs/status.md`.
 
-**Verification:** Run #1201: Ubuntu/Python 3.14 full suite passed (372 passed); expanded paired benchmark failed on the multi-timestamp transaction issue documented in DBG-031. UI build passed. Remaining matrix jobs were still running when inspected. Fix and regression test now pushed; exact-head CI pending. Local pytest/development commands NOT RUN.
+**Verification:** GitHub Actions run #1206 passed. Local pytest/development commands NOT RUN under `docs/script.md`.
 
 **Safety:** Evaluation-harness and documentation changes only. No production retrieval, REST/MCP contract, dependencies, authorization or loopback boundary changed. No real/private conversation data used.
 
-**Next:** verify the evaluator fix and 64-case benchmark in exact-head CI, fix any further failures, then request independent review. Do not merge PR #86 without explicit owner authorization.
+**Next:** obtain independent review and explicit owner merge authorization. Keep G1 and G2 open; do not merge PR #86 without authorization.
 ---
 
 ## 2026-12-30 — Verify latest PR #86 documentation head
