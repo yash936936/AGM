@@ -269,6 +269,50 @@ def test_graph_does_not_follow_superseded_dependency_edges(store, ctx):
     assert not any(item.attribute == "owner" and item.value == "old-team" for item in result.items)
 
 
+
+
+
+@pytest.mark.parametrize("expand", (False, True))
+def test_runtime_written_in_paraphrase_uses_runtime_answer_slot(store, ctx, expand):
+    store.write(ctx, WriteItem(
+        kind="fact", entity="known-gateway", attribute="runtime", value="python-3.12",
+        text="known-gateway is built with python-3.12.",
+    ))
+
+    result = store.retrieve(ctx, "What is known-gateway written in?", k=5, expand=expand)
+
+    assert result.abstain is False
+    assert any(
+        item.entity == "known-gateway" and item.attribute == "runtime" and item.value == "python-3.12"
+        for item in result.items
+    )
+
+
+
+def test_unknown_hyphenated_entity_identifier_abstains_in_graph(store, ctx):
+    store.write(ctx, WriteItem(
+        kind="fact", entity="known-gateway", attribute="owner", value="platform-core",
+        text="known-gateway is owned by platform-core.",
+    ))
+
+    result = store.retrieve(ctx, "Who owns unknown-gateway?", k=5, expand=True)
+
+    assert result.abstain is True
+    assert result.items == []
+    assert "identifier" in (result.abstain_reason or "")
+
+
+def test_known_hyphenated_entity_identifier_still_retrieves(store, ctx):
+    store.write(ctx, WriteItem(
+        kind="fact", entity="known-gateway", attribute="owner", value="platform-core",
+        text="known-gateway is owned by platform-core.",
+    ))
+
+    result = store.retrieve(ctx, "Who owns known-gateway?", k=5, expand=True)
+
+    assert result.abstain is False
+    assert any(item.entity == "known-gateway" and item.value == "platform-core" for item in result.items)
+
 def test_unresolved_catalogued_numeric_entity_id_abstains_in_flat_and_graph(store, ctx):
     store.write(ctx, WriteItem(
         kind="fact", entity="svc-12", attribute="owner", value="team-12",
@@ -392,3 +436,26 @@ def test_retrieval_alias_features_are_scoped_to_eligible_tenant_entities(store, 
         # contribute. The other tenant's alias must not add lexical relevance.
         expected = 0.5 * max(0.0, cosine.get(node_id, 0.0))
         assert score == pytest.approx(expected)
+
+
+def test_ordinary_hyphenated_words_do_not_abstain(tmp_path):
+    from agm import Ctx, MemoryStore, WriteItem
+    ctx = Ctx(tenant_id="t", writer_id="o", tier="human_verified")
+    with MemoryStore(str(tmp_path / "h.db")) as store:
+        store.write(ctx, WriteItem(kind="episode", text="End-to-end tests run nightly"))
+        for name in ("amber-gateway", "cobalt-gateway"):
+            store.write(ctx, WriteItem(kind="fact", entity=name, attribute="owner", value="sam",
+                                       text=f"{name} is owned by sam"))
+        assert not store.retrieve(ctx, "when do end-to-end tests run").abstain
+        assert store.retrieve(ctx, "delta-gateway owner").abstain
+
+
+def test_hosted_question_answers_from_region(tmp_path):
+    from agm import Ctx, MemoryStore, WriteItem
+    ctx = Ctx(tenant_id="t", writer_id="o", tier="human_verified")
+    with MemoryStore(str(tmp_path / "r.db")) as store:
+        store.write(ctx, WriteItem(kind="fact", entity="amber-gateway", attribute="region",
+                                   value="ap-south-1", text="amber-gateway is deployed in ap-south-1"))
+        for expand in (True, False):
+            items = store.retrieve(ctx, "Where is amber-gateway hosted?", expand=expand).items
+            assert [i.value for i in items] == ["ap-south-1"]

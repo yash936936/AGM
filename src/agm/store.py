@@ -39,8 +39,8 @@ def _flat_attribute_intent(query: str) -> str | None:
     patterns = (
         ("owner", r"\b(owner|owns|owned|ownership|responsible|responsibility|accountable|maintains?|handles?)\b|\b(in charge of|looks after|takes care of)\b"),
         ("runtime", r"\b(runtime|runs|running|execute|executes|language|stack|implemented)\b"),
-        ("location", r"\b(location|located|where)\b"),
         ("region", r"\b(region|hosted|datacenter|data center)\b"),
+        ("location", r"\b(location|located|where)\b"),
         ("oncall", r"\b(on[- ]call|paged|pager|escalate|escalation|incident contact)\b"),
         ("environment", r"\b(environment|deployment|configured)\b"),
     )
