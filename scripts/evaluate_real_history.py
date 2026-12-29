@@ -178,8 +178,11 @@ def evaluate_case(case: dict[str, Any], db_path: Path) -> dict[str, Any]:
     item_ids: list[str] = []
     operation_timings: list[dict[str, Any]] = []
 
-    # Stage 1: seed memories.
+    # Stage 1: seed memories. Apply fixture timestamps after all writes so
+    # the direct event-log updates cannot leave a transaction open for the
+    # next MemoryStore.write() call.
     with MemoryStore(str(db_path)) as store:
+        timestamp_updates: list[tuple[str, str]] = []
         for index, memory in enumerate(case["memories"]):
             ctx = _ctx(memory, f"case {case_id}.memories[{index}]")
             item = WriteItem.model_validate(memory["item"])
@@ -192,12 +195,17 @@ def evaluate_case(case: dict[str, Any], db_path: Path) -> dict[str, Any]:
                 raise ValueError(f"case {case_id}: a benchmark write returned no item id")
             item_ids.append(result.item_id)
             if "created_at" in memory:
-                store.conn.execute(
-                    "UPDATE events SET created_at = ? WHERE id = "
-                    "(SELECT event_id FROM nodes WHERE id = ?)",
-                    (_validate_timestamp(memory["created_at"], f"case {case_id}.memories[{index}].created_at"), result.item_id),
-                )
-        if any("created_at" in memory for memory in case["memories"]):
+                timestamp_updates.append((
+                    _validate_timestamp(memory["created_at"], f"case {case_id}.memories[{index}].created_at"),
+                    result.item_id,
+                ))
+        for created_at, item_id in timestamp_updates:
+            store.conn.execute(
+                "UPDATE events SET created_at = ? WHERE id = "
+                "(SELECT event_id FROM nodes WHERE id = ?)",
+                (created_at, item_id),
+            )
+        if timestamp_updates:
             store.conn.commit()
 
     # Stage 2: execute actual lifecycle operations through MemoryStore methods.
