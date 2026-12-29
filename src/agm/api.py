@@ -303,7 +303,7 @@ def create_app(
     ) -> WriteResult:
         try:
             return request_store(request).supersede(identity.ctx, item_id, payload.item, payload.reason)
-        except (ValueError, KeyError, NotImplementedError) as exc:
+        except (ValueError, KeyError, NotImplementedError, PermissionError) as exc:
             raise api_error(exc) from exc
 
     @app.get("/v1/memory/history", tags=["memory"])
