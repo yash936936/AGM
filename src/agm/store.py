@@ -592,7 +592,7 @@ class MemoryStore:
             except (TypeError, ValueError) as exc:
                 raise ValueError("valid_from must be an ISO 8601 timestamp") from exc
         guarded = inspect_write_item(item)
-        warnings: list[str] = 
+        warnings: list[str] = []
         if guarded.redactions:
             warnings.append("Secrets were redacted before the event was stored and embedded.")
         warnings.extend(guarded.quarantine_reasons)
