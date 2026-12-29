@@ -1,6 +1,6 @@
 ## D-071 — Make writer revocation restore fact history and honor independent confirmation — 2026-12-30
 
-**Decision:** Revoking a writer removes that writer's unconfirmed materialized memories and derived dependents. If the revoked writer's active single-valued fact replaced a prior value, restore the nearest surviving predecessor. Preserve a node when an independent writer of equal or higher trust explicitly corroborated that exact node. Persist the preserve/restore IDs in the revocation event so replay has the same outcome.
+**Decision:** Revoking a writer removes that writer's unconfirmed materialized memories and derived dependents. If the revoked writer's active single-valued fact replaced a prior value, restore the nearest surviving predecessor. Preserve a node when an independent writer of equal or higher trust explicitly corroborated that exact node with active evidence; preserve its derived dependents too. A corroboration already withdrawn by a prior revocation is not active evidence. Persist the preserve/restore IDs in the revocation event so replay has the same outcome.
 
 **Why:** Revocation must withdraw one writer's contribution without erasing an independently confirmed fact or leaving a superseded predecessor hidden after its replacement is revoked.
 
