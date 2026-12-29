@@ -207,3 +207,25 @@ def test_url_userinfo_password_is_redacted_before_storage(tmp_path):
         assert result.redactions == 1
         assert "hunter2pass" not in row["text"]
         assert "[REDACTED]" in row["text"]
+
+
+def test_revoked_corroboration_cannot_preserve_source_during_later_revocation(tmp_path):
+    with MemoryStore(str(tmp_path / "withdrawn-confirmation.db")) as store:
+        source = Ctx(tenant_id="tenant-wd", writer_id="source", tier="trusted_agent")
+        confirmer = Ctx(tenant_id="tenant-wd", writer_id="confirmer", tier="human_verified")
+        admin = Ctx(tenant_id="tenant-wd", writer_id="admin", tier="human_verified")
+        item = WriteItem(
+            kind="fact", entity="cache", attribute="policy", value="short",
+            text="Cache policy is short.",
+        )
+        added = store.write(source, item)
+        store.write(confirmer, item.model_copy())
+        store.revoke_writer(admin, "confirmer")
+        store.revoke_writer(admin, "source")
+        assert store.conn.execute(
+            "SELECT 1 FROM nodes WHERE id = ?", (added.item_id,)
+        ).fetchone() is None
+        store.rebuild_views()
+        assert store.conn.execute(
+            "SELECT 1 FROM nodes WHERE id = ?", (added.item_id,)
+        ).fetchone() is None
