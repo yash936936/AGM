@@ -322,6 +322,7 @@ def test_expiry_scenario_requires_an_eligible_expire_operation(tmp_path):
     with pytest.raises(ValueError, match="requires a expire_before operation"):
         load_cases(path)
 
+
 def test_keyword_baseline_cli_writes_valid_json_report(tmp_path, monkeypatch):
     import sys
 
