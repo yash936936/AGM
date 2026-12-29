@@ -1,3 +1,15 @@
+## D-072 — Keep an expanded deterministic synthetic regression corpus separate from G1 — 2026-12-30
+
+**Decision:** Add a deterministic, generated 64-case JSONL regression corpus with eight cases each for cross-session recall, relevance, abstention, correction/stale suppression, deletion, writer revocation, expiry/pinned retention, and tenant/project isolation. Keep the generator and frozen output in the repository. Run it through the existing paired flat/graph runner and fixture-only keyword, BM25, hash-vector and whole-log comparators. Reports remain aggregate-only by default.
+
+**Why:** The existing ten-case suite is useful as a smoke test but provides little coverage across repeated entities, lifecycle operations and isolation boundaries. A deterministic fixture gives CI a larger repeatable regression workload without using private conversation histories.
+
+**Limits:** All cases are invented synthetic fixtures. This corpus is not a held-out set, does not establish real-world retrieval quality, does not support H1–H7, and cannot close G1. Comparator implementations remain fixture-level and do not represent production SQLite FTS or semantic embeddings. The generator's labels and fixed patterns must not be tuned to imply generalization.
+
+**Affects:** `scripts/build_synthetic_eval_cases.py`, `examples/benchmark_acceptance.synthetic.v2.jsonl`, synthetic evaluation tests and benchmark documentation. No production retrieval, REST/MCP contract, dependencies, authorization, or network boundary changes.
+
+---
+
 ## D-071 — Make writer revocation restore fact history and honor independent confirmation — 2026-12-30
 
 **Decision:** Revoking a writer removes that writer's unconfirmed materialized memories and derived dependents. If the revoked writer's active single-valued fact replaced a prior value, restore the nearest surviving predecessor. Preserve a node when an independent writer of equal or higher trust explicitly corroborated that exact node with active evidence; preserve its derived dependents too. A corroboration already withdrawn by a prior revocation is not active evidence. Persist the preserve/restore IDs in the revocation event so replay has the same outcome.
