@@ -4,6 +4,7 @@
 import json
 import sqlite3
 import sys
+from pathlib import Path
 from collections import Counter
 
 PAGE = """<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -28,15 +29,20 @@ q.oninput=draw;draw();</script>"""
 
 
 def write_graph(db, tenant, out):
-    con = sqlite3.connect(db)
+    db_uri = Path(db).resolve().as_uri() + "?mode=ro"
+    con = sqlite3.connect(db_uri, uri=True)
     try:
         names = dict(con.execute("select id, canonical from entities where tenant=?", (tenant,)))
-        types = Counter(r[0] for r in con.execute("select type from edges"))
-        pairs = sorted({(s, d) for s, d in con.execute("select src, dst from edges where type='relates'")
-                        if s in names and d in names})
         node_ids = {r[0] for r in con.execute("select id from nodes where tenant=?", (tenant,))}
-        exportable = Counter(t for s, d, t in con.execute("select src, dst, type from edges")
-                             if s in node_ids and d in node_ids)
+        tenant_edges = [
+            (src, dst, edge_type)
+            for src, dst, edge_type in con.execute("select src, dst, type from edges")
+            if src in node_ids and dst in node_ids
+        ]
+        types = Counter(edge_type for _, _, edge_type in tenant_edges)
+        pairs = sorted({(src, dst) for src, dst, edge_type in tenant_edges
+                        if edge_type == "relates" and src in names and dst in names})
+        exportable = Counter(edge_type for _, _, edge_type in tenant_edges)
     finally:
         con.close()
     index = {e: i for i, e in enumerate(sorted(names, key=names.get))}
