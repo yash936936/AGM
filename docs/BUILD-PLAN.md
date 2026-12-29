@@ -42,6 +42,8 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Automated coverage:** `tests/test_mcp_server.py` covers tool discovery, a write/correction/recall/history flow, invalid fact input, handoff round-trip, rejected API credentials, and STDIO startup. This is MCP SDK integration coverage, not proof of interoperability with Claude Desktop, Claude Code, Codex, or another independent host.
 
+**Dashboard guidance:** PR #83 adds a read-only local MCP setup page. It cannot launch STDIO processes, hold API credentials, or claim host acceptance. Exact-head CI run #1182 passed the UI and Python matrix; security audit #46 passed. PR #83 remains open and unmerged pending owner review.
+
 **Remaining acceptance:** run the matrix in `docs/acceptance/third_party_host_validation.md` with at least one named independent host and disposable synthetic data; capture host/version, exact AGM SHA, sanitized logs, and results. ChatGPT Free does not provide the custom MCP server connection needed to count ChatGPT as this host. Do not expose AGM beyond loopback or use production/real user memories for this test. Mark host acceptance NOT VERIFIED until evidence is reviewed.
 
 ## Batch scopes
