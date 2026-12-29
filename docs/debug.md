@@ -1,3 +1,17 @@
+## DBG-025 — Keyword baseline CLI wrote an invalid JSON report file — 2026-12-30
+
+**Task:** Run the Batch 2 real-history preparation workflow and inspect its local aggregate-report path.
+
+**Found:** The keyword baseline CLI appended a literal backslash-n sequence to the report file. The command printed valid JSON to stdout but its `--output` file could not be parsed as JSON, blocking downstream aggregate-report handling.
+
+**Fixed:** Write a real newline after the serialized JSON. Added a CLI regression test that runs the baseline against a synthetic fixture and parses the resulting report file.
+
+**Verification:** Local pytest NOT RUN because this session has GitHub repository access but no authorized repository command runner. Exact-head CI is required; no pass is claimed.
+
+**Residual risk:** This fixes report serialization only. It does not complete Batch 2's paired flat/graph and agent A/B evaluation or provide real-history evidence. The 20–40 consented, de-identified cases remain an owner prerequisite.
+
+---
+
 ## DBG-024 — Connection audit metadata could retain secrets and failed deletes could remain pending — 2026-12-28
 
 **Task:** Resolve two Codex P2 findings on PR #75.
