@@ -66,3 +66,25 @@ def test_agent_ab_report_rejects_duplicate_condition(tmp_path):
     path.write_text("\n".join(json.dumps(row) for row in rows), encoding="utf-8")
     with pytest.raises(ValueError, match="duplicate"):
         load_runs(path)
+
+def test_agent_ab_report_cli_writes_parseable_aggregate_json(tmp_path, monkeypatch):
+    import sys
+
+    from eval.agent_ab_report import main
+
+    benchmark = tmp_path / "runs.jsonl"
+    rows = [
+        _row("t1", "without_agm", success=False, input_tokens=2, output_tokens=1),
+        _row("t1", "with_agm", success=True, input_tokens=3, output_tokens=2),
+    ]
+    benchmark.write_text("\\n".join(json.dumps(row) for row in rows), encoding="utf-8")
+    output = tmp_path / "report.json"
+    monkeypatch.setattr(
+        sys, "argv", ["agent_ab_report", str(benchmark), "--output", str(output)]
+    )
+
+    assert main() == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["protocol"] == "agm_paired_agent_ab_metrics_v1"
+    assert report["tasks"] == 1
+    assert "task_id" not in output.read_text(encoding="utf-8")
