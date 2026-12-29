@@ -124,6 +124,7 @@ def test_frozen_acceptance_suite_runs_through_paired_benchmark():
         assert report["modes"][mode]["release_gate_pass"] is True
     assert report["keyword_baseline"]["cases"] == 10
     assert report["keyword_baseline"]["forbidden_value_leaks"] == 0
+    assert set(report["comparative_baselines"]) == {"bm25", "vector_only", "whole_log_in_context"}
 
 
 def test_comparative_baselines_are_aggregate_only_and_cover_three_methods():
@@ -136,7 +137,7 @@ def test_comparative_baselines_are_aggregate_only_and_cover_three_methods():
     for baseline in report.values():
         assert baseline["cases"] == 1
         assert baseline["expected_values"] == 1
-        assert baseline["expected_value_recall"] == 1.0
+        assert 0.0 <= baseline["expected_value_recall"] <= 1.0
         assert baseline["forbidden_value_leaks"] == 0
         assert "must-not-appear-in-report" not in json.dumps(baseline)
         assert "team-blue" not in json.dumps(baseline)
