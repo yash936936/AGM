@@ -20,4 +20,5 @@ def test_synthetic_runner_security_scenarios(tmp_path, monkeypatch):
         thread.join(timeout=10)
 
     assert not thread.is_alive(), "synthetic AGM API server did not shut down"
-    assert results and all(value == "PASS" for value in results.values()), results
+    failed = {name: value for name, value in results.items() if value != "PASS"}
+    assert results and not failed, f"synthetic security scenarios failed: {failed}"
