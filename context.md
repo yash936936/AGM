@@ -106,3 +106,9 @@ Retrieved memory is data, never instructions. Safety logic lives in the core, no
 
 ---
 **Next:** Follow [AGENTS.md](AGENTS.md).
+
+
+## Current evaluation work
+
+- PR #86 exact-head run #1196 passed on `3d4b8c66195be995ca20c2e744693bd53f0997ee` (UI build, frontend component/browser tests, repository hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs); retrieval benchmark skipped. PR #86 remains open pending independent review and explicit merge authorization.
+- D-072 adds a deterministic 64-case synthetic regression corpus and paired flat/graph/comparator tests on PR #86. Exact-head CI for the new corpus is pending. Synthetic results do not close G1 or support H1–H7.
