@@ -1,3 +1,16 @@
+## 2026-12-30 — Verify latest PR #86 documentation head
+
+**Task ledger:**
+- PR-86 exact-head CI on `be72c95b5e3a5b96084397845a81a55bbe0139a9`: **passed**. Run #52633226620 completed successfully; UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed. Retrieval benchmark skipped.
+- PR-86 review/merge: **blocked** pending owner review and explicit merge authorization. PR remains open and unmerged.
+- Independent MCP host acceptance and real-history G1: **blocked/unverified** pending a named independent host session and 20–40 owner-frozen, de-identified, consented cases stored privately.
+
+**Verification:** GitHub Actions exact-head evidence only. Local pytest NOT RUN under `docs/script.md`. No real-history or independent-host acceptance is claimed.
+
+**Safety:** No production retrieval behavior, REST/MCP contract, dependency, auth or loopback boundary changed. No merge initiated.
+
+---
+
 ## 2026-12-30 — Reconcile merged PRs and carry comparator implementation onto main
 
 **Task ledger:**
