@@ -77,7 +77,7 @@ def test_agent_ab_report_cli_writes_parseable_aggregate_json(tmp_path, monkeypat
         _row("t1", "without_agm", success=False, input_tokens=2, output_tokens=1),
         _row("t1", "with_agm", success=True, input_tokens=3, output_tokens=2),
     ]
-    benchmark.write_text("\\n".join(json.dumps(row) for row in rows), encoding="utf-8")
+    benchmark.write_text("\n".join(json.dumps(row) for row in rows), encoding="utf-8")
     output = tmp_path / "report.json"
     monkeypatch.setattr(
         sys, "argv", ["agent_ab_report", str(benchmark), "--output", str(output)]
