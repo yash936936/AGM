@@ -21,8 +21,8 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## MCP dashboard and synthetic test kit
 
-- A read-only MCP setup page is implemented on branch `feature/mcp-dashboard-guide`; PR #83 is open; latest exact-head CI is pending. It does not launch STDIO processes, store credentials or claim independent host acceptance (D-070).
-- `tools/agm-synth/graph.py` opens SQLite read-only and scopes graph edge counts to the selected tenant. PR #83's integration checks also exposed and fixed lower-trust supersede authorization (DBG-028), URL user-info password leakage, malformed temporal input and writer-revocation rollback/preservation defects (DBG-029). Revocation now records restore/preserve IDs in its event for deterministic replay (D-071). Direct regression tests were added; exact-head CI is pending and local tests NOT RUN. The delete-scrub scenario proves its marker was persisted before checking event, node and FTS removal (DBG-026).
+- A read-only MCP setup page is implemented on branch `feature/mcp-dashboard-guide`; PR #83 is open and unmerged. It does not launch STDIO processes, store credentials or claim independent host acceptance (D-070).
+- `tools/agm-synth/graph.py` opens SQLite read-only and scopes graph edge counts to the selected tenant. PR #83's integration checks exposed and fixed lower-trust supersede authorization (DBG-028), URL user-info password leakage, malformed temporal input and writer-revocation rollback/preservation defects (DBG-029). Revocation restores predecessors, preserves only actively corroborated facts and their derived dependents, and records deterministic restore/preserve IDs (D-071). Exact-head run #1178 on `f41331c` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #42 passed. Retrieval benchmark skipped; local tests NOT RUN.
 - PR #82's expanded A/B report branch had one fixture newline regression on run #1154 (357 passed, 1 failed on the reported Ubuntu and Windows jobs). The fixture was corrected in commit `70e698c`; exact-head run #1155 passed the UI build, all eight Ubuntu/Windows Python 3.11–3.14 jobs and the retrieval benchmark. PR #82 remains open and unmerged.
 
 ## Retrieval and evidence gates
@@ -41,7 +41,7 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Next
 
-1. Validate exact-head CI for PR #82 and the MCP dashboard/synthetic graph branch; fix any failures.
-2. Review and merge the UI/synthetic graph PR only after checks pass and owner merge authorization is explicit.
+1. Review the full PR #83 diff and merge only after explicit owner authorization; its exact-head checks pass, but independent MCP host acceptance remains unverified.
+2. Review and merge PR #82 only after explicit owner authorization; exact-head run #1155 passed.
 3. Complete independent MCP host acceptance with a named host and sanitized evidence; keep AGM loopback-only.
 4. Wait for owner-frozen 20–40 de-identified, consented cases, then execute Batch 2 and decide G1. Continue Batch 3/4 only after G1; keep G2 closed until independent review passes.
