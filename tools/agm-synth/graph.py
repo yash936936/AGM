@@ -34,15 +34,19 @@ def write_graph(db, tenant, out):
     try:
         names = dict(con.execute("select id, canonical from entities where tenant=?", (tenant,)))
         node_ids = {r[0] for r in con.execute("select id from nodes where tenant=?", (tenant,))}
+        tenant_ids = node_ids | set(names)
         tenant_edges = [
             (src, dst, edge_type)
             for src, dst, edge_type in con.execute("select src, dst, type from edges")
-            if src in node_ids and dst in node_ids
+            if src in tenant_ids and dst in tenant_ids
         ]
         types = Counter(edge_type for _, _, edge_type in tenant_edges)
         pairs = sorted({(src, dst) for src, dst, edge_type in tenant_edges
                         if edge_type == "relates" and src in names and dst in names})
-        exportable = Counter(edge_type for _, _, edge_type in tenant_edges)
+        exportable = Counter(
+            edge_type for src, dst, edge_type in tenant_edges
+            if edge_type == "relates" and src in names and dst in names
+        )
     finally:
         con.close()
     index = {e: i for i, e in enumerate(sorted(names, key=names.get))}
