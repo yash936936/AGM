@@ -24,6 +24,10 @@
 
 `tests/test_mcp_server.py` covers MCP tool discovery, fact write/correction/recall/history, invalid fact input, handoff round-trip, invalid API key rejection and STDIO startup. CI installs the dev extra, which includes the MCP SDK. A green CI run is not proof of interoperability with an independent host.
 
+## Dashboard guide
+
+The dashboard's **MCP** page is a setup guide for local STDIO hosts. It shows the loopback REST endpoint, install/start commands, a host configuration template with a key placeholder, and the five current tools. It does not save credentials, launch processes, proxy MCP calls or verify host connections. The dashboard may be served from a static host, so actual MCP execution belongs to the agent host on the same machine as the AGM API.
+
 ## Real-host acceptance
 
 Status: **NOT VERIFIED**. Follow `docs/acceptance/third_party_host_validation.md` and record a named host/version, AGM commit, transport, safe configuration, sanitized evidence and each matrix result. A custom Python MCP client test is not a third-party-host test. ChatGPT Free cannot add a custom MCP server, so it cannot be used as the host in this plan.
