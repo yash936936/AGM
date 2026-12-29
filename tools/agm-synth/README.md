@@ -9,7 +9,7 @@ With AGM installed (`pip install -e ".[dev]"` in the repo):
     python generate.py --services 100 --noise 500 --seed 1 --out data.json
     python run.py data.json
 
-It writes `report.json` and `graph.html` (open it in a browser).
+It writes `report.json` and `graph.html` (open it in a browser). The graph exporter opens its source database read-only and scopes graph counts and output to the requested tenant.
 
 ## What it checks
 
