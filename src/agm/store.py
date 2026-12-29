@@ -1493,6 +1493,23 @@ class MemoryStore:
                 selected.add(node_id)
                 selected_rows[node_id] = row
 
+        # A derived node points to its source with src=derived, dst=source.
+        changed = True
+        while changed:
+            changed = False
+            for edge in self.conn.execute(
+                "SELECT src, dst FROM edges WHERE type = 'derived_from'"
+            ).fetchall():
+                derived_id, source_id = str(edge["src"]), str(edge["dst"])
+                if source_id not in selected or derived_id in selected:
+                    continue
+                node = self.conn.execute(
+                    "SELECT tenant FROM nodes WHERE id = ?", (derived_id,)
+                ).fetchone()
+                if node is not None and str(node["tenant"]) == ctx.tenant_id:
+                    selected.add(derived_id)
+                    changed = True
+
         # Do not treat corroboration as active after its writer has itself
         # been revoked. Revoke events list the corroboration event IDs withdrawn.
         withdrawn_corroborations: set[int] = set()
@@ -1567,23 +1584,6 @@ class MemoryStore:
             ).fetchone()
             if predecessor is not None and str(predecessor["id"]) not in selected:
                 restore_ids.add(str(predecessor["id"]))
-
-        # A derived node points to its source with src=derived, dst=source.
-        changed = True
-        while changed:
-            changed = False
-            for edge in self.conn.execute(
-                "SELECT src, dst FROM edges WHERE type = 'derived_from'"
-            ).fetchall():
-                derived_id, source_id = str(edge["src"]), str(edge["dst"])
-                if source_id not in selected or derived_id in selected:
-                    continue
-                node = self.conn.execute(
-                    "SELECT tenant FROM nodes WHERE id = ?", (derived_id,)
-                ).fetchone()
-                if node is not None and str(node["tenant"]) == ctx.tenant_id:
-                    selected.add(derived_id)
-                    changed = True
 
         corroboration_event_ids: list[int] = []
         for event in self.conn.execute(
