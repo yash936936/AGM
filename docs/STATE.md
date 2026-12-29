@@ -17,7 +17,7 @@ Last updated 2026-12-30. Entry point: context.md.
 ## Retrieval and Batch 2
 - Paired synthetic benchmark on PR #79 head `f1a9e8d` (run #1129, five seeds, 1,200 distractors) passed its synthetic thresholds: no-hint unanswerable correctness 1.000, single-fact recall 0.997 vs 0.820 baseline, zero forbidden leaks; hint regime scored 1.000 on both. Synthetic only under D-007.
 - G1 real-history evaluation is blocked until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw histories must not be uploaded or committed.
-- Existing scripts provide case validation/evaluation, paired flat/graph benchmarking and a lexical keyword baseline. BM25, vector-only and whole-log comparisons are not integrated into the real-history workflow. The R2.5 agent A/B harness is not implemented. No real-data evaluation has run.
+- Existing scripts provide case validation/evaluation, paired flat/graph benchmarking and a lexical keyword baseline. BM25, vector-only and whole-log comparisons are not integrated into the real-history workflow. A new R2.5 paired agent A/B metrics/report tool and protocol are implemented; it analyzes operator-run paired outcomes but does not execute an agent or judge task success. No real-data evaluation or live agent A/B run has been performed.
 - PR #82 fixes a malformed newline in keyword baseline report output and adds a CLI JSON-parse regression test. This does not complete Batch 2.
 - Batch 3 scale/storage follows G1. Measure 10k/100k/1M only after the G1 decision.
 
