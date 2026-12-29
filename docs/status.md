@@ -1,3 +1,21 @@
+## 2026-12-30 — Reconcile merged PRs and carry comparator implementation onto main
+
+**Task ledger:**
+- PR-82 merge reconciliation: **passed**. GitHub reports PR #82 merged into main as `32ce360`.
+- PR-83 merge reconciliation: **passed**. GitHub reports PR #83 merged into main as `d632bef`.
+- PR-84 CI: **passed**. Exact-head run #1187 on `112a64486c35d7cd885c8f3993213ca9e8898436` passed UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark skipped.
+- PR-84 mainline integration: **in progress**. PR #84 was merged into `batch2/keyword-report-output-rebased` after PR #82 had already merged that base branch into main. Its 11 commits are not ancestors of current main. PR #86 carries the comparator code onto a branch created from main.
+- MCP-REAL: **blocked/unverified** pending an independent named-host session and sanitized evidence.
+- B2-REAL/G1: **blocked** pending 20–40 owner-frozen, de-identified, consented cases in private `eval/real/`.
+
+**Verification:** GitHub Actions evidence only. Local pytest NOT RUN under `docs/script.md`. PR #84 retrieval benchmark skipped. No real-history or host acceptance is claimed.
+
+**Safety:** No production retrieval behavior, REST/MCP contract, dependency, auth, or loopback boundary changed by the comparator work. No raw real histories used. No PR merge initiated in this session.
+
+**Next:** verify PR #86 exact-head CI, then continue the independent host and real-history gates.
+
+---
+
 ## 2026-12-30 — Reconcile post-merge main CI and latest PR #83 head
 
 **Task ledger:**
