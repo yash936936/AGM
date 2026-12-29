@@ -1,3 +1,22 @@
+## 2026-12-30 — Reconcile MCP implementation and roadmap
+
+**Task ledger:**
+- MCP-1 current-state review: **passed by source inspection**. Read the entry point, standing instructions, current state, build plan, roadmap, decisions, task workflow, MCP source, tests, CI workflow and host acceptance checklist.
+- MCP-2 documentation alignment: **implemented on PR #79**. Updated context, build plan, state, architecture, interface index and MCP component guide to reflect D-069.
+- MCP-3 real-host acceptance: **blocked** on an independent MCP host session and sanitized evidence. ChatGPT Free does not support adding a custom MCP server; no ChatGPT host acceptance is claimed.
+- B1-1 paired synthetic benchmark: **thresholds passed** on PR #79 head `f1a9e8d`, run #1129. See paired benchmark evidence below. This does not close real-history G1.
+- B2-1 real-history evaluation: **blocked** on the owner freezing 20–40 de-identified, consented cases locally. No raw history is requested or uploaded.
+
+**Baseline evidence:** main `9a56d4f58342454d70580347b892f886d38fa1fb`; [CI #1126](https://github.com/yash936936/AGM/actions/runs/52489135758); [security audit #30](https://github.com/yash936936/AGM/actions/runs/52489135793). CI passed UI build, responsive Chromium tests and eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit passed. The paired retrieval benchmark was skipped. Local tests were NOT RUN.
+
+**Scope:** No runtime code, REST/MCP schema, dependencies, authorization, or loopback boundary changed. D-069 remains the accepted MCP design. Documentation records MCP as implemented but not accepted in an independent host.
+
+**Paired benchmark evidence (PR #79 head `f1a9e8d`, run #1129):** five seeds, 1,200 distractors. No-hint graph unanswerable correctness 1.000 (target ≥0.80), single-fact recall 0.997 vs baseline 0.820 (no loss), forbidden-value leaks 0.000. Hint regime unanswerable and single-fact 1.000, leaks 0.000. No-hint pooled strict pass 0.773 → 0.992; graph p50 53.75 → 37.95 ms. Hint pooled strict pass 1.000; graph p50 37.50 → 22.38 ms. Artifact `retrieval-before-after`, ID `18180764106`, SHA-256 `48b8569ffa441b548549eec39eede734f8b690185d3579e0d9ebf82c74c02137`. Synthetic-only evidence; not a real-history claim. UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed.
+
+**Next:** finish the docs update, validate its new exact head in CI, then merge PR #79. Batch 2 remains blocked on owner-frozen local cases.
+
+---
+
 ## 2026-12-29 — Start Batch 0 cleanup reconciliation and Batch 1 final acceptance
 
 **Task ledger (run `docs/script.md`):**

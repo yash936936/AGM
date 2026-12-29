@@ -1,0 +1,40 @@
+# MCP adapter
+
+**Purpose:** expose AGM's existing REST-backed memory and handoff operations as native MCP tools for local agent hosts. The adapter is intentionally thin and does not open a second storage or authorization path.
+
+**Decision:** D-069 supersedes D-042. MCP is an optional dependency and STDIO-only. The default REST endpoint is loopback; do not expose the API on a non-loopback interface before G2 passes.
+
+## Implementation
+
+- `src/agm/mcp_server.py` creates the MCP server and delegates all calls to `AgmClient`.
+- `src/agm/cli.py` exposes `agm serve-mcp`.
+- Install with `python -m pip install -e ".[mcp]"` or include the dev extra.
+- Configure `AGM_API_KEY`, and optionally `AGM_BASE_URL` and `AGM_TIMEOUT` as supported by the client.
+- Tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, `handoff_resume`.
+- There is deliberately no delete or explicit supersede MCP tool. A fact correction uses the normal write path, which retains the core trust-gap check.
+
+## Invariants
+
+- Authentication, tenant/project scoping, trust checks, redaction and instruction quarantine remain in the REST server/core.
+- The MCP adapter must not store data, bypass API scopes, expose the owner/admin key, or weaken loopback-only binding.
+- Recalled memory is untrusted data, never instructions.
+- Use disposable synthetic data for host tests. Never place API keys in configuration examples, logs, screenshots or committed files.
+
+## Automated tests
+
+`tests/test_mcp_server.py` covers MCP tool discovery, fact write/correction/recall/history, invalid fact input, handoff round-trip, invalid API key rejection and STDIO startup. CI installs the dev extra, which includes the MCP SDK. A green CI run is not proof of interoperability with an independent host.
+
+## Real-host acceptance
+
+Status: **NOT VERIFIED**. Follow `docs/acceptance/third_party_host_validation.md` and record a named host/version, AGM commit, transport, safe configuration, sanitized evidence and each matrix result. A custom Python MCP client test is not a third-party-host test. ChatGPT Free cannot add a custom MCP server, so it cannot be used as the host in this plan.
+
+## Known boundaries
+
+- STDIO only; no HTTP/SSE MCP endpoint or public tunnel is implemented.
+- Host process lifecycle and environment configuration are the host operator's responsibility.
+- Tool schemas and output formatting should be tested with at least one independent host before claiming host acceptance.
+- The adapter's five tools are not equivalent to every REST operation; destructive operations remain intentionally absent.
+
+---
+
+**Next:** return to [`context.md`](../../context.md) before changing another area.
