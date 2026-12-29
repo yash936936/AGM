@@ -703,6 +703,11 @@ class MemoryStore:
 
         The item is re-sanitized here, so calling this directly is also safe.
         """
+        if item.valid_from is not None:
+            try:
+                _iso_key(item.valid_from)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("valid_from must be an ISO 8601 timestamp") from exc
         guarded_item = inspect_write_item(item)
         item = guarded_item.item
         redactions = int(redactions) + guarded_item.redactions
