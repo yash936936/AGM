@@ -1,3 +1,19 @@
+## DBG-025 — Synthetic graph report counted cross-tenant edges — 2026-12-30
+
+**Task:** Review `tools/agm-synth` graph export behavior.
+
+**Found:** `graph.py` counted edge types across the entire database, even though its node and entity export was tenant-filtered. It also opened the database with SQLite's default read/write-create behavior, so a misspelled database path could create an empty file.
+
+**Fixed:** Open the source database in SQLite read-only URI mode. Scope edge counts to edges whose two endpoints belong to the requested tenant's node or entity IDs. Keep the rendered entity graph limited to that tenant's relation edges.
+
+**Regression coverage:** `tests/test_agm_synth_graph.py` checks cross-tenant exclusion and that a missing database is not created.
+
+**Verification:** GitHub Actions pending for the MCP dashboard branch. Local pytest NOT RUN.
+
+**Residual risk:** The synthetic runner still uses an in-process HTTP server, so its latency is not representative of a separate host/network deployment. It does not test the MCP wrapper or independent agent hosts.
+
+---
+
 ## DBG-024 — Connection audit metadata could retain secrets and failed deletes could remain pending — 2026-12-28
 
 **Task:** Resolve two Codex P2 findings on PR #75.
