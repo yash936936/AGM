@@ -5,7 +5,7 @@
 - MCP-H2 live host interoperability: **blocked**. Requires an actual host product/version and an operator-controlled local session using disposable synthetic data. No custom Python client or CI smoke test is substituted for this gate.
 - B2-1 private dataset entry criteria: **blocked**. No owner-frozen 20–40 case dataset is present or verified. Raw histories must remain local and must not be committed or uploaded.
 - B2-2 harness inspection: **partial**. Existing case builder, evaluator, paired flat/graph runner and keyword baseline are present. BM25/vector-only/whole-log comparisons are not integrated into the real-history workflow, and the R2.5 agent A/B harness is not implemented. No real-data evaluation was run.
-- B2-3 aggregate report output: **fixed in PR #82 candidate**. The keyword baseline CLI wrote a literal backslash-n suffix to its `--output` file. The serialization fix and a regression test are included; exact-head CI is pending.
+- B2-3 aggregate report output: **fixed in PR #82 candidate**. The keyword baseline CLI wrote a literal backslash-n suffix to its `--output` file. The serialization fix and a regression test are included. Exact-head UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed; the retrieval benchmark was skipped because this change does not affect retrieval. PR #82 remains open and unmerged.
 
 **Changed:** `eval/keyword_baseline.py`, `tests/test_real_history_eval.py`, `docs/debug.md` (DBG-025). The fix only changes report-file serialization; it does not alter retrieval behavior or thresholds.
 
@@ -13,7 +13,7 @@
 
 **Safety:** No raw histories, credentials, real user data, new dependencies, MCP transport changes, or non-loopback binding changes. Synthetic fixtures remain smoke tests only.
 
-**Next:** validate the rebased report-output fix in CI. Real-host acceptance still needs a named independent host session; Batch 2 evaluation still needs the owner-frozen private dataset and pre-registered thresholds.
+**Next:** implement the missing BM25/vector-only/whole-log integration and R2.5 agent A/B harness without using or fabricating real cases. Real-host acceptance still needs a named independent host session; Batch 2 evaluation still needs the owner-frozen private dataset and pre-registered thresholds.
 
 ---
 
