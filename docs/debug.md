@@ -1,3 +1,17 @@
+## DBG-026 — Comparative baseline revocation replay depended on wall-clock time — 2026-12-30
+
+**Task:** Review Batch 2 BM25, hash-vector and whole-log evaluation baselines.
+
+**Found:** The fixture lifecycle simulator used the current wall-clock time to decide whether a memory with a missing creation timestamp fell before a revocation cutoff. Identical frozen cases could therefore produce different candidate sets on different run dates.
+
+**Fixed:** Removed the wall-clock branch. A memory with an unknown creation timestamp is conservatively excluded when a writer-revocation operation applies. Added a regression test with a future cutoff to prove deterministic fail-closed handling.
+
+**Verification:** Regression coverage added; exact-head CI is pending. Local pytest NOT RUN under `docs/script.md`. The prior run #1185 was cancelled after the branch advanced and does not verify the current head.
+
+**Residual risk:** This is an evaluation-only lifecycle approximation. Unknown timestamps may over-exclude memories; baseline results must disclose this limitation. No production retrieval behavior changed.
+
+---
+
 ## DBG-025 — Keyword baseline CLI wrote an invalid JSON report file — 2026-12-30
 
 **Task:** Run the Batch 2 real-history preparation workflow and inspect its local aggregate-report path.

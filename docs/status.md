@@ -1,3 +1,19 @@
+## 2026-12-30 — Add Batch 2 comparative retrieval baselines
+
+**Task ledger:**
+- B2-5 baseline implementation: **implemented, CI pending** on PR #84 head `7fd7809d009a3da9e720ffaf606f86984e950bc9`. Added BM25, AGM HashEmbedder cosine ranking, and whole-log-in-context upper-bound comparisons to the paired benchmark report.
+- B2-5 report privacy: **implemented**. Reports contain aggregate metrics only, not case IDs, prompts, memory text or retrieved values.
+- B2-5 lifecycle replay: **implemented with documented approximation**. Candidate memories are tenant/project filtered and fixture lifecycle operations are replayed without using production retrieval. Missing timestamps under writer revocation are conservatively excluded.
+- Verification: the earlier run #1185 was cancelled after the branch advanced. UI build and four Ubuntu Python jobs passed on its pre-fix head; four Windows jobs were cancelled. Current head has no completed exact-head CI evidence. Retrieval benchmark was skipped. Local pytest NOT RUN under `docs/script.md`.
+- Limitations: BM25 is in-memory, not SQLite FTS. Vector-only uses `hash-256-v1`, not semantic sentence embeddings. Whole-log is a high-context upper-bound. These synthetic fixture baselines do not close G1.
+- Owner blockers remain: 20–40 private consented/de-identified real-history cases, independent MCP host validation, and independent security/privacy review.
+
+**Changed:** `eval/comparative_baselines.py`, `eval/benchmark_runner.py`, `tests/test_benchmark_runner.py`, `docs/core_benchmarking.md`, `docs/debug.md`, `docs/STATE.md`, `context.md`.
+
+**Next:** Verify current exact-head CI, then review aggregate baseline metrics on the frozen synthetic fixture. Do not claim real-history acceptance or merge without explicit authorization.
+
+---
+
 ## 2026-12-30 — Paired agent A/B reporting harness
 
 **Task ledger (run `docs/script.md`):**
