@@ -171,6 +171,11 @@ def test_revoking_writer_restores_prior_value_and_preserves_independent_confirma
             "SELECT status FROM nodes WHERE id = ?", (original.item_id,)
         ).fetchone()["status"] == "active"
         assert store.retrieve(owner, "service policy", entity="service", expand=False).items[0].value == "good"
+        store.rebuild_views()
+        assert store.conn.execute(
+            "SELECT status FROM nodes WHERE id = ?", (original.item_id,)
+        ).fetchone()["status"] == "active"
+        assert store.retrieve(owner, "service policy", entity="service", expand=False).items[0].value == "good"
 
         confirmed = store.write(first, WriteItem(
             kind="fact", entity="service", attribute="owner", value="team-a",
