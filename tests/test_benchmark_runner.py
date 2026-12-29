@@ -153,3 +153,19 @@ def test_whole_log_baseline_exposes_forbidden_active_values():
     report = evaluate_comparative_baselines([case])
     assert report["whole_log_in_context"]["forbidden_value_leaks"] == 1
     assert report["whole_log_in_context"]["abstention_accuracy"] == 0.0
+
+
+
+def test_revocation_with_missing_timestamp_is_deterministically_fail_closed():
+    from eval.comparative_baselines import _active_memories
+
+    case = _case()
+    case["memories"][0]["writer_id"] = "writer-to-revoke"
+    case["memories"][0].pop("created_at", None)
+    case["operations"] = [{
+        "type": "revoke_writer",
+        "writer_id": "writer-to-revoke",
+        "since": "2099-01-01T00:00:00Z",
+        "context": {"tenant_id": "tenant-a", "writer_id": "admin", "project": "eval"},
+    }]
+    assert _active_memories(case) == []
