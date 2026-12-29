@@ -1,3 +1,37 @@
+## 2026-12-30 — Paired agent A/B reporting harness
+
+**Task ledger (run `docs/script.md`):**
+- B2-4 paired agent A/B metrics: **implemented, CI pending**. Added a strict JSONL schema requiring one with-AGM and one without-AGM outcome per task, boolean success labels and provider-reported input/output token counts. The analyzer emits aggregate-only success and token deltas and rejects extra fields that could carry prompts or completions.
+- B2-4 protocol: **documented** in `docs/acceptance/agent_ab_evaluation.md`. It requires frozen tasks/rubric, same agent/model/settings, paired runs, counterbalanced order and no raw content in the metrics file.
+- Limits: this is a reporting harness, not an agent executor or automatic success judge. Live agent runs and scoring remain operator-run. BM25, vector-only and whole-log retrieval baselines remain unimplemented in the real-history workflow.
+- MCP independent-host acceptance remains **blocked / NOT VERIFIED** until a named real host session and sanitized evidence are reviewed.
+- Batch 2 real-history execution remains **blocked** until 20–40 consented, de-identified cases are frozen locally under private `eval/real/`. No real cases or agent runs were used.
+
+**Changed:** `eval/agent_ab_report.py`, `tests/test_agent_ab_report.py`, `docs/acceptance/agent_ab_evaluation.md`, `docs/STATE.md`, `context.md`.
+
+**Verification:** Exact-head CI for these new commits has not completed. Local pytest NOT RUN. The paired-report tests cover aggregation, unpaired/duplicate inputs, strict rejection of raw-content fields, and parseable aggregate JSON output. No Batch 2 metrics or G1 decision are claimed.
+
+---
+
+## 2026-12-30 — Batch 2 report preflight and MCP host acceptance review
+
+**Task ledger (run `docs/script.md`):**
+- MCP-H1 adapter and host checklist review: **passed by source inspection**. Confirmed the optional STDIO adapter delegates to `AgmClient`, and reviewed the required independent-host matrix. No independently maintained MCP host runtime is available in this session; real-host acceptance remains **blocked / NOT VERIFIED**.
+- MCP-H2 live host interoperability: **blocked**. Requires an actual host product/version and an operator-controlled local session using disposable synthetic data. No custom Python client or CI smoke test is substituted for this gate.
+- B2-1 private dataset entry criteria: **blocked**. No owner-frozen 20–40 case dataset is present or verified. Raw histories must remain local and must not be committed or uploaded.
+- B2-2 harness inspection: **partial**. Existing case builder, evaluator, paired flat/graph runner and keyword baseline are present. BM25/vector-only/whole-log comparisons are not integrated into the real-history workflow, and the R2.5 agent A/B harness is not implemented. No real-data evaluation was run.
+- B2-3 aggregate report output: **fixed in PR #82 candidate**. The keyword baseline CLI wrote a literal backslash-n suffix to its `--output` file. The serialization fix and a regression test are included. Exact-head UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed; the retrieval benchmark was skipped because this change does not affect retrieval. PR #82 remains open and unmerged.
+
+**Changed:** `eval/keyword_baseline.py`, `tests/test_real_history_eval.py`, `docs/debug.md` (DBG-025). The fix only changes report-file serialization; it does not alter retrieval behavior or thresholds.
+
+**Verification:** Original PR #81 exact-head UI build and eight Python matrix jobs passed; its paired benchmark was skipped. Local pytest NOT RUN. The rebased candidate must pass exact-head CI. No Batch 2 real-history metrics or MCP host acceptance are claimed.
+
+**Safety:** No raw histories, credentials, real user data, new dependencies, MCP transport changes, or non-loopback binding changes. Synthetic fixtures remain smoke tests only.
+
+**Next:** implement the missing BM25/vector-only/whole-log integration and R2.5 agent A/B harness without using or fabricating real cases. Real-host acceptance still needs a named independent host session; Batch 2 evaluation still needs the owner-frozen private dataset and pre-registered thresholds.
+
+---
+
 ## 2026-12-30 — Reconcile MCP implementation and roadmap
 
 **Task ledger:**
