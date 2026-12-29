@@ -1,7 +1,7 @@
 # AGM build plan: batches and review gates
 
 Basis: `docs/ROADMAP.md` (v0.7 → v1.0). Current state: v0.7.0, local-only prototype; latest recorded local run: 308 passed / 2 xfailed (Windows, Python 3.14).
-Rule that shapes the order: **evidence before features.** The graph has not beaten a flat baseline on any data yet, so no batch builds graph-specific features before gate G1.
+Rule that shapes the order: **evidence before features.** The paired synthetic Batch 1 benchmark now shows graph retrieval ahead of the flat baselines on that corpus. This is diagnostic evidence only under D-007; real-history G1 remains open, so no graph-specific scale work starts before G1.
 
 ## Overview
 
@@ -14,7 +14,7 @@ Rule that shapes the order: **evidence before features.** The graph has not beat
 | 4 | Security hardening | 3 wks | threat model, isolation matrix, audit log | external review (R3.5) |
 | 5 | Remote deploy + host acceptance | 2–3 wks | **v0.9** | **G2** |
 | 6 | Release | 2 wks | **v1.0** | four release gates |
-| 7 | Optional integrations | n/a | MCP shim, teams | triggers in ROADMAP R6 |
+| 7 | Optional integrations | n/a | teams and roles, PostgreSQL | triggers in ROADMAP R6; MCP is implemented separately under D-069 |
 
 The UI is now an owner-prioritized parallel workstream under D-054, ahead of the remaining roadmap batches. Total roadmap timing excludes this UI work. Batches 2 and 4/5 depend on things only you can do (cases, a reviewer, a deploy account).
 
@@ -229,8 +229,8 @@ Remote binding stays off until a reviewer other than the builder signs the check
 **Done when:** the four release gates in `ROADMAP.md` section 8 are each PASS, FAIL or WAIVED with a named risk owner.
 **Status:** Not started
 
-### Phase 7 — Only if demanded
-MCP shim as a thin REST client, teams and roles, PostgreSQL, web UI. Triggers are in `ROADMAP.md` R6. Not planned.
+### Phase 7 — Optional extensions only if demanded
+MCP is implemented under D-069 as an optional STDIO wrapper over `AgmClient`; it is no longer pending Batch 7 work. Independent-host acceptance is tracked separately and remains NOT VERIFIED. Remaining R6 options are teams and roles, PostgreSQL, and any further web UI scope. They remain deferred until their triggers in `ROADMAP.md` are met.
 
 ## Claude review checklist (per batch)
 
