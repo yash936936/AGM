@@ -1,3 +1,19 @@
+## 2026-12-30 — Reconcile post-merge main CI and latest PR #83 head
+
+**Task ledger:**
+- MAIN-CI-1 post-merge verification: **passed**. Exact main SHA `b9e1c3dcb6824433a6eaaff255bf5a63514817c7`, workflow run #1138 passed UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark skipped.
+- PR-82-1: **passed**. Exact head `70e698c8f0eaf67605bdcaf9c4a625e51cfa515f`, run #1155 passed UI build, all eight Python jobs and retrieval benchmark.
+- PR-83-1: **passed**. Latest exact head `0f00246f71fe8553bf3981965bc7194ca132b92f`, run #1183 passed UI build and all eight Python jobs. Security audit #47 passed. Retrieval benchmark skipped.
+- PR review/merge: **blocked** pending owner review and explicit merge authorization. Both PRs remain open and unmerged; no submitted reviews or inline review threads are recorded.
+- MCP-REAL: **blocked/unverified** pending a real independent MCP host session and sanitized evidence.
+- B2-REAL/G1: **blocked** pending 20–40 owner-frozen, de-identified, consented cases stored locally. Raw histories must remain private.
+
+**Scope:** Documentation reconciliation only. No runtime code or public contracts changed. Local pytest NOT RUN under `docs/script.md`.
+
+**Next:** owner review and explicit merge authorization for PRs #82/#83. Independently complete MCP host validation and freeze the private real-history evaluation set. Keep G1/G2 closed until their required evidence passes.
+
+---
+
 ## 2026-12-30 — Reconcile exact-head CI for PRs #82 and #83
 
 **Task ledger (run `docs/script.md`):**
