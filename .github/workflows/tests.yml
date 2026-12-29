@@ -36,6 +36,19 @@ jobs:
         run: git diff --check
       - name: Run test suite
         run: python -m pytest -q
+      - name: Run expanded synthetic paired retrieval benchmark
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        run: python -m eval.benchmark_runner examples/benchmark_acceptance.synthetic.v2.jsonl --output "$RUNNER_TEMP/synthetic-v2-report.json"
+      - name: Print expanded synthetic benchmark report
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        run: cat "$RUNNER_TEMP/synthetic-v2-report.json"
+      - name: Upload expanded synthetic benchmark report
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-eval-report-${{ github.sha }}
+          path: ${{ runner.temp }}/synthetic-v2-report.json
+          retention-days: 14
       - name: Run REST integration smoke client
         run: python examples/rest_smoke_client.py
       - name: Build wheel and inspect package contents
