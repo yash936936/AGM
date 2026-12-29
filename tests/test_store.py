@@ -518,3 +518,10 @@ def test_write_rejects_invalid_valid_from_timestamp(store, ctx):
             kind="fact", entity="release", attribute="date", value="x",
             text="Release date is invalid.", valid_from="yesterday",
         ))
+
+
+def test_quarantined_write_rejects_invalid_valid_from_timestamp(store, ctx):
+    with pytest.raises(ValueError, match="valid_from must be an ISO 8601 timestamp"):
+        store.write_quarantined(ctx, WriteItem(
+            kind="episode", text="Quarantined note.", valid_from="yesterday",
+        ))
