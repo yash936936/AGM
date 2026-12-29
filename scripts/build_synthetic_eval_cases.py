@@ -89,10 +89,10 @@ def build_cases(repeats: int = DEFAULT_REPEATS) -> list[dict[str, Any]]:
             [_memory(tenant, writer, entity, "owner", new_value), *base_memories],
             _query(tenant, reader, entity, query_text), expected=[new_value], expect_abstain=False,
         ))
-        unknown = f"missing-svc-{suffix}"
+        unknown = f"orbital-ship-{suffix}"
         cases.append(_case(
             f"synthetic-v2-abstention-{suffix}", "abstention", base_memories,
-            _query(tenant, reader, unknown, f"What is the owner of {unknown}?"), expect_abstain=True,
+            _query(tenant, reader, unknown, f"What is the launch code for {unknown}?"), expect_abstain=True,
         ))
         correction = {
             "type": "correction", "context": _context(tenant, writer), "target_memory_index": 0,
