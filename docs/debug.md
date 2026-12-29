@@ -1,3 +1,15 @@
+## DBG-028 — Supersede endpoint allowed lower-trust writers to replace owner facts — 2026-12-30
+
+**Found by:** New CI integration test for `tools/agm-synth` on PR #83. The untrusted supersede scenario failed consistently across Linux and Windows Python jobs.
+
+**Root cause:** `MemoryStore._supersede_unguarded` checked tenant and active status but did not compare caller trust tier with the target node's tier. Any writer with `memory:write` could supersede a higher-trust fact. The synthetic agent key also had `memory:delete`, invalidating its intended negative deletion test.
+
+**Fix:** Reject supersede when caller `tier_weight` is lower than the target node's tier. Map this policy denial to HTTP 403. Remove `memory:delete` from the synthetic agent key so its deletion attempt exercises scope enforcement. Add a direct store regression test.
+
+**Verification:** Exact-head CI pending after fix. Previous run #1166 had UI build pass and failed the new synthetic integration test in all reported Python jobs. Local pytest NOT RUN.
+
+---
+
 ## DBG-027 — Synthetic runner could wait forever for API startup and skip shutdown on failure — 2026-12-30
 
 **Task:** Review synthetic runner process lifecycle.
