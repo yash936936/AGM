@@ -36,6 +36,14 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Non-goals until separately approved:** public backend deployment, remote binding, CORS expansion, LLM calls from AGM, REST mutation execution for active-memory proposals, raw memory event payload exposure, new dependencies, or weakening tenant/scope enforcement.
 
+## MCP integration acceptance (D-069)
+
+**Implementation status:** Built and merged in PR #77. The optional `mcp` extra provides a STDIO MCP server over `AgmClient`; it exposes five tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, and `handoff_resume`. The adapter does not own storage, trust, redaction, tenant scoping, or authorization. The REST server remains the enforcement point.
+
+**Automated coverage:** `tests/test_mcp_server.py` covers tool discovery, a write/correction/recall/history flow, invalid fact input, handoff round-trip, rejected API credentials, and STDIO startup. This is MCP SDK integration coverage, not proof of interoperability with Claude Desktop, Claude Code, Codex, or another independent host.
+
+**Remaining acceptance:** run the matrix in `docs/acceptance/third_party_host_validation.md` with at least one named independent host and disposable synthetic data; capture host/version, exact AGM SHA, sanitized logs, and results. ChatGPT Free does not provide the custom MCP server connection needed to count ChatGPT as this host. Do not expose AGM beyond loopback or use production/real user memories for this test. Mark host acceptance NOT VERIFIED until evidence is reviewed.
+
 ## Batch scopes
 
 **Batch 1: Retrieval correctness.** R2.6f (wording-independent answer-slot), R2.6c (abstention, before/after on v3), R2.6d (near-duplicate names), R2.1 (optional sentence-embedder extra, lazy import), R2.3 (BM25, vector-only, whole-log baselines), R0.3 (add 3.14 to CI), R0.4 (CHANGELOG, release procedure), identify and resolve the 2 xfails.
@@ -79,7 +87,7 @@ Update the **Status** line when a batch closes (after review), together with `ST
 **Items:** R2.6f, R2.6c, R2.6d, R2.1, R2.3, R0.3, R0.4, X1 (explain the 2 xfails).
 **Files touched:** `src/agm/retrieve.py`, `src/agm/embed.py`, `eval/labelled_v3.py`, `eval/relation_heldout.py` (or a new held-out file), `eval/benchmark_runner.py`, `tests/test_retrieve.py`, `tests/test_labelled_v3.py`, `.github/workflows/tests.yml`, `pyproject.toml`, `CHANGELOG.md`, `docs/benchmarks/`, `docs/decisions.md`
 **Done when:** each item meets its "done when" in `ROADMAP.md`; abstention raises unanswerable correctness to ≥ 0.8 with single-fact recall down by ≤ 0.02; no forbidden-value leaks; every xfail is fixed or has a decision entry; v0.7.x tagged.
-**Status:** In progress on `main`. PR #66's benchmark-workflow isolation change merged as `9622a53`; follow-up retrieval fixes are `b5b6e73` (entity-boundary regex), `77ec098` (flat location slot and direct-result behavior), and `d7816d9` (graph location/region slot parity). Exact-head run #781 on `d7816d9` passed all eight Ubuntu/Windows Python 3.11–3.14 jobs, including pytest, hygiene, REST smoke and package inspection. Run #780 on `77ec098` failed only the two historical-location tests (322 passed); graph answer-slot parity was fixed in `d7816d9`, and #781 passed. The paired benchmark was skipped on push runs #780/#781. A labelled PR rerun is being prepared to generate the final-head paired artifact. Batch 1 is NOT accepted: the previously reported synthetic run on `c6e9eb7` had 50.7% unanswerable correctness, below the roadmap's ≥0.80 target, and is not final-head evidence. No local test execution is claimed.
+**Status:** In progress on `main`. Retrieval implementation and baseline additions are merged. Main commit `9a56d4f` has successful CI run #1126 (UI build, responsive browser tests, and all eight Ubuntu/Windows Python 3.11–3.14 jobs) and successful security audit #30. The opt-in paired retrieval-benchmark job was skipped on the push run. Batch 1 remains NOT ACCEPTED until the labelled five-seed, 1,200-distractor paired artifact is produced and reviewed against the unanswerable correctness (≥0.80), single-fact recall loss (≤0.02), and leak constraints. Local tests were NOT RUN in this workflow.
 
 ### Phase 2 — Real-data evidence and gate G1 (batch 2)
 **Goal:** find out whether graph retrieval beats the best flat baseline on real usage, and decide.
@@ -119,8 +127,8 @@ Remote binding stays off until a reviewer other than the builder signs the check
 **Done when:** the four release gates in `ROADMAP.md` section 8 are each PASS, FAIL or WAIVED with a named risk owner.
 **Status:** Not started
 
-### Phase 7 — Only if demanded
-MCP shim as a thin REST client, teams and roles, PostgreSQL, web UI. Triggers are in `ROADMAP.md` R6. Not planned.
+### Phase 7 — Optional extensions only if demanded
+MCP is implemented under D-069 as an optional STDIO wrapper over AgmClient; it is no longer pending Batch 7 work. Its real-host acceptance is tracked separately and remains NOT VERIFIED because this repository has no evidence from a named independent MCP host. Remaining R6 options are teams and roles, PostgreSQL, and any further web UI scope. They remain deferred until their triggers in `ROADMAP.md` are met.
 
 ## Retrieval latency, accuracy and persistence follow-up
 
