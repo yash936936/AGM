@@ -8,7 +8,7 @@
 - B2-4 A/B JSONL fixture regression: **fixed on PR #82** in commit `70e698c`. Run #1154 exposed 1 failing test (357 passed) on Ubuntu Python 3.14 and Windows Python 3.12; exact-head run #1155 passed the UI build, all eight Python matrix jobs and the retrieval benchmark.
 - MCP-REAL and B2-REAL: **blocked** on independent named-host evidence and owner-frozen 20–40 de-identified, consented cases respectively. No host acceptance or real-history results are claimed.
 
-**Verification:** Local tests NOT RUN under `docs/script.md`. PR #82 exact-head run #1155 passed. PR #83 exact-head run #1164 is pending; local pytest NOT RUN.
+**Verification:** Local tests NOT RUN under `docs/script.md`. PR #82 exact-head run #1155 passed. PR #83 latest exact-head CI is pending; local pytest NOT RUN.
 
 **Safety:** No REST/MCP schema, credential handling, storage, authorization or loopback behavior changed. No API key is embedded in the UI. No real histories or real user data were used.
 
