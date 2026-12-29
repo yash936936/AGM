@@ -17,7 +17,7 @@ from .db import connect
 from .embed import Embedder, HashEmbedder
 from .events import HybridLogicalClock, append_event, decode_payload, utc_now
 from .guard import inspect_write_item, sanitize_task_state, sanitize_value
-from .trust import is_probationary
+from .trust import is_probationary, tier_weight
 from .models import (
     Ctx, DeleteResult, ExpiryResult, Node, Readback, ReadbackReport, RevokeResult, TaskState,
     Packet, ResumeResult, RetrieveResult, RetrieveRoute, WriteItem, WriteResult,
@@ -899,6 +899,8 @@ class MemoryStore:
         ).fetchone()
         if old is None:
             raise KeyError(fact_id)
+        if tier_weight(ctx.tier) < tier_weight(str(old["tier"])):
+            raise PermissionError("A lower-trust writer cannot supersede a higher-trust memory.")
         if item.kind != "fact":
             raise ValueError("supersede requires a fact WriteItem")
         if not item.entity:
