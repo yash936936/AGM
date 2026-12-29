@@ -12,7 +12,7 @@ Repository: `yash936936/AGM`. Default branch: `main`. Licence: Apache-2.0.
 
 The target is a tool agents can use today through the Python library, REST, the stdlib client and the CLI, with evidence about whether graph retrieval is worth keeping, then a reviewed remote deployment.
 
-- D-042 removed MCP. REST and the library are the supported integration surfaces; an MCP shim would be a thin client of REST (roadmap R6), only if demanded.
+- D-069 supersedes D-042: the optional MCP adapter is implemented as a thin STDIO wrapper over the REST client. It exposes `memory_recall`, `memory_remember`, `memory_history`, `handoff_save` and `handoff_resume`; it contains no storage or policy logic. Real third-party-host acceptance remains open.
 - D-045 to D-048 are done: hashed keys with hot reload, delete semantics, contested candidates withheld by default, entity hints scope graph seeds, and relation-following is independent of query wording.
 - Gate G1 (graph or not): after real-data evidence (R2.2 to R2.4). Until then the graph hypothesis is unproven; synthetic results are diagnostic, not real-use evidence (D-007).
 - Gate G2 (go remote): non-loopback binding stays refused until the threat model and an independent review pass (R3.4, R3.5).
@@ -33,10 +33,10 @@ These are invariants, not optional adapter behavior. Follow [AGENTS.md](AGENTS.m
 Use [docs/STATE.md](docs/STATE.md) for the live blockers and [docs/readme.md](docs/readme.md) for the capability-by-capability evidence matrix. The current documented baseline is:
 
 - Implemented and covered by automated tests: event log/replay, core redaction and quarantine, flat and graph retrieval, contested handling, lifecycle operations, REST, Python client and CLI, and read-only active-memory routes.
-- Main CI run #781 passed all eight Ubuntu/Windows Python 3.11–3.14 jobs on commit `d7816d9`. This does not close the separate benchmark acceptance gate.
+- Main CI run #1126 passed the UI build, responsive browser tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs on main commit `9a56d4f`. Security audit run #30 passed. The retrieval-benchmark job was skipped, so Batch 1 remains NOT ACCEPTED.
 - **Owner-prioritized UI (D-054/D-055):** the separate React + TypeScript dashboard in `ui/` implements Active Memory, Sessions/Handoff, entity-history Timeline, Connections/permissions and retrieval-derived Graph Explorer. PR #68 was squash-merged as `d1dbf58`. Exact-head run #902 passed the UI build, component tests, Chromium responsive test and all eight Python matrix jobs. The Vercel production deployment is READY and SSO-protected; it is a static frontend and cannot reach the local loopback AGM API. See `docs/components/ui.md` and `docs/STATE.md`.
 - Batch 1 is NOT ACCEPTED: final-head paired benchmark evidence is missing, and the last available synthetic result missed the unanswerable-correctness threshold.
-- Not verified: real-history evaluation, independent security/privacy review, third-party host integration, production remote deployment and vector-search scale.
+- Implemented but not host-accepted: the optional MCP STDIO adapter (D-069). Not verified: real-history evaluation, independent security/privacy review, third-party host integration, production remote deployment and vector-search scale.
 
 Treat these as the last recorded baseline, not proof of the current checkout. Recheck the latest commit, CI and [docs/STATE.md](docs/STATE.md) before acting.
 
@@ -56,7 +56,7 @@ See [docs/decisions.md](docs/decisions.md), [docs/ROADMAP.md](docs/ROADMAP.md), 
 - Supply the deploy account and approve a controlled deployment only after the security gate.
 - Complete real-host validation against at least two actual agent hosts; CI smoke tests alone do not count.
 
-The current owner blockers and exact next action are maintained in [docs/STATE.md](docs/STATE.md), not duplicated here.
+The current owner blockers and exact next action are maintained in [docs/STATE.md](docs/STATE.md), not duplicated here. MCP's implementation and acceptance checklist are in [docs/components/mcp.md](docs/components/mcp.md).
 
 ## Source of truth
 
