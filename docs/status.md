@@ -1,3 +1,24 @@
+## 2026-12-30 — Complete PR #83 exact-head verification
+
+**Task ledger (run `docs/script.md`):**
+- SYNTH-4 URL credential redaction: **passed** on exact-head CI.
+- SYNTH-5 malformed `valid_from`: **passed** on exact-head CI.
+- SYNTH-6 writer revocation restore/preservation and deterministic replay: **passed** on exact-head CI.
+- SYNTH-7 withdrawn-corroboration and derived-dependent handling: **passed** on exact-head CI.
+- MCP dashboard, graph export and delete-scrub coverage: **passed** on exact-head CI.
+- MCP-REAL: **blocked/unverified** pending a named independent MCP host session and sanitized evidence.
+- B2-REAL: **blocked** pending the owner's 20–40 de-identified, consented cases frozen locally.
+
+**Exact-head evidence:** PR #83 head `f41331cb221a8bb670310767eee4b06a0488883a`, GitHub Actions run #1178 passed the UI build, component tests, responsive Chromium browser tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #42 passed. The retrieval benchmark was skipped and is not claimed. Local pytest NOT RUN under `docs/script.md`.
+
+**Changed:** core guard/store, direct regression tests, D-071, DBG-029, current state, task history and PR description.
+
+**Safety:** no REST/MCP schema, credential storage, scopes, loopback boundary or remote deployment behavior changed. No real histories were used. PR #83 remains open and unmerged pending owner review/authorization.
+
+**Next:** review the full PR #83 diff, then wait for explicit merge authorization. Keep independent MCP host acceptance and real-history G1 open.
+
+---
+
 ## 2026-12-30 — Fix PR #83 synthetic security regressions
 
 **Task ledger (run `docs/script.md`):**
