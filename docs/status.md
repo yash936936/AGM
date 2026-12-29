@@ -1,3 +1,19 @@
+## 2026-12-30 — Reconcile exact-head CI for PRs #82 and #83
+
+**Task ledger (run `docs/script.md`):**
+- CI-82 exact-head verification: **passed**. PR #82 head `70e698c8f0eaf67605bdcaf9c4a625e51cfa515f`, run #1155 passed UI build, all eight Ubuntu/Windows Python 3.11–3.14 jobs and retrieval benchmark.
+- CI-83 exact-head verification: **passed**. PR #83 head `cbfbd363cef4b1a6fb1e7d821e9171f52e827e54`, run #1182 passed UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark was skipped.
+- SEC-83 dependency audit: **passed**. Security audit run #46 passed `pip-audit` on the same PR #83 head.
+- PR review/merge: **pending owner review and explicit authorization**. Both PRs remain open and unmerged.
+- MCP-REAL: **blocked/unverified** pending a named independent MCP host session and sanitized evidence.
+- B2-REAL/G1: **blocked** pending the owner's 20–40 de-identified, consented cases frozen locally. Raw histories must remain private.
+
+**Scope:** Documentation reconciliation only. No runtime code or public contracts changed. Local pytest NOT RUN under `docs/script.md`; evidence is from exact-head GitHub Actions.
+
+**Next:** owner review and explicit merge authorization for PRs #82/#83. Continue to keep G1 and G2 closed until their independent evidence gates pass.
+
+---
+
 ## 2026-12-30 — Complete PR #83 exact-head verification
 
 **Task ledger (run `docs/script.md`):**
