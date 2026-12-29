@@ -1,3 +1,18 @@
+## 2026-12-30 — Paired agent A/B reporting harness
+
+**Task ledger (run `docs/script.md`):**
+- B2-4 paired agent A/B metrics: **implemented, CI pending**. Added a strict JSONL schema requiring one with-AGM and one without-AGM outcome per task, boolean success labels and provider-reported input/output token counts. The analyzer emits aggregate-only success and token deltas and rejects extra fields that could carry prompts or completions.
+- B2-4 protocol: **documented** in `docs/acceptance/agent_ab_evaluation.md`. It requires frozen tasks/rubric, same agent/model/settings, paired runs, counterbalanced order and no raw content in the metrics file.
+- Limits: this is a reporting harness, not an agent executor or automatic success judge. Live agent runs and scoring remain operator-run. BM25, vector-only and whole-log retrieval baselines remain unimplemented in the real-history workflow.
+- MCP independent-host acceptance remains **blocked / NOT VERIFIED** until a named real host session and sanitized evidence are reviewed.
+- Batch 2 real-history execution remains **blocked** until 20–40 consented, de-identified cases are frozen locally under private `eval/real/`. No real cases or agent runs were used.
+
+**Changed:** `eval/agent_ab_report.py`, `tests/test_agent_ab_report.py`, `docs/acceptance/agent_ab_evaluation.md`, `docs/STATE.md`, `context.md`.
+
+**Verification:** Exact-head CI for these new commits has not completed. Local pytest NOT RUN. The paired-report tests cover aggregation, unpaired/duplicate inputs, strict rejection of raw-content fields, and parseable aggregate JSON output. No Batch 2 metrics or G1 decision are claimed.
+
+---
+
 ## 2026-12-30 — Batch 2 report preflight and MCP host acceptance review
 
 **Task ledger (run `docs/script.md`):**
