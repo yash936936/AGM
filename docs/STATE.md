@@ -4,7 +4,7 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Baseline
 
-- Default branch: `main`, latest merge `7eaac29f3814e476456576d32162a2134fcfe913` (PR #79).
+- Default branch: `main`, latest merge `b9e1c3dcb6824433a6eaaff255bf5a63514817c7` (PR #80).
 - Main CI run #1126 passed the UI build, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs.
 - Security audit run #30 passed `pip-audit`.
 - PR #79 merged the MCP documentation reconciliation and Batch 1 paired benchmark evidence. The benchmark thresholds passed on the PR head; no post-merge CI run has yet been recorded.
@@ -18,6 +18,12 @@ Last updated 2026-12-30. Entry point: context.md.
 - Automated coverage includes tool discovery, fact correction/recall/history, invalid fact input, handoff round-trip, invalid-key rejection and STDIO startup.
 - Real third-party-host acceptance remains NOT VERIFIED. Use disposable synthetic data and the checklist in `docs/acceptance/third_party_host_validation.md`. ChatGPT Free cannot connect a custom MCP server.
 - Documentation reconciliation merged in PR #79 (`7eaac29`); D-069 is now reflected in the project entry point, build plan and component docs.
+
+## MCP dashboard and synthetic test kit
+
+- A read-only MCP setup page is implemented on branch `feature/mcp-dashboard-guide`; PR and exact-head CI are pending. It does not launch STDIO processes, store credentials or claim independent host acceptance (D-070).
+- `tools/agm-synth/graph.py` now opens SQLite read-only and scopes graph edge counts to the selected tenant; cross-tenant and missing-database regression tests were added. Exact-head CI is pending; local tests NOT RUN.
+- PR #82's expanded A/B report branch had one fixture newline regression on run #1154 (357 passed, 1 failed on the reported Ubuntu and Windows jobs). The fixture was corrected in commit `70e698c`; run #1155 is queued. PR #82 remains open and unmerged.
 
 ## Retrieval and evidence gates
 
@@ -35,7 +41,7 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Next
 
-1. Validate post-merge main CI for PR #79 documentation changes.
-2. Complete independent MCP host acceptance with a named host and sanitized evidence; keep AGM loopback-only.
-3. Wait for owner-frozen 20–40 de-identified, consented cases, then execute Batch 2 and decide G1.
-4. Continue Batch 3 and Batch 4 in roadmap order only after G1; keep G2 closed until independent review passes.
+1. Validate exact-head CI for PR #82 and the MCP dashboard/synthetic graph branch; fix any failures.
+2. Review and merge the UI/synthetic graph PR only after checks pass and owner merge authorization is explicit.
+3. Complete independent MCP host acceptance with a named host and sanitized evidence; keep AGM loopback-only.
+4. Wait for owner-frozen 20–40 de-identified, consented cases, then execute Batch 2 and decide G1. Continue Batch 3/4 only after G1; keep G2 closed until independent review passes.
