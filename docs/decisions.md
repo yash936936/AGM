@@ -1,3 +1,15 @@
+## D-071 — Make writer revocation restore fact history and honor independent confirmation — 2026-12-30
+
+**Decision:** Revoking a writer removes that writer's unconfirmed materialized memories and derived dependents. If the revoked writer's active single-valued fact replaced a prior value, restore the nearest surviving predecessor. Preserve a node when an independent writer of equal or higher trust explicitly corroborated that exact node. Persist the preserve/restore IDs in the revocation event so replay has the same outcome.
+
+**Why:** Revocation must withdraw one writer's contribution without erasing an independently confirmed fact or leaving a superseded predecessor hidden after its replacement is revoked.
+
+**Limits:** Original source events remain in the audit log. Corroboration withdrawal remains separate: revoking the corroborating writer withdraws that evidence. No REST route or model schema changes. URL user-info passwords are redacted by the core guard; malformed `valid_from` timestamps are rejected by core writes and supersedes.
+
+**Affects:** `src/agm/store.py`, `src/agm/guard.py`, trust/store regression tests and acceptance documentation. G2 remains closed.
+
+---
+
 ## D-070 — Add a local MCP host guide to the dashboard — 2026-12-30
 
 **Decision:** Add a read-only MCP setup page to the dashboard. It documents the existing D-069 STDIO adapter, host configuration, five tools and acceptance boundaries. It must not start local processes, store API keys, proxy MCP traffic or claim host acceptance.
