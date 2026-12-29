@@ -181,3 +181,25 @@ python -m eval.benchmark_runner examples/benchmark_acceptance.synthetic.v2.jsonl
 The generator emits eight cases per family and validates output with the evaluator's existing JSONL schema. The tests compare generated output byte-for-byte with the committed fixture, check scenario balance, run flat and graph retrieval through lifecycle operations and replay, and check that reports omit case IDs and memory values. Comparator reports remain aggregate-only. Whole-log-in-context is an upper bound and is expected to expose unrelated active values in some cases.
 
 This is invented regression data only. It does not establish H1–H7, real-history retrieval quality, or G1. Keep real-history cases private and separate.
+
+
+## Recorded synthetic regression run — 2026-12-30
+
+GitHub Actions run #1206 on code head `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a`, Ubuntu/Python 3.14, ran the frozen 64-case D-072 corpus once.
+
+| Metric | Flat AGM | Graph AGM |
+|---|---:|---:|
+| Case pass rate | 64/64 (1.000) | 64/64 (1.000) |
+| Expected-value recall | 1.000 | 1.000 |
+| Abstention accuracy | 1.000 | 1.000 |
+| Forbidden-value leaks | 0 | 0 |
+| Retrieval p50 | 0.6314 ms | 1.1280 ms |
+| Retrieval p95 | 1.2268 ms | 2.1120 ms |
+| Retrieval p99 | 3.5273 ms | 2.8386 ms |
+| End-to-end case p95 | 25.5797 ms | 27.0425 ms |
+
+Graph minus flat: recall difference 0.000; retrieval p95 difference +0.8852 ms. On this corpus graph added latency without improving the labelled recall or abstention result. This is not a decision to disable graph retrieval; G1 still requires the prescribed real-history evaluation.
+
+Each fixture comparator (keyword overlap, in-memory BM25, HashEmbedder cosine and whole-log-in-context) scored 48/64 case passes (0.75), expected-value recall 1.000, abstention accuracy 0.75 and zero forbidden-value leaks. Their weaker abstention score is expected because these fixture comparators do not implement AGM's abstention policy; whole-log-in-context also intentionally bypasses top-k truncation.
+
+The aggregate-only report is retained as workflow artifact [18193228413](https://github.com/yash936936/AGM/actions/runs/52637582565/artifacts/18193228413) until 2027-01-12. These are one-run synthetic diagnostic measurements only. They do not establish production latency, H1–H7 or G1.
