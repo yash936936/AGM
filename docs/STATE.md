@@ -23,7 +23,7 @@ Last updated 2026-12-30. Entry point: context.md.
 - Existing keyword baseline is casefolded token overlap over fixture memories, not production SQLite FTS.
 - PR #84 adds in-memory BM25, AGM `HashEmbedder` cosine ranking (`hash-256-v1`, not semantic embeddings), and whole-log-in-context as a high-context upper bound. Lifecycle operations are independently simulated from fixture labels, not production `MemoryStore`.
 - Reports are aggregate-only and omit case IDs, prompts, memory text and retrieved values.
-- PR #86 is open to bring these evaluation-only comparators to main. Exact-head run #52631507995 passed on `8d338cdf207679f563c76fcae622e5a69f526310`: UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark skipped. Local pytest NOT RUN.
+- PR #86 is open to bring these evaluation-only comparators to main. Latest exact-head run #52633226620 passed on `be72c95b5e3a5b96084397845a81a55bbe0139a9`: UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark skipped. Local pytest NOT RUN.
 
 ## Retrieval and evidence gates
 
