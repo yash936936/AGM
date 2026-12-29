@@ -17,7 +17,7 @@ Last updated 2026-12-30. Entry point: context.md.
 ## Synthetic regression corpus
 - D-072 defines a deterministic 64-case corpus, eight cases each for cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention and tenant/project isolation.
 - Generator: `scripts/build_synthetic_eval_cases.py`; frozen fixture: `examples/benchmark_acceptance.synthetic.v2.jsonl`.
-- New tests cover deterministic fixture parity, schema validation, scenario balance, aggregate-only reports and paired flat/graph evaluation. Exact-head CI for these additions is pending.
+- New tests cover deterministic fixture parity, schema validation, scenario balance and multiple timestamped memory writes. The CI workflow runs the 64-case paired flat/graph benchmark and uploads an aggregate-only report. First attempt exposed DBG-031 in evaluator timestamp updates; the fix is pushed and exact-head CI is pending.
 - Synthetic fixtures are regression coverage only. They do not establish H1–H7, real-history quality or G1.
 
 ## Retrieval and evidence gates
