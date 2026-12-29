@@ -321,3 +321,21 @@ def test_expiry_scenario_requires_an_eligible_expire_operation(tmp_path):
     path = _write(tmp_path / "expiry-invalid.jsonl", case)
     with pytest.raises(ValueError, match="requires a expire_before operation"):
         load_cases(path)
+
+def test_keyword_baseline_cli_writes_valid_json_report(tmp_path, monkeypatch):
+    import sys
+
+    from eval.keyword_baseline import main
+
+    benchmark = _write(tmp_path / "benchmark.jsonl", _case())
+    output = tmp_path / "keyword-report.json"
+    monkeypatch.setattr(
+        sys,
+        "argv",
+        ["keyword_baseline", str(benchmark), "--output", str(output)],
+    )
+
+    assert main() == 0
+    report = json.loads(output.read_text(encoding="utf-8"))
+    assert report["cases"] == 1
+    assert report["protocol"] == "agm_fixture_keyword_baseline_v1"
