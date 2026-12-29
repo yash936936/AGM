@@ -2,9 +2,9 @@
 
 **Task ledger:**
 - MCP-1 current-state review: **passed by source inspection**. Read the entry point, standing instructions, current state, build plan, roadmap, decisions, task workflow, MCP source, tests, CI workflow and host acceptance checklist.
-- MCP-2 documentation alignment: **in progress**. D-069 already re-added MCP as a thin optional STDIO REST client, but context/build-plan/architecture/interface docs still described D-042 as current or listed MCP as future work. Updated docs on branch `docs/mcp-and-build-plan-reconciliation`.
+- MCP-2 documentation alignment: **implemented on PR #79**. Updated context, build plan, state, architecture, interface index and MCP component guide to reflect D-069.
 - MCP-3 real-host acceptance: **blocked** on an independent MCP host session and sanitized evidence. ChatGPT Free does not support adding a custom MCP server; no ChatGPT host acceptance is claimed.
-- B1-1 final paired benchmark: **pending**. Main commit `9a56d4f` CI #1126 passed; security audit #30 passed; retrieval-benchmark was skipped. Batch 1 remains NOT ACCEPTED pending the labelled five-seed, 1,200-distractor artifact.
+- B1-1 paired synthetic benchmark: **thresholds passed** on PR #79 head `f1a9e8d`, run #1129. See paired benchmark evidence below. This does not close real-history G1.
 - B2-1 real-history evaluation: **blocked** on the owner freezing 20–40 de-identified, consented cases locally. No raw history is requested or uploaded.
 
 **Baseline evidence:** main `9a56d4f58342454d70580347b892f886d38fa1fb`; [CI #1126](https://github.com/yash936936/AGM/actions/runs/52489135758); [security audit #30](https://github.com/yash936936/AGM/actions/runs/52489135793). CI passed UI build, responsive Chromium tests and eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit passed. The paired retrieval benchmark was skipped. Local tests were NOT RUN.
