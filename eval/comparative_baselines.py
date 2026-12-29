@@ -62,8 +62,8 @@ def _active_memories(case: dict[str, Any]) -> list[dict[str, Any]]:
                 created = _timestamp(memory["created_at"])
                 if since and created and created < since:
                     continue
-                if since and created is None and since > datetime.now(timezone.utc):
-                    continue
+                # Missing event timestamps cannot prove the memory predates the
+                # revocation cutoff. Conservatively exclude it, deterministically.
                 memory["active"] = False
         elif kind == "expire_before":
             cutoff = _timestamp(op["cutoff"])
