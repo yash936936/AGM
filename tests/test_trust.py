@@ -121,3 +121,30 @@ def test_probationary_episode_can_be_corroborated_by_same_text_from_another_writ
         store.write(reviewer, WriteItem(kind="episode", text=text))
         after = store.retrieve(reviewer, "deployment cache cleared", high_stakes=True)
         assert any(item.id == added.item_id for item in after.items)
+
+
+def test_lower_trust_writer_cannot_supersede_higher_trust_fact(tmp_path):
+    with MemoryStore(str(tmp_path / "supersede-trust.db")) as store:
+        owner = Ctx(tenant_id="tenant-trust", writer_id="owner", tier="human_verified", project="ops")
+        agent = Ctx(tenant_id="tenant-trust", writer_id="agent", tier="trusted_agent", project="ops")
+        original = store.write(owner, WriteItem(
+            kind="fact", entity="deployment", attribute="region", value="eu",
+            text="Deployment region is eu.",
+        ))
+        try:
+            store.supersede(
+                agent, original.item_id,
+                WriteItem(kind="fact", entity="deployment", attribute="region", value="us",
+                          text="Deployment region is us."),
+                "lower-trust override attempt",
+            )
+        except PermissionError:
+            pass
+        else:
+            raise AssertionError("lower-trust writer must not supersede human-verified memory")
+
+        assert store.conn.execute(
+            "SELECT status FROM nodes WHERE id = ?", (original.item_id,)
+        ).fetchone()["status"] == "active"
+        result = store.retrieve(owner, "deployment region", entity="deployment", expand=False)
+        assert [item.value for item in result.items] == ["eu"]
