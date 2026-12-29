@@ -22,7 +22,7 @@ Last updated 2026-12-30. Entry point: context.md.
 ## MCP dashboard and synthetic test kit
 
 - A read-only MCP setup page is implemented on branch `feature/mcp-dashboard-guide`; PR #83 is open; latest exact-head CI is pending. It does not launch STDIO processes, store credentials or claim independent host acceptance (D-070).
-- `tools/agm-synth/graph.py` now opens SQLite read-only and scopes graph edge counts to the selected tenant; cross-tenant and missing-database regression tests were added. A CI integration test now executes the runner's security scenarios against a throwaway loopback API. The runner has bounded API startup and guaranteed shutdown cleanup. The delete-scrub scenario now proves its marker was persisted before checking event, node and FTS removal (DBG-026). Exact-head CI is pending; local tests NOT RUN.
+- `tools/agm-synth/graph.py` opens SQLite read-only and scopes graph edge counts to the selected tenant. Its CI integration test exposed and drove a core trust-policy fix: lower-trust writers can no longer supersede higher-trust facts, and synthetic agent credentials no longer carry delete scope. Direct store regression coverage added. Exact-head CI pending; local tests NOT RUN. The delete-scrub scenario now proves its marker was persisted before checking event, node and FTS removal (DBG-026). Exact-head CI is pending; local tests NOT RUN.
 - PR #82's expanded A/B report branch had one fixture newline regression on run #1154 (357 passed, 1 failed on the reported Ubuntu and Windows jobs). The fixture was corrected in commit `70e698c`; exact-head run #1155 passed the UI build, all eight Ubuntu/Windows Python 3.11–3.14 jobs and the retrieval benchmark. PR #82 remains open and unmerged.
 
 ## Retrieval and evidence gates
