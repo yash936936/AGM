@@ -145,14 +145,25 @@ def scenarios(c, db: Path):
 
     def delete_scrubs():
         marker = "ZZSECRETNOTE"
-        item = c["owner"].write(fact("s-scrub", "v"))["item_id"]
-        c["low"].write(fact("s-scrub", "v", text=f"{marker} s-scrub policy is v"))
-        c["owner"].delete(item)
-        for row in c["owner"].history("s-scrub"):
-            c["owner"].delete(row["id"])
+        item = c["owner"].write(
+            fact("s-scrub", "v", text=f"{marker} s-scrub policy is v")
+        )["item_id"]
         con = sqlite3.connect(db)
         try:
-            return not any(marker in r[0] for r in con.execute("select payload from events"))
+            # Prove the marker was persisted before checking that deletion scrubs it.
+            present = any(marker in row[0] for row in con.execute("select payload from events"))
+        finally:
+            con.close()
+        if not present:
+            return False
+        c["owner"].delete(item)
+        con = sqlite3.connect(db)
+        try:
+            return (
+                not any(marker in row[0] for row in con.execute("select payload from events"))
+                and not any(marker in row[0] for row in con.execute("select text from nodes"))
+                and not any(marker in row[0] for row in con.execute("select text from nodes_fts"))
+            )
         finally:
             con.close()
 
