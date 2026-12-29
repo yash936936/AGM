@@ -25,7 +25,9 @@ then rank, check sufficiency, and either return or abstain.
 - **Responsibility:** task state, packet build, context assembly under a token budget, readback comparison.
 - **Location:** `src/agm/handoff.py`
 ### Adapters
-- **Location:** `src/agm/api.py` (FastAPI), `src/agm/cli.py`, `src/agm/config.py`
+- **REST:** `src/agm/api.py` (FastAPI) authenticates API keys, creates scoped contexts, and calls the core.
+- **MCP:** `src/agm/mcp_server.py` is an optional STDIO wrapper over `AgmClient` (D-069). It exposes five non-destructive tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, and `handoff_resume`. It owns no storage or policy logic; REST enforces tenant/project scope, trust, redaction, and authorization.
+- **CLI/configuration:** `src/agm/cli.py`, `src/agm/config.py`
 
 ## Core contracts (FROZEN — change only via a decisions.md entry)
 ```python
