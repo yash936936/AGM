@@ -1,3 +1,19 @@
+## DBG-030 — Comparative baselines were merged into an intermediate branch, not main — 2026-12-30
+
+**Task:** Reconcile PR #84 after its CI completed.
+
+**Inspected:** PR #84 metadata, merge commit `3ce965a`, PR #82 merge commit `32ce360`, and current main commit `d632bef`. Compared current main against PR #84's head.
+
+**Found:** PR #84 was merged into `batch2/keyword-report-output-rebased` after PR #82 had already merged that base branch into main. The PR #84 merge commit is not an ancestor of main; its comparator source, runner integration and tests are absent from main.
+
+**Action:** Opened PR #85 as an initial carry-forward attempt, then created a clean integration branch from current main to avoid the divergent base history. PR #86 carries only the comparator source, runner integration, tests and aligned documentation. PR #85 is redundant and will be closed after PR #86 is verified.
+
+**Verification:** PR #84 exact-head run #1187 passed UI build and all eight Python matrix jobs. Retrieval benchmark skipped. Local pytest NOT RUN.
+
+**Residual risk:** PR #86 exact-head CI is required before this integration is accepted. Baselines remain fixture comparators; no production retrieval behavior changes.
+
+---
+
 ## DBG-029 — Synthetic security checks exposed revocation, URL-secret and temporal-input defects — 2026-12-30
 
 **Found by:** PR #83's throwaway REST synthetic integration test. The latest failing Python matrix reported URL password redaction, restoration after writer revocation, preservation of owner-confirmed facts and rejection of malformed dates.
