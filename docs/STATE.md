@@ -5,7 +5,7 @@ Last updated 2026-12-30. Entry point: context.md.
 ## Baseline
 - Default branch: `main`, latest verified merge is PR #80 at `b9e1c3dcb6824433a6eaaff255bf5a63514817c7`.
 - PR #80 exact-head CI passed UI build, all eight Ubuntu/Windows Python 3.11–3.14 jobs, and the paired retrieval benchmark. Batch 1 synthetic evidence is recorded below; G1 remains open.
-- PR #82 carries the keyword baseline JSON-output fix. Its exact-head UI build and eight Python matrix jobs passed; retrieval benchmark was skipped because the change does not alter retrieval. Local pytest NOT RUN. PR #82 remains open and unmerged.
+- PR #82 carries the keyword baseline JSON-output fix and paired agent A/B reporting harness. An earlier keyword-only candidate passed the UI build and all eight Python matrix jobs; the expanded current head `13bac3c` is awaiting workflow #1153. Retrieval benchmark is not required for these non-retrieval changes. Local pytest NOT RUN. PR #82 remains open and unmerged.
 - Security audit run #30 passed `pip-audit`; this is not an independent security review.
 
 ## MCP adapter (D-069)
