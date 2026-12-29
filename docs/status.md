@@ -13,7 +13,9 @@
 
 **Paired benchmark evidence (PR #79 head `f1a9e8d`, run #1129):** five seeds, 1,200 distractors. No-hint graph unanswerable correctness 1.000 (target ≥0.80), single-fact recall 0.997 vs baseline 0.820 (no loss), forbidden-value leaks 0.000. Hint regime unanswerable and single-fact 1.000, leaks 0.000. No-hint pooled strict pass 0.773 → 0.992; graph p50 53.75 → 37.95 ms. Hint pooled strict pass 1.000; graph p50 37.50 → 22.38 ms. Artifact `retrieval-before-after`, ID `18180764106`, SHA-256 `48b8569ffa441b548549eec39eede734f8b690185d3579e0d9ebf82c74c02137`. Synthetic-only evidence; not a real-history claim. UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed.
 
-**Next:** finish the docs update, validate its new exact head in CI, then merge PR #79. Batch 2 remains blocked on owner-frozen local cases.
+**Merge:** PR #79 merged into `main` as `7eaac29` on 2026-12-30. Its exact PR-head workflow #1129 passed the UI build, all eight Python matrix jobs and the paired synthetic benchmark. No post-merge main CI run is recorded yet.
+
+**Next:** verify post-merge main CI; then complete independent MCP host acceptance. Batch 2 remains blocked on owner-frozen local cases.
 
 ---
 

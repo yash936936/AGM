@@ -4,10 +4,10 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Baseline
 
-- Default branch: `main`, latest inspected commit `9a56d4f58342454d70580347b892f886d38fa1fb` (PR #78).
+- Default branch: `main`, latest merge `7eaac29f3814e476456576d32162a2134fcfe913` (PR #79).
 - Main CI run #1126 passed the UI build, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs.
 - Security audit run #30 passed `pip-audit`.
-- The opt-in paired retrieval benchmark was skipped on the main push run. Batch 1 is still NOT ACCEPTED.
+- PR #79 merged the MCP documentation reconciliation and Batch 1 paired benchmark evidence. The benchmark thresholds passed on the PR head; no post-merge CI run has yet been recorded.
 - The local test suite was NOT RUN in this review; evidence above is from GitHub Actions.
 
 ## MCP adapter (D-069)
@@ -17,7 +17,7 @@ Last updated 2026-12-30. Entry point: context.md.
 - MCP does not own storage or policy. REST/core enforce credentials, scopes, tenant/project boundaries, trust, redaction and quarantine.
 - Automated coverage includes tool discovery, fact correction/recall/history, invalid fact input, handoff round-trip, invalid-key rejection and STDIO startup.
 - Real third-party-host acceptance remains NOT VERIFIED. Use disposable synthetic data and the checklist in `docs/acceptance/third_party_host_validation.md`. ChatGPT Free cannot connect a custom MCP server.
-- Documentation reconciliation is in progress on `docs/mcp-and-build-plan-reconciliation`; this updates the stale D-042 references and moves MCP out of future Batch 7 work.
+- Documentation reconciliation merged in PR #79 (`7eaac29`); D-069 is now reflected in the project entry point, build plan and component docs.
 
 ## Retrieval and evidence gates
 
@@ -35,7 +35,7 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Next
 
-1. Merge the MCP documentation reconciliation after exact-head CI.
-2. Batch 1 synthetic thresholds passed on PR #79 head; merge the docs reconciliation after its final CI and review.
-3. Wait for owner-frozen real cases, then execute Batch 2 and decide G1.
-4. Continue Batch 3 and Batch 4 in roadmap order; keep G2 closed until independent review passes.
+1. Validate post-merge main CI for PR #79 documentation changes.
+2. Complete independent MCP host acceptance with a named host and sanitized evidence; keep AGM loopback-only.
+3. Wait for owner-frozen 20–40 de-identified, consented cases, then execute Batch 2 and decide G1.
+4. Continue Batch 3 and Batch 4 in roadmap order only after G1; keep G2 closed until independent review passes.
