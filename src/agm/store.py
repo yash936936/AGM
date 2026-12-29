@@ -1493,15 +1493,32 @@ class MemoryStore:
                 selected.add(node_id)
                 selected_rows[node_id] = row
 
+        # Do not treat corroboration as active after its writer has itself
+        # been revoked. Revoke events list the corroboration event IDs withdrawn.
+        withdrawn_corroborations: set[int] = set()
+        for revoke in self.conn.execute(
+            "SELECT payload FROM events WHERE tenant = ? AND type = 'revoke_writer'",
+            (ctx.tenant_id,),
+        ).fetchall():
+            try:
+                revoke_payload = json.loads(revoke["payload"])
+            except (TypeError, json.JSONDecodeError):
+                continue
+            withdrawn_corroborations.update(
+                int(value) for value in revoke_payload.get("corroboration_event_ids", [])
+            )
+
         # Preserve a writer's fact only when another writer of equal or higher
-        # trust explicitly corroborated that exact node.
+        # trust explicitly corroborated that exact node and the evidence is active.
         preserved: set[str] = set()
         corroborations = self.conn.execute(
-            """SELECT writer_id, tier, payload FROM events
+            """SELECT id, writer_id, tier, payload FROM events
                WHERE tenant = ? AND type = 'corroborate' ORDER BY id""",
             (ctx.tenant_id,),
         ).fetchall()
         for event in corroborations:
+            if int(event["id"]) in withdrawn_corroborations:
+                continue
             try:
                 evidence = json.loads(event["payload"])
             except (TypeError, json.JSONDecodeError):
@@ -1512,6 +1529,18 @@ class MemoryStore:
                 continue
             if tier_weight(str(event["tier"])) >= tier_weight(str(source["tier"])):
                 preserved.add(node_id)
+
+        # Keep derived dependents when their source fact survives revocation.
+        changed = True
+        while changed:
+            changed = False
+            for edge in self.conn.execute(
+                "SELECT src, dst FROM edges WHERE type = 'derived_from'"
+            ).fetchall():
+                derived_id, source_id = str(edge["src"]), str(edge["dst"])
+                if source_id in preserved and derived_id in selected and derived_id not in preserved:
+                    preserved.add(derived_id)
+                    changed = True
 
         # Restore a superseded predecessor when revocation removes the only
         # active value in a single-valued fact chain.
