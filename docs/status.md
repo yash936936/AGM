@@ -4,19 +4,18 @@
 - B1-INT-1 PR #86 exact-head verification: **passed** before this task. Run #1196 on head `3d4b8c66195be995ca20c2e744693bd53f0997ee` passed UI build, frontend component/browser tests, repository hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark skipped.
 - B1-INT-2 independent review: **blocked**. PR #86 has no submitted review or inline review threads; automated Codex review could not complete because its review usage limit was reached.
 - B1-INT-3 merge: **blocked** pending explicit owner authorization. PR #86 remains open and unmerged.
-- SYNTH-1 generator and frozen fixture: **implemented**, pending exact-head CI. D-072 defines 64 deterministic cases, eight each for cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention and tenant/project isolation.
+- SYNTH-1 generator and frozen fixture: **implemented**. D-072 defines 64 deterministic cases, eight each for cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention and tenant/project isolation.
 - SYNTH-2 generator/schema/frozen-fixture parity tests: **implemented**, pending exact-head CI.
-- SYNTH-3 paired flat/graph run and comparator coverage: **implemented**, pending exact-head CI. Required assertions include zero forbidden-value leaks and paired runner acceptance thresholds. Baseline metrics are aggregate-only.
+- SYNTH-3 paired flat/graph run and comparator coverage: **in progress**. First run #1201 found an evaluator transaction bug when a case has multiple timestamped memories. Fixed by batching timestamp updates after writes; added a regression test. Exact-head rerun pending.
 - G1: **blocked** pending 20–40 owner-frozen, consented, de-identified real-history cases kept privately. Synthetic fixtures do not close G1.
 
-**Files changed:** `scripts/build_synthetic_eval_cases.py`, `examples/benchmark_acceptance.synthetic.v2.jsonl`, `tests/test_synthetic_eval_cases.py`, `docs/decisions.md` (D-072), `docs/BUILD-PLAN.md`, `docs/STATE.md`, `docs/core_benchmarking.md`, `context.md`, `docs/status.md`.
+**Files changed:** `scripts/build_synthetic_eval_cases.py`, `examples/benchmark_acceptance.synthetic.v2.jsonl`, `tests/test_synthetic_eval_cases.py`, `tests/test_benchmark_runner.py`, `scripts/evaluate_real_history.py`, `.github/workflows/tests.yml`, `docs/decisions.md` (D-072), `docs/debug.md` (DBG-031), `docs/BUILD-PLAN.md`, `docs/STATE.md`, `docs/core_benchmarking.md`, `context.md`, `docs/status.md`.
 
-**Verification:** New exact-head CI pending. Local pytest/development commands NOT RUN under repository policy. No benchmark result is claimed for the new 64-case fixture.
+**Verification:** Run #1201: Ubuntu/Python 3.14 full suite passed (372 passed); expanded paired benchmark failed on the multi-timestamp transaction issue documented in DBG-031. UI build passed. Remaining matrix jobs were still running when inspected. Fix and regression test now pushed; exact-head CI pending. Local pytest/development commands NOT RUN.
 
-**Safety:** Evaluation-only changes. No production retrieval, REST/MCP contract, dependencies, authorization or loopback boundary changed. No real/private conversation data used.
+**Safety:** Evaluation-harness and documentation changes only. No production retrieval, REST/MCP contract, dependencies, authorization or loopback boundary changed. No real/private conversation data used.
 
-**Next:** verify the new generator and paired benchmark in exact-head CI, fix failures, then request an independent review. Do not merge PR #86 without explicit owner authorization.
-
+**Next:** verify the evaluator fix and 64-case benchmark in exact-head CI, fix any further failures, then request independent review. Do not merge PR #86 without explicit owner authorization.
 ---
 
 ## 2026-12-30 — Verify latest PR #86 documentation head
