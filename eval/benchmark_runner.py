@@ -16,6 +16,7 @@ from typing import Any
 
 from agm import MemoryStore
 from scripts.evaluate_real_history import _ctx
+from eval.comparative_baselines import evaluate_comparative_baselines
 
 from scripts.evaluate_real_history import (
     DEFAULT_MIN_ABSTENTION_ACCURACY, DEFAULT_MIN_CASE_PASS_RATE,
@@ -216,6 +217,7 @@ def run_benchmark(path: Path, *, min_case_pass_rate: float = DEFAULT_MIN_CASE_PA
     if include_case_details:
         report["case_details"] = details
     report["keyword_baseline"] = evaluate_keyword_baseline(cases)
+    report["comparative_baselines"] = evaluate_comparative_baselines(cases)
     return report
 
 
