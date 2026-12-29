@@ -1,3 +1,15 @@
+## DBG-026 — Synthetic delete-scrub scenario could pass without storing its marker — 2026-12-30
+
+**Task:** Review the execution scenarios in `tools/agm-synth/run.py`.
+
+**Found:** The delete-scrub scenario first wrote a fact, then attempted to write the same value from a lower-trust writer with a marker in its text. The second write could be a no-op, making the marker-absence assertion pass without proving that marker-bearing content had ever been stored.
+
+**Fixed:** Put the marker in the original fact, assert that it is present in the event log before deletion, then verify deletion removes it from event payloads, node text and FTS text.
+
+**Verification:** GitHub Actions pending on PR #83. Local pytest NOT RUN.
+
+---
+
 ## DBG-025 — Synthetic graph report counted cross-tenant edges — 2026-12-30
 
 **Task:** Review `tools/agm-synth` graph export behavior.
