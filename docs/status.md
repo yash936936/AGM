@@ -1,3 +1,20 @@
+## 2026-12-30 — Add MCP dashboard guide and harden synthetic graph export
+
+**Task ledger (run `docs/script.md`):**
+- MCP-UI-1 local host setup page: **implemented**, awaiting exact-head UI/component/responsive CI. The page documents the existing D-069 STDIO server and five tools, provides a config template with a placeholder key, and explicitly states it cannot launch or verify a host process.
+- SYNTH-1 graph export tenant boundary: **implemented**, awaiting exact-head Python CI. SQLite opens read-only; graph edge counts and exported relations are scoped to the requested tenant's node/entity IDs.
+- SYNTH-2 regression tests: **implemented**, awaiting CI. Tests cover cross-tenant exclusion and missing-database read-only behavior.
+- B2-4 A/B JSONL fixture regression: **fixed on PR #82** in commit `70e698c`. Run #1154 exposed 1 failing test (357 passed) on Ubuntu Python 3.14 and Windows Python 3.12; run #1155 is queued for the corrected head.
+- MCP-REAL and B2-REAL: **blocked** on independent named-host evidence and owner-frozen 20–40 de-identified, consented cases respectively. No host acceptance or real-history results are claimed.
+
+**Verification:** Local tests NOT RUN under `docs/script.md`. PR #82 exact-head CI is queued after the test fixture correction. UI/synthetic graph branch CI must be checked on its latest commit.
+
+**Safety:** No REST/MCP schema, credential handling, storage, authorization or loopback behavior changed. No API key is embedded in the UI. No real histories or real user data were used.
+
+**Next:** validate both exact heads, fix any failures, review the full diffs and keep PRs unmerged until checks pass and owner merge authorization is explicit.
+
+---
+
 ## 2026-12-30 — Reconcile MCP implementation and roadmap
 
 **Task ledger:**
