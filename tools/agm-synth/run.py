@@ -22,7 +22,7 @@ from graph import write_graph
 
 KEYS = {
     "owner": ("k-owner", "acme", "human_verified", ["admin"]),
-    "agent": ("k-agent", "acme", "trusted_agent", ["memory:read", "memory:write", "memory:delete"]),
+    "agent": ("k-agent", "acme", "trusted_agent", ["memory:read", "memory:write"]),
     "agent2": ("k-agent2", "acme", "trusted_agent", ["memory:read", "memory:write"]),
     "low": ("k-low", "acme", "untrusted", ["memory:read", "memory:write"]),
     "other": ("k-other", "globex", "human_verified", ["admin"]),
@@ -53,8 +53,13 @@ def start_server(folder: Path):
     server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=port, log_level="critical"))
     thread = threading.Thread(target=server.run, daemon=True)
     thread.start()
-    while not server.started:
+    deadline = time.monotonic() + 10
+    while not server.started and thread.is_alive() and time.monotonic() < deadline:
         time.sleep(0.05)
+    if not server.started:
+        server.should_exit = True
+        thread.join(timeout=2)
+        raise RuntimeError("synthetic AGM API server did not start within 10 seconds")
     url = f"http://127.0.0.1:{port}"
     return server, thread, {n: AgmClient(url, v[0], timeout=60) for n, v in KEYS.items()}
 
@@ -145,14 +150,25 @@ def scenarios(c, db: Path):
 
     def delete_scrubs():
         marker = "ZZSECRETNOTE"
-        item = c["owner"].write(fact("s-scrub", "v"))["item_id"]
-        c["low"].write(fact("s-scrub", "v", text=f"{marker} s-scrub policy is v"))
-        c["owner"].delete(item)
-        for row in c["owner"].history("s-scrub"):
-            c["owner"].delete(row["id"])
+        item = c["owner"].write(
+            fact("s-scrub", "v", text=f"{marker} s-scrub policy is v")
+        )["item_id"]
         con = sqlite3.connect(db)
         try:
-            return not any(marker in r[0] for r in con.execute("select payload from events"))
+            # Prove the marker was persisted before checking that deletion scrubs it.
+            present = any(marker in row[0] for row in con.execute("select payload from events"))
+        finally:
+            con.close()
+        if not present:
+            return False
+        c["owner"].delete(item)
+        con = sqlite3.connect(db)
+        try:
+            return (
+                not any(marker in row[0] for row in con.execute("select payload from events"))
+                and not any(marker in row[0] for row in con.execute("select text from nodes"))
+                and not any(marker in row[0] for row in con.execute("select text from nodes_fts"))
+            )
         finally:
             con.close()
 
@@ -216,20 +232,24 @@ def main():
         folder = Path(tmp)
         server, thread, c = start_server(folder)
         writes, report = [], {}
-        for item in data["facts"] + data["updates"] + data["episodes"]:
-            timed(writes, c["owner"].write, item)
-        report["items"] = len(writes)
-        report["write_ms"] = {"p50": pct(writes, .5), "p95": pct(writes, .95)}
-        for mode, expand in (("flat", False), ("graph", True)):
-            lat = []
-            table, stale, fails = score(c["owner"], questions, expand, lat)
-            report[mode] = {"passed": table, "stale_value_returned": stale,
-                            "ms": {"p50": pct(lat, .5), "p95": pct(lat, .95),
-                                   "mean": round(1000 * statistics.mean(lat), 1)}, "failures": fails}
-        report["entity_graph"] = write_graph(folder / "synth.db", "acme", "graph.html")
-        report["scenarios"] = scenarios(c, folder / "synth.db")
-        server.should_exit = True
-        thread.join(timeout=10)
+        try:
+            for item in data["facts"] + data["updates"] + data["episodes"]:
+                timed(writes, c["owner"].write, item)
+            report["items"] = len(writes)
+            report["write_ms"] = {"p50": pct(writes, .5), "p95": pct(writes, .95)}
+            for mode, expand in (("flat", False), ("graph", True)):
+                lat = []
+                table, stale, fails = score(c["owner"], questions, expand, lat)
+                report[mode] = {"passed": table, "stale_value_returned": stale,
+                                "ms": {"p50": pct(lat, .5), "p95": pct(lat, .95),
+                                       "mean": round(1000 * statistics.mean(lat), 1)}, "failures": fails}
+            report["entity_graph"] = write_graph(folder / "synth.db", "acme", "graph.html")
+            report["scenarios"] = scenarios(c, folder / "synth.db")
+        finally:
+            server.should_exit = True
+            thread.join(timeout=10)
+            if thread.is_alive():
+                raise RuntimeError("synthetic AGM API server did not stop within 10 seconds")
     Path(a.out).write_text(json.dumps(report, indent=1), encoding="utf-8")
     print(json.dumps({k: (v if k not in ("flat", "graph") or "passed" not in v else
                           {x: y for x, y in v.items() if x != "failures"}) for k, v in report.items()}, indent=1))

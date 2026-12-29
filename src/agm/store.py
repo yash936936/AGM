@@ -17,7 +17,7 @@ from .db import connect
 from .embed import Embedder, HashEmbedder
 from .events import HybridLogicalClock, append_event, decode_payload, utc_now
 from .guard import inspect_write_item, sanitize_task_state, sanitize_value
-from .trust import is_probationary
+from .trust import is_probationary, tier_weight
 from .models import (
     Ctx, DeleteResult, ExpiryResult, Node, Readback, ReadbackReport, RevokeResult, TaskState,
     Packet, ResumeResult, RetrieveResult, RetrieveRoute, WriteItem, WriteResult,
@@ -443,10 +443,17 @@ class MemoryStore:
             )
 
     def _apply_revoke_payload(self, payload: dict[str, Any]) -> None:
-        # Keep original write events for audit; the revoke event deterministically
-        # removes the corresponding materialized items and their derived data.
+        # Independently confirmed facts survive revocation of their original writer.
+        preserved = {str(value) for value in payload.get("preserve_node_ids", [])}
         for node_id in payload.get("node_ids", []):
-            self._apply_delete_payload({"item_id": str(node_id)})
+            if str(node_id) not in preserved:
+                self._apply_delete_payload({"item_id": str(node_id)})
+        for node_id in payload.get("restore_node_ids", []):
+            self.conn.execute(
+                """UPDATE nodes SET status = 'active', valid_to = NULL
+                   WHERE id = ? AND status = 'superseded'""",
+                (str(node_id),),
+            )
 
     def _apply_handoff_payload(self, event_id: int, payload: dict[str, Any], event_row: sqlite3.Row) -> None:
         self.conn.execute(
@@ -579,6 +586,11 @@ class MemoryStore:
 
     def write(self, ctx: Ctx, item: WriteItem) -> WriteResult:
         """Guarded write: redact secrets and quarantine instruction-like text for every caller (D-021)."""
+        if item.valid_from is not None:
+            try:
+                _iso_key(item.valid_from)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("valid_from must be an ISO 8601 timestamp") from exc
         guarded = inspect_write_item(item)
         warnings: list[str] = []
         if guarded.redactions:
@@ -691,6 +703,11 @@ class MemoryStore:
 
         The item is re-sanitized here, so calling this directly is also safe.
         """
+        if item.valid_from is not None:
+            try:
+                _iso_key(item.valid_from)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("valid_from must be an ISO 8601 timestamp") from exc
         guarded_item = inspect_write_item(item)
         item = guarded_item.item
         redactions = int(redactions) + guarded_item.redactions
@@ -875,6 +892,11 @@ class MemoryStore:
     @_atomic_mutation()
     def supersede(self, ctx: Ctx, fact_id: str, item: WriteItem, reason: str) -> WriteResult:
         """Guarded supersede: item and reason are sanitized for every caller (D-021)."""
+        if item.valid_from is not None:
+            try:
+                _iso_key(item.valid_from)
+            except (TypeError, ValueError) as exc:
+                raise ValueError("valid_from must be an ISO 8601 timestamp") from exc
         guarded = inspect_write_item(item)
         clean_reason, reason_redactions = sanitize_value(reason)
         redactions = guarded.redactions + reason_redactions
@@ -899,6 +921,8 @@ class MemoryStore:
         ).fetchone()
         if old is None:
             raise KeyError(fact_id)
+        if tier_weight(ctx.tier) < tier_weight(str(old["tier"])):
+            raise PermissionError("A lower-trust writer cannot supersede a higher-trust memory.")
         if item.kind != "fact":
             raise ValueError("supersede requires a fact WriteItem")
         if not item.entity:
@@ -1420,8 +1444,19 @@ class MemoryStore:
                 if source_payload.get("scrubbed"):
                     continue
                 node_id = source_payload.get("node_id")
-                if node_id:
+                if node_id and str(node_id) not in {
+                    str(value) for value in revoke_payload.get("preserve_node_ids", [])
+                }:
                     revoked_node_ids.add(str(node_id))
+            revoked_node_ids.difference_update(
+                str(value) for value in revoke_payload.get("preserve_node_ids", [])
+            )
+            for restore_id in revoke_payload.get("restore_node_ids", []):
+                self.conn.execute(
+                    """UPDATE nodes SET status = 'active', valid_to = NULL
+                       WHERE id = ? AND status = 'superseded'""",
+                    (str(restore_id),),
+                )
 
         # Revocation is a final-state constraint on the materialized view. Apply
         # the collected tombstones after all event handlers have run so no
@@ -1451,14 +1486,17 @@ class MemoryStore:
 
         selected: set[str] = set()
         rows = self.conn.execute(
-            """SELECT n.id, ev.created_at FROM nodes n
+            """SELECT n.*, ev.created_at FROM nodes n
                JOIN events ev ON ev.id = n.event_id
                WHERE n.tenant = ? AND n.writer_id = ? ORDER BY ev.id""",
             (ctx.tenant_id, writer_id),
         ).fetchall()
+        selected_rows: dict[str, sqlite3.Row] = {}
         for row in rows:
             if since_key is None or _iso_key(str(row["created_at"])) >= since_key:
-                selected.add(str(row["id"]))
+                node_id = str(row["id"])
+                selected.add(node_id)
+                selected_rows[node_id] = row
 
         # A derived node points to its source with src=derived, dst=source.
         changed = True
@@ -1477,6 +1515,81 @@ class MemoryStore:
                     selected.add(derived_id)
                     changed = True
 
+        # Do not treat corroboration as active after its writer has itself
+        # been revoked. Revoke events list the corroboration event IDs withdrawn.
+        withdrawn_corroborations: set[int] = set()
+        for revoke in self.conn.execute(
+            "SELECT payload FROM events WHERE tenant = ? AND type = 'revoke_writer'",
+            (ctx.tenant_id,),
+        ).fetchall():
+            try:
+                revoke_payload = json.loads(revoke["payload"])
+            except (TypeError, json.JSONDecodeError):
+                continue
+            withdrawn_corroborations.update(
+                int(value) for value in revoke_payload.get("corroboration_event_ids", [])
+            )
+
+        # Preserve a writer's fact only when another writer of equal or higher
+        # trust explicitly corroborated that exact node and the evidence is active.
+        preserved: set[str] = set()
+        corroborations = self.conn.execute(
+            """SELECT id, writer_id, tier, payload FROM events
+               WHERE tenant = ? AND type = 'corroborate' ORDER BY id""",
+            (ctx.tenant_id,),
+        ).fetchall()
+        for event in corroborations:
+            if int(event["id"]) in withdrawn_corroborations:
+                continue
+            try:
+                evidence = json.loads(event["payload"])
+            except (TypeError, json.JSONDecodeError):
+                continue
+            node_id = str(evidence.get("node_id", ""))
+            source = selected_rows.get(node_id)
+            if source is None or str(event["writer_id"]) == writer_id:
+                continue
+            if tier_weight(str(event["tier"])) >= tier_weight(str(source["tier"])):
+                preserved.add(node_id)
+
+        # Keep derived dependents when their source fact survives revocation.
+        changed = True
+        while changed:
+            changed = False
+            for edge in self.conn.execute(
+                "SELECT src, dst FROM edges WHERE type = 'derived_from'"
+            ).fetchall():
+                derived_id, source_id = str(edge["src"]), str(edge["dst"])
+                if source_id in preserved and derived_id in selected and derived_id not in preserved:
+                    preserved.add(derived_id)
+                    changed = True
+
+        # Restore a superseded predecessor when revocation removes the only
+        # active value in a single-valued fact chain.
+        restore_ids: set[str] = set()
+        for node_id, row in selected_rows.items():
+            if node_id in preserved or row["kind"] != "fact" or row["entity_id"] is None or row["attribute"] is None:
+                continue
+            if row["status"] != "active":
+                continue
+            active = self.conn.execute(
+                """SELECT COUNT(*) FROM nodes
+                   WHERE tenant = ? AND project = ? AND entity_id = ? AND attribute = ?
+                     AND status = 'active'""",
+                (ctx.tenant_id, row["project"], row["entity_id"], row["attribute"]),
+            ).fetchone()[0]
+            if int(active) != 1:
+                continue
+            predecessor = self.conn.execute(
+                """SELECT id FROM nodes
+                   WHERE tenant = ? AND project = ? AND entity_id = ? AND attribute = ?
+                     AND status = 'superseded' AND version < ?
+                   ORDER BY version DESC, event_id DESC LIMIT 1""",
+                (ctx.tenant_id, row["project"], row["entity_id"], row["attribute"], row["version"]),
+            ).fetchone()
+            if predecessor is not None and str(predecessor["id"]) not in selected:
+                restore_ids.add(str(predecessor["id"]))
+
         corroboration_event_ids: list[int] = []
         for event in self.conn.execute(
             """SELECT id, created_at FROM events
@@ -1493,6 +1606,8 @@ class MemoryStore:
             "writer_id": writer_id,
             "since": since,
             "node_ids": sorted(selected),
+            "preserve_node_ids": sorted(preserved),
+            "restore_node_ids": sorted(restore_ids),
             "corroboration_event_ids": corroboration_event_ids,
         }
         event_id, inserted = self._append(ctx, "revoke_writer", payload)

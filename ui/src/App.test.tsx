@@ -196,4 +196,17 @@ describe("dashboard identity lifecycle", () => {
     expect(screen.getAllByText("Beta project fact.")).toHaveLength(2);
   });
 
+
+  it("shows local MCP host setup without exposing an API key", async () => {
+    vi.stubGlobal("fetch", vi.fn(() => Promise.resolve(jsonResponse({ status: "ok", service: "agm" }))));
+    render(<App />);
+    fireEvent.click(screen.getAllByRole("button", { name: /^MCP$/ })[0]);
+    expect(screen.getByRole("heading", { name: "Connect agents to AGM memory" })).toBeTruthy();
+    expect(screen.getByText("memory_recall")).toBeTruthy();
+    expect(screen.getByText("handoff_resume")).toBeTruthy();
+    expect(screen.getByText(/REPLACE_WITH_A_SCOPED_AGM_API_KEY/)).toBeTruthy();
+    expect(screen.queryByText("tenant-key")).toBeNull();
+    expect(screen.getByText(/HOST ACCEPTANCE NOT VERIFIED/)).toBeTruthy();
+  });
+
 });

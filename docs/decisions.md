@@ -1,3 +1,25 @@
+## D-071 — Make writer revocation restore fact history and honor independent confirmation — 2026-12-30
+
+**Decision:** Revoking a writer removes that writer's unconfirmed materialized memories and derived dependents. If the revoked writer's active single-valued fact replaced a prior value, restore the nearest surviving predecessor. Preserve a node when an independent writer of equal or higher trust explicitly corroborated that exact node with active evidence; preserve its derived dependents too. A corroboration already withdrawn by a prior revocation is not active evidence. Persist the preserve/restore IDs in the revocation event so replay has the same outcome.
+
+**Why:** Revocation must withdraw one writer's contribution without erasing an independently confirmed fact or leaving a superseded predecessor hidden after its replacement is revoked.
+
+**Limits:** Original source events remain in the audit log. Corroboration withdrawal remains separate: revoking the corroborating writer withdraws that evidence. No REST route or model schema changes. URL user-info passwords are redacted by the core guard; malformed `valid_from` timestamps are rejected by core writes and supersedes.
+
+**Affects:** `src/agm/store.py`, `src/agm/guard.py`, trust/store regression tests and acceptance documentation. G2 remains closed.
+
+---
+
+## D-070 — Add a local MCP host guide to the dashboard — 2026-12-30
+
+**Decision:** Add a read-only MCP setup page to the dashboard. It documents the existing D-069 STDIO adapter, host configuration, five tools and acceptance boundaries. It must not start local processes, store API keys, proxy MCP traffic or claim host acceptance.
+
+**Why:** The dashboard is a browser application and may be deployed as a static site. It cannot safely launch a local STDIO server. A local host guide provides useful setup without adding a second control or credential path.
+
+**Affects:** `ui/src/McpPanel.tsx`, navigation, styles, UI tests and MCP component documentation. REST/MCP contracts, storage, scopes and loopback restrictions remain unchanged.
+
+---
+
 ## D-069 — Re-add MCP as a thin wrapper over REST (supersedes D-042) — 2026-12-28
 
 **Decision:** Owner overrides D-042. Add `src/agm/mcp_server.py` (stdio) and `agm serve-mcp`, behind the optional `mcp` extra. It calls only `AgmClient`; storage, scopes, trust and guard stay in the REST server. Tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, `handoff_resume`. No delete tool and no supersede tool.

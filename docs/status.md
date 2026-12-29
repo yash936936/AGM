@@ -1,34 +1,90 @@
-## 2026-12-30 — Paired agent A/B reporting harness
+## 2026-12-30 — Reconcile post-merge main CI and latest PR #83 head
 
-**Task ledger (run `docs/script.md`):**
-- B2-4 paired agent A/B metrics: **implemented, CI pending**. Added a strict JSONL schema requiring one with-AGM and one without-AGM outcome per task, boolean success labels and provider-reported input/output token counts. The analyzer emits aggregate-only success and token deltas and rejects extra fields that could carry prompts or completions.
-- B2-4 protocol: **documented** in `docs/acceptance/agent_ab_evaluation.md`. It requires frozen tasks/rubric, same agent/model/settings, paired runs, counterbalanced order and no raw content in the metrics file.
-- Limits: this is a reporting harness, not an agent executor or automatic success judge. Live agent runs and scoring remain operator-run. BM25, vector-only and whole-log retrieval baselines remain unimplemented in the real-history workflow.
-- MCP independent-host acceptance remains **blocked / NOT VERIFIED** until a named real host session and sanitized evidence are reviewed.
-- Batch 2 real-history execution remains **blocked** until 20–40 consented, de-identified cases are frozen locally under private `eval/real/`. No real cases or agent runs were used.
+**Task ledger:**
+- MAIN-CI-1 post-merge verification: **passed**. Exact main SHA `b9e1c3dcb6824433a6eaaff255bf5a63514817c7`, workflow run #1138 passed UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark skipped.
+- PR-82-1: **passed**. Exact head `70e698c8f0eaf67605bdcaf9c4a625e51cfa515f`, run #1155 passed UI build, all eight Python jobs and retrieval benchmark.
+- PR-83-1: **passed**. Latest exact head `0f00246f71fe8553bf3981965bc7194ca132b92f`, run #1183 passed UI build and all eight Python jobs. Security audit #47 passed. Retrieval benchmark skipped.
+- PR review/merge: **blocked** pending owner review and explicit merge authorization. Both PRs remain open and unmerged; no submitted reviews or inline review threads are recorded.
+- MCP-REAL: **blocked/unverified** pending a real independent MCP host session and sanitized evidence.
+- B2-REAL/G1: **blocked** pending 20–40 owner-frozen, de-identified, consented cases stored locally. Raw histories must remain private.
 
-**Changed:** `eval/agent_ab_report.py`, `tests/test_agent_ab_report.py`, `docs/acceptance/agent_ab_evaluation.md`, `docs/STATE.md`, `context.md`.
+**Scope:** Documentation reconciliation only. No runtime code or public contracts changed. Local pytest NOT RUN under `docs/script.md`.
 
-**Verification:** Exact-head CI for these new commits has not completed. Local pytest NOT RUN. The paired-report tests cover aggregation, unpaired/duplicate inputs, strict rejection of raw-content fields, and parseable aggregate JSON output. No Batch 2 metrics or G1 decision are claimed.
+**Next:** owner review and explicit merge authorization for PRs #82/#83. Independently complete MCP host validation and freeze the private real-history evaluation set. Keep G1/G2 closed until their required evidence passes.
 
 ---
 
-## 2026-12-30 — Batch 2 report preflight and MCP host acceptance review
+## 2026-12-30 — Reconcile exact-head CI for PRs #82 and #83
 
 **Task ledger (run `docs/script.md`):**
-- MCP-H1 adapter and host checklist review: **passed by source inspection**. Confirmed the optional STDIO adapter delegates to `AgmClient`, and reviewed the required independent-host matrix. No independently maintained MCP host runtime is available in this session; real-host acceptance remains **blocked / NOT VERIFIED**.
-- MCP-H2 live host interoperability: **blocked**. Requires an actual host product/version and an operator-controlled local session using disposable synthetic data. No custom Python client or CI smoke test is substituted for this gate.
-- B2-1 private dataset entry criteria: **blocked**. No owner-frozen 20–40 case dataset is present or verified. Raw histories must remain local and must not be committed or uploaded.
-- B2-2 harness inspection: **partial**. Existing case builder, evaluator, paired flat/graph runner and keyword baseline are present. BM25/vector-only/whole-log comparisons are not integrated into the real-history workflow, and the R2.5 agent A/B harness is not implemented. No real-data evaluation was run.
-- B2-3 aggregate report output: **fixed in PR #82 candidate**. The keyword baseline CLI wrote a literal backslash-n suffix to its `--output` file. The serialization fix and a regression test are included. Exact-head UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed; the retrieval benchmark was skipped because this change does not affect retrieval. PR #82 remains open and unmerged.
+- CI-82 exact-head verification: **passed**. PR #82 head `70e698c8f0eaf67605bdcaf9c4a625e51cfa515f`, run #1155 passed UI build, all eight Ubuntu/Windows Python 3.11–3.14 jobs and retrieval benchmark.
+- CI-83 exact-head verification: **passed**. PR #83 head `cbfbd363cef4b1a6fb1e7d821e9171f52e827e54`, run #1182 passed UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark was skipped.
+- SEC-83 dependency audit: **passed**. Security audit run #46 passed `pip-audit` on the same PR #83 head.
+- PR review/merge: **pending owner review and explicit authorization**. Both PRs remain open and unmerged.
+- MCP-REAL: **blocked/unverified** pending a named independent MCP host session and sanitized evidence.
+- B2-REAL/G1: **blocked** pending the owner's 20–40 de-identified, consented cases frozen locally. Raw histories must remain private.
 
-**Changed:** `eval/keyword_baseline.py`, `tests/test_real_history_eval.py`, `docs/debug.md` (DBG-025). The fix only changes report-file serialization; it does not alter retrieval behavior or thresholds.
+**Scope:** Documentation reconciliation only. No runtime code or public contracts changed. Local pytest NOT RUN under `docs/script.md`; evidence is from exact-head GitHub Actions.
 
-**Verification:** Original PR #81 exact-head UI build and eight Python matrix jobs passed; its paired benchmark was skipped. Local pytest NOT RUN. The rebased candidate must pass exact-head CI. No Batch 2 real-history metrics or MCP host acceptance are claimed.
+**Next:** owner review and explicit merge authorization for PRs #82/#83. Continue to keep G1 and G2 closed until their independent evidence gates pass.
 
-**Safety:** No raw histories, credentials, real user data, new dependencies, MCP transport changes, or non-loopback binding changes. Synthetic fixtures remain smoke tests only.
+---
 
-**Next:** implement the missing BM25/vector-only/whole-log integration and R2.5 agent A/B harness without using or fabricating real cases. Real-host acceptance still needs a named independent host session; Batch 2 evaluation still needs the owner-frozen private dataset and pre-registered thresholds.
+## 2026-12-30 — Complete PR #83 exact-head verification
+
+**Task ledger (run `docs/script.md`):**
+- SYNTH-4 URL credential redaction: **passed** on exact-head CI.
+- SYNTH-5 malformed `valid_from`: **passed** on exact-head CI.
+- SYNTH-6 writer revocation restore/preservation and deterministic replay: **passed** on exact-head CI.
+- SYNTH-7 withdrawn-corroboration and derived-dependent handling: **passed** on exact-head CI.
+- MCP dashboard, graph export and delete-scrub coverage: **passed** on exact-head CI.
+- MCP-REAL: **blocked/unverified** pending a named independent MCP host session and sanitized evidence.
+- B2-REAL: **blocked** pending the owner's 20–40 de-identified, consented cases frozen locally.
+
+**Exact-head evidence:** PR #83 head `f41331cb221a8bb670310767eee4b06a0488883a`, GitHub Actions run #1178 passed the UI build, component tests, responsive Chromium browser tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #42 passed. The retrieval benchmark was skipped and is not claimed. Local pytest NOT RUN under `docs/script.md`.
+
+**Changed:** core guard/store, direct regression tests, D-071, DBG-029, current state, task history and PR description.
+
+**Safety:** no REST/MCP schema, credential storage, scopes, loopback boundary or remote deployment behavior changed. No real histories were used. PR #83 remains open and unmerged pending owner review/authorization.
+
+**Next:** review the full PR #83 diff, then wait for explicit merge authorization. Keep independent MCP host acceptance and real-history G1 open.
+
+---
+
+## 2026-12-30 — Fix PR #83 synthetic security regressions
+
+**Task ledger (run `docs/script.md`):**
+- SYNTH-4 URL credential redaction: **implemented**, with a direct core-store regression test.
+- SYNTH-5 malformed `valid_from`: **implemented**, with ISO-8601 validation on write and supersede plus a direct regression test.
+- SYNTH-6 writer revocation: **implemented**, with predecessor restoration and preservation of equal/higher-trust independent confirmations recorded in the revoke event for replay.
+- SYNTH-7 regression coverage: **implemented**, including rebuild verification for an independently confirmed node.
+- MCP-UI, graph-export and delete-scrub work: carried forward from the preceding entry; no scope or host-acceptance claims changed.
+
+**Changed:** `src/agm/store.py`, `src/agm/guard.py`, `tests/test_trust.py`, `tests/test_store.py`, `docs/decisions.md` (D-071), `docs/debug.md` (DBG-029), `docs/STATE.md`, `docs/status.md`.
+
+**Verification:** Local pytest NOT RUN under `docs/script.md`. PR #83 exact-head GitHub Actions is pending after the code and regression-test commits. No test pass is claimed yet.
+
+**Safety:** URL secrets are redacted before persistence/embedding. Revocation source events remain audit-preserved. No REST/MCP schema, scopes, credentials, remote binding or loopback behavior changed. No real histories were used.
+
+**Next:** inspect exact-head CI, fix any remaining failures, then review the full PR diff. Keep PR #83 open and unmerged pending explicit merge authorization.
+
+---
+
+## 2026-12-30 — Add MCP dashboard guide and harden synthetic graph export
+
+**Task ledger (run `docs/script.md`):**
+- MCP-UI-1 local host setup page: **implemented**, awaiting exact-head UI/component/responsive CI. The page documents the existing D-069 STDIO server and five tools, provides a config template with a placeholder key, and explicitly states it cannot launch or verify a host process.
+- SYNTH-1 graph export tenant boundary: **implemented**, awaiting exact-head Python CI. SQLite opens read-only; graph edge counts and exported relations are scoped to the requested tenant's node/entity IDs.
+- SYNTH-2 regression tests: **implemented**, awaiting CI. Tests cover cross-tenant exclusion and missing-database read-only behavior.
+- SYNTH-3 delete-scrub scenario: **fixed**, awaiting CI. The marker is now confirmed in the event log before deletion, then checked against event, node and FTS views (DBG-026).
+- B2-4 A/B JSONL fixture regression: **fixed on PR #82** in commit `70e698c`. Run #1154 exposed 1 failing test (357 passed) on Ubuntu Python 3.14 and Windows Python 3.12; exact-head run #1155 passed the UI build, all eight Python matrix jobs and the retrieval benchmark.
+- MCP-REAL and B2-REAL: **blocked** on independent named-host evidence and owner-frozen 20–40 de-identified, consented cases respectively. No host acceptance or real-history results are claimed.
+
+**Verification:** Local tests NOT RUN under `docs/script.md`. PR #82 exact-head run #1155 passed. PR #83 latest exact-head CI is pending; local pytest NOT RUN.
+
+**Safety:** No REST/MCP schema, credential handling, storage, authorization or loopback behavior changed. No API key is embedded in the UI. No real histories or real user data were used.
+
+**Next:** validate both exact heads, fix any failures, review the full diffs and keep PRs unmerged until checks pass and owner merge authorization is explicit.
 
 ---
 

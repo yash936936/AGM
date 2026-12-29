@@ -121,3 +121,111 @@ def test_probationary_episode_can_be_corroborated_by_same_text_from_another_writ
         store.write(reviewer, WriteItem(kind="episode", text=text))
         after = store.retrieve(reviewer, "deployment cache cleared", high_stakes=True)
         assert any(item.id == added.item_id for item in after.items)
+
+
+def test_lower_trust_writer_cannot_supersede_higher_trust_fact(tmp_path):
+    with MemoryStore(str(tmp_path / "supersede-trust.db")) as store:
+        owner = Ctx(tenant_id="tenant-trust", writer_id="owner", tier="human_verified", project="ops")
+        agent = Ctx(tenant_id="tenant-trust", writer_id="agent", tier="trusted_agent", project="ops")
+        original = store.write(owner, WriteItem(
+            kind="fact", entity="deployment", attribute="region", value="eu",
+            text="Deployment region is eu.",
+        ))
+        try:
+            store.supersede(
+                agent, original.item_id,
+                WriteItem(kind="fact", entity="deployment", attribute="region", value="us",
+                          text="Deployment region is us."),
+                "lower-trust override attempt",
+            )
+        except PermissionError:
+            pass
+        else:
+            raise AssertionError("lower-trust writer must not supersede human-verified memory")
+
+        assert store.conn.execute(
+            "SELECT status FROM nodes WHERE id = ?", (original.item_id,)
+        ).fetchone()["status"] == "active"
+        result = store.retrieve(owner, "deployment region", entity="deployment", expand=False)
+        assert [item.value for item in result.items] == ["eu"]
+
+
+def test_revoking_writer_restores_prior_value_and_preserves_independent_confirmation(tmp_path):
+    with MemoryStore(str(tmp_path / "revoke-restore-confirm.db")) as store:
+        first = Ctx(tenant_id="tenant-rr", writer_id="writer-one", tier="trusted_agent", project="ops")
+        second = Ctx(tenant_id="tenant-rr", writer_id="writer-two", tier="trusted_agent", project="ops")
+        owner = Ctx(tenant_id="tenant-rr", writer_id="owner", tier="human_verified", project="ops")
+        admin = Ctx(tenant_id="tenant-rr", writer_id="admin", tier="human_verified", project="ops")
+
+        original = store.write(first, WriteItem(
+            kind="fact", entity="service", attribute="policy", value="good",
+            text="Service policy is good.",
+        ))
+        replacement = store.write(second, WriteItem(
+            kind="fact", entity="service", attribute="policy", value="bad",
+            text="Service policy is bad.",
+        ))
+        assert replacement.status == "superseded"
+        store.revoke_writer(admin, "writer-two")
+        assert store.conn.execute(
+            "SELECT status FROM nodes WHERE id = ?", (original.item_id,)
+        ).fetchone()["status"] == "active"
+        assert store.retrieve(owner, "service policy", entity="service", expand=False).items[0].value == "good"
+        store.rebuild_views()
+        assert store.conn.execute(
+            "SELECT status FROM nodes WHERE id = ?", (original.item_id,)
+        ).fetchone()["status"] == "active"
+        assert store.retrieve(owner, "service policy", entity="service", expand=False).items[0].value == "good"
+
+        confirmed = store.write(first, WriteItem(
+            kind="fact", entity="service", attribute="owner", value="team-a",
+            text="Service owner is team-a.",
+        ))
+        store.write(owner, WriteItem(
+            kind="fact", entity="service", attribute="owner", value="team-a",
+            text="Service owner is team-a.",
+        ))
+        store.revoke_writer(admin, "writer-one")
+        assert store.conn.execute(
+            "SELECT 1 FROM nodes WHERE id = ?", (confirmed.item_id,)
+        ).fetchone() is not None
+        store.rebuild_views()
+        assert store.conn.execute(
+            "SELECT 1 FROM nodes WHERE id = ?", (confirmed.item_id,)
+        ).fetchone() is not None
+
+
+def test_url_userinfo_password_is_redacted_before_storage(tmp_path):
+    with MemoryStore(str(tmp_path / "url-secret.db")) as store:
+        owner = Ctx(tenant_id="tenant-url", writer_id="owner", tier="human_verified")
+        result = store.write(owner, WriteItem(
+            kind="episode", text="db url postgres://u:hunter2pass@host/db",
+        ))
+        row = store.conn.execute(
+            "SELECT text FROM nodes WHERE id = ?", (result.item_id,)
+        ).fetchone()
+        assert result.redactions == 1
+        assert "hunter2pass" not in row["text"]
+        assert "[REDACTED]" in row["text"]
+
+
+def test_revoked_corroboration_cannot_preserve_source_during_later_revocation(tmp_path):
+    with MemoryStore(str(tmp_path / "withdrawn-confirmation.db")) as store:
+        source = Ctx(tenant_id="tenant-wd", writer_id="source", tier="trusted_agent")
+        confirmer = Ctx(tenant_id="tenant-wd", writer_id="confirmer", tier="human_verified")
+        admin = Ctx(tenant_id="tenant-wd", writer_id="admin", tier="human_verified")
+        item = WriteItem(
+            kind="fact", entity="cache", attribute="policy", value="short",
+            text="Cache policy is short.",
+        )
+        added = store.write(source, item)
+        store.write(confirmer, item.model_copy())
+        store.revoke_writer(admin, "confirmer")
+        store.revoke_writer(admin, "source")
+        assert store.conn.execute(
+            "SELECT 1 FROM nodes WHERE id = ?", (added.item_id,)
+        ).fetchone() is None
+        store.rebuild_views()
+        assert store.conn.execute(
+            "SELECT 1 FROM nodes WHERE id = ?", (added.item_id,)
+        ).fetchone() is None

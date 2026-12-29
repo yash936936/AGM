@@ -1,14 +1,64 @@
-## DBG-025 — Keyword baseline CLI wrote an invalid JSON report file — 2026-12-30
+## DBG-029 — Synthetic security checks exposed revocation, URL-secret and temporal-input defects — 2026-12-30
 
-**Task:** Run the Batch 2 real-history preparation workflow and inspect its local aggregate-report path.
+**Found by:** PR #83's throwaway REST synthetic integration test. The latest failing Python matrix reported URL password redaction, restoration after writer revocation, preservation of owner-confirmed facts and rejection of malformed dates.
 
-**Found:** The keyword baseline CLI appended a literal backslash-n sequence to the report file. The command printed valid JSON to stdout but its `--output` file could not be parsed as JSON, blocking downstream aggregate-report handling.
+**Root causes:** URL user-info credentials were not covered by the existing labelled-secret/token patterns. Revocation deleted a superseding writer's node without restoring its predecessor, and deleted independently corroborated source nodes despite the confirmation event. `WriteItem.valid_from` was a plain optional string and write paths did not parse it before persistence.
 
-**Fixed:** Write a real newline after the serialized JSON. Added a CLI regression test that runs the baseline against a synthetic fixture and parses the resulting report file.
+**Fix:** Add URL user-info password redaction. Validate `valid_from` with the store's ISO-8601 parser on write and supersede. Record independently confirmed node IDs and eligible predecessor IDs in the immutable revoke event; apply these decisions both during the live mutation and view rebuild. Expand the dependent closure before preserving confirmed sources, and ignore corroboration event IDs withdrawn by an earlier revocation. Add direct regression tests for URL redaction, malformed dates, revocation restore, replay preservation and withdrawn confirmations.
 
-**Verification:** Exact-head GitHub Actions passed on PR #81's original head. The fix is being carried onto the updated main branch because PR #80 merged concurrently. Local pytest NOT RUN; no local pass is claimed.
+**Verification:** Exact-head PR #83 run #1182 on `cbfbd36` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #46 passed. The retrieval benchmark was skipped. Local pytest NOT RUN under `docs/script.md`.
 
-**Residual risk:** This fixes report serialization only. It does not complete Batch 2's paired flat/graph and agent A/B evaluation or provide real-history evidence. The 20–40 consented, de-identified cases remain an owner prerequisite.
+---
+
+## DBG-028 — Supersede endpoint allowed lower-trust writers to replace owner facts — 2026-12-30
+
+**Found by:** New CI integration test for `tools/agm-synth` on PR #83. The untrusted supersede scenario failed consistently across Linux and Windows Python jobs.
+
+**Root cause:** `MemoryStore._supersede_unguarded` checked tenant and active status but did not compare caller trust tier with the target node's tier. Any writer with `memory:write` could supersede a higher-trust fact. The synthetic agent key also had `memory:delete`, invalidating its intended negative deletion test.
+
+**Fix:** Reject supersede when caller `tier_weight` is lower than the target node's tier. Map this policy denial to HTTP 403. Remove `memory:delete` from the synthetic agent key so its deletion attempt exercises scope enforcement. Add a direct store regression test.
+
+**Verification:** Exact-head PR #83 run #1182 on `cbfbd36` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #46 passed. Local pytest NOT RUN.
+
+---
+
+## DBG-027 — Synthetic runner could wait forever for API startup and skip shutdown on failure — 2026-12-30
+
+**Task:** Review synthetic runner process lifecycle.
+
+**Found:** `start_server` waited without a deadline if Uvicorn never reported startup. The main evaluation path stopped the server only after all scenarios completed, so an exception could leave its daemon thread running while the temporary database was being removed.
+
+**Fixed:** Bound startup wait to 10 seconds, detect an exited startup thread, and always request shutdown and join in a `finally` block. Fail explicitly if shutdown does not complete.
+
+**Verification:** Exact-head PR #83 run #1182 on `cbfbd36` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #46 passed. Local pytest NOT RUN.
+
+---
+
+## DBG-026 — Synthetic delete-scrub scenario could pass without storing its marker — 2026-12-30
+
+**Task:** Review the execution scenarios in `tools/agm-synth/run.py`.
+
+**Found:** The delete-scrub scenario first wrote a fact, then attempted to write the same value from a lower-trust writer with a marker in its text. The second write could be a no-op, making the marker-absence assertion pass without proving that marker-bearing content had ever been stored.
+
+**Fixed:** Put the marker in the original fact, assert that it is present in the event log before deletion, then verify deletion removes it from event payloads, node text and FTS text.
+
+**Verification:** Exact-head PR #83 run #1182 on `cbfbd36` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #46 passed. Local pytest NOT RUN.
+
+---
+
+## DBG-025 — Synthetic graph report counted cross-tenant edges — 2026-12-30
+
+**Task:** Review `tools/agm-synth` graph export behavior.
+
+**Found:** `graph.py` counted edge types across the entire database, even though its node and entity export was tenant-filtered. It also opened the database with SQLite's default read/write-create behavior, so a misspelled database path could create an empty file.
+
+**Fixed:** Open the source database in SQLite read-only URI mode. Scope edge counts to edges whose two endpoints belong to the requested tenant's node or entity IDs. Keep the rendered entity graph limited to that tenant's relation edges.
+
+**Regression coverage:** `tests/test_agm_synth_graph.py` checks cross-tenant exclusion and that a missing database is not created.
+
+**Verification:** GitHub Actions pending for the MCP dashboard branch. Local pytest NOT RUN.
+
+**Residual risk:** The synthetic runner still uses an in-process HTTP server, so its latency is not representative of a separate host/network deployment. It does not test the MCP wrapper or independent agent hosts.
 
 ---
 

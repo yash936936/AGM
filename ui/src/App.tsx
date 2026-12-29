@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import { ApiError, checkHealth, fetchMemoryHistory, retrieveMemories, type ApiHealth, type MemoryHistoryItem, type RetrieveResponse } from "./api";
 import DashboardModules from "./DashboardModules";
 import MemoryEditor from "./MemoryEditor";
+import McpPanel from "./McpPanel";
 
-type Page = "Overview" | "Memory explorer" | "Retrieval lab" | "Event timeline" | "Active memory" | "Sessions" | "Connections" | "Graph explorer";
+type Page = "Overview" | "Memory explorer" | "Retrieval lab" | "Event timeline" | "Active memory" | "Sessions" | "Connections" | "Graph explorer" | "MCP";
 
 const navigation: { label: Page; group: string }[] = [
   { label: "Overview", group: "Workspace" },
@@ -13,7 +14,8 @@ const navigation: { label: Page; group: string }[] = [
   { label: "Event timeline", group: "Workspace" },
   { label: "Active memory", group: "Operations" },
   { label: "Sessions", group: "Operations" },
-  { label: "Connections", group: "Administration" }
+  { label: "Connections", group: "Administration" },
+  { label: "MCP", group: "Administration" }
 ];
 
 function App() {
@@ -237,6 +239,8 @@ function App() {
               <div className="panel query-panel"><div className="panel-heading"><div><h3>Query memory</h3><p>Send a real retrieval request to your AGM instance.</p></div><span className="panel-icon">⌕</span></div><label htmlFor="memory-query">YOUR QUESTION</label><textarea id="memory-query" rows={4} value={query} onChange={event => setQuery(event.target.value)} placeholder="What do I know about the Atlas project?" onKeyDown={event => { if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void runSearch(); }} /><div className="toggle-row"><label className="switch-label"><input type="checkbox" checked={expand} onChange={event => setExpand(event.target.checked)} /><span className="switch" />Graph expansion</label><label className="switch-label"><input type="checkbox" checked={includeContested} onChange={event => setIncludeContested(event.target.checked)} /><span className="switch" />Include contested</label></div><button className="primary-button full-button" onClick={() => void runSearch()} disabled={searching || !query.trim()}>{searching ? "Retrieving…" : "Run retrieval"} <span>↗</span></button>{searchError && <div className="inline-error">{searchError}</div>}<p className="query-hint">Uses POST /v1/memory/retrieve · Ctrl/⌘ + Enter to run</p></div>
               <div className="results-panel"><div className="results-heading"><div><h3>Retrieved context</h3><p>{result ? `${result.items.length} item(s) returned` : "Results will appear here"}</p></div>{result && <span className={result.abstain ? "status-tag warn" : "status-tag good"}>{result.abstain ? "ABSTAINED" : "ANSWERABLE"}</span>}</div>{result ? <><div className="route-summary"><span>Seeds <b>{result.route.seed_n}</b></span><span>Expanded <b>{result.route.expanded_n}</b></span><span>Graph <b>{result.route.expand_used ? "Used" : "Off"}</b></span></div>{result.abstain && <div className="abstain-note">AGM abstained{result.abstain_reason ? `: ${result.abstain_reason}` : "."}</div>}{result.items.map(item => <article className="memory-result" key={item.id}><div className="result-meta"><span>{item.kind}</span><span>{item.via ?? "seed"}</span>{item.trust_tier && <span>{item.trust_tier}</span>}</div><p>{item.text}</p><div className="result-footer"><span>{item.entity ? `${item.entity}${item.attribute ? ` · ${item.attribute}` : ""}` : "Unscoped memory"}</span><code>{item.id.slice(0, 12)}</code></div>{item.contested_with && <div className="contested-note">Conflict flagged: {item.contested_with}</div>}</article>)}<div className="untrusted-notice">◇ {result.notice}</div></> : <div className="empty-results"><div className="empty-symbol">⌕</div><strong>No retrieval run yet</strong><p>Enter a question to inspect the memories AGM selects and the route it takes.</p></div>}</div>
             </section>
+          ) : page === "MCP" ? (
+            <McpPanel baseUrl={baseUrl} apiReachable={Boolean(health)} />
           ) : (
             <DashboardModules key={identityEpoch} page={page as "Active memory" | "Sessions" | "Event timeline" | "Connections" | "Graph explorer"} baseUrl={baseUrl} apiKey={apiKey} />
           )}
@@ -256,7 +260,8 @@ function pageDescription(page: Page): string {
     "Active memory": "Inspect context assembly and proposal review decisions.",
     "Sessions": "Manage local sessions and model handoff packets.",
     "Connections": "Review connected agents, scopes and access boundaries.",
-    "Graph explorer": "Explore seed and expanded memory records grouped by entity."
+    "Graph explorer": "Explore seed and expanded memory records grouped by entity.",
+    "MCP": "Configure the local STDIO adapter for independent agent hosts."
   };
   return descriptions[page];
 }

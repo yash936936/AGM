@@ -9,7 +9,7 @@ With AGM installed (`pip install -e ".[dev]"` in the repo):
     python generate.py --services 100 --noise 500 --seed 1 --out data.json
     python run.py data.json
 
-It writes `report.json` and `graph.html` (open it in a browser).
+It writes `report.json` and `graph.html` (open it in a browser). The graph exporter opens its source database read-only and scopes graph counts and output to the requested tenant.
 
 ## What it checks
 
@@ -31,5 +31,5 @@ It writes `report.json` and `graph.html` (open it in a browser).
 
 - The questions come from a few templates, so scores show regressions better than real-world quality. A different seed changes names, not phrasing.
 - "Unrelated" and "unanswerable" pass only if nothing at all is returned. That is strict on purpose, because a hook would inject whatever comes back.
-- It does not test the dashboard, the hook or the MCP wrapper. Check those by hand.
+- The CI integration test executes the security scenarios against a throwaway loopback API. It does not test the dashboard, the hook or the MCP wrapper; check those separately.
 - Server and client share one process, so latency is a little optimistic about network cost and pessimistic under CPU contention.
