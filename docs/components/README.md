@@ -8,6 +8,7 @@ One guide per area. Read the guide before changing the area; each lists files, b
 | [retrieval.md](retrieval.md) | `retrieve.py`, `embed.py`, the retrieval path inside `store.py` |
 | [trust-and-lifecycle.md](trust-and-lifecycle.md) | `guard.py`, `trust.py`, `lifecycle.py`, delete, expiry and revocation in `store.py` |
 | [interfaces.md](interfaces.md) | `api.py`, `client.py`, `cli.py`, `cli_client.py`, `config.py`, `agent_keys.py`, `hub_state.py`, `local_hub.py`, `diagnostics.py` |
+| [mcp.md](mcp.md) | `mcp_server.py`, MCP tool schemas and STDIO host acceptance |
 | [handoff-and-active-memory.md](handoff-and-active-memory.md) | `handoff.py`, `active_memory*.py`, `turn_loop.py`, `reference_host.py` |
 | [evaluation.md](evaluation.md) | `eval/`, `scripts/`, `tests/`, `examples/` |
 | [ui.md](ui.md) | `ui/` standalone React + TypeScript dashboard |
