@@ -6,7 +6,7 @@
 
 **Fix:** Add URL user-info password redaction. Validate `valid_from` with the store's ISO-8601 parser on write and supersede. Record independently confirmed node IDs and eligible predecessor IDs in the immutable revoke event; apply these decisions both during the live mutation and view rebuild. Expand the dependent closure before preserving confirmed sources, and ignore corroboration event IDs withdrawn by an earlier revocation. Add direct regression tests for URL redaction, malformed dates, revocation restore, replay preservation and withdrawn confirmations.
 
-**Verification:** Exact-head PR #83 run #1178 on `f41331c` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #42 passed. The retrieval benchmark was skipped. Local pytest NOT RUN under `docs/script.md`.
+**Verification:** Exact-head PR #83 run #1182 on `cbfbd36` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #46 passed. The retrieval benchmark was skipped. Local pytest NOT RUN under `docs/script.md`.
 
 ---
 
@@ -18,7 +18,7 @@
 
 **Fix:** Reject supersede when caller `tier_weight` is lower than the target node's tier. Map this policy denial to HTTP 403. Remove `memory:delete` from the synthetic agent key so its deletion attempt exercises scope enforcement. Add a direct store regression test.
 
-**Verification:** Exact-head CI pending after fix. Previous run #1166 had UI build pass and failed the new synthetic integration test in all reported Python jobs. Local pytest NOT RUN.
+**Verification:** Exact-head PR #83 run #1182 on `cbfbd36` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #46 passed. Local pytest NOT RUN.
 
 ---
 
@@ -30,7 +30,7 @@
 
 **Fixed:** Bound startup wait to 10 seconds, detect an exited startup thread, and always request shutdown and join in a `finally` block. Fail explicitly if shutdown does not complete.
 
-**Verification:** Exact-head GitHub Actions pending on PR #83. Local pytest NOT RUN.
+**Verification:** Exact-head PR #83 run #1182 on `cbfbd36` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #46 passed. Local pytest NOT RUN.
 
 ---
 
@@ -42,7 +42,7 @@
 
 **Fixed:** Put the marker in the original fact, assert that it is present in the event log before deletion, then verify deletion removes it from event payloads, node text and FTS text.
 
-**Verification:** GitHub Actions pending on PR #83. Local pytest NOT RUN.
+**Verification:** Exact-head PR #83 run #1182 on `cbfbd36` passed the UI build, component tests, responsive Chromium tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #46 passed. Local pytest NOT RUN.
 
 ---
 
