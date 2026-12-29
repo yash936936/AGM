@@ -15,7 +15,7 @@ _LABELLED_SECRET = re.compile(
 )
 _BEARER_SECRET = re.compile(r"(?i)\b(bearer)\s+([A-Za-z0-9._~+/=-]{12,})")
 _URL_PASSWORD = re.compile(
-    r"(?i)\\b((?:https?|postgres(?:ql)?|mysql|mariadb|mongodb(?:\\+srv)?|redis)://[^:/@\\s]+:)([^@/\\s]+)(@)"
+    r"(?i)\b((?:https?|postgres(?:ql)?|mysql|mariadb|mongodb(?:\+srv)?|redis)://[^:/@\s]+:)([^@/\s]+)(@)"
 )
 _TOKEN_PATTERNS = [
     re.compile(r"\b(?:sk-[A-Za-z0-9_-]{12,}|sk_(?:live|test)_[A-Za-z0-9]{12,})\b"),
