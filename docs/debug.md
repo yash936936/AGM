@@ -1,3 +1,19 @@
+## DBG-031 — Multiple fixture timestamps opened nested SQLite transactions in the evaluator — 2026-12-30
+
+**Task:** Run the expanded D-072 synthetic corpus through the paired flat/graph benchmark.
+
+**Inspected:** GitHub Actions run #1201 on the initial expanded-corpus head. Ubuntu/Python 3.14 completed the full test suite with 372 passed; the subsequent paired benchmark failed with `sqlite3.OperationalError: cannot start a transaction within a transaction`.
+
+**Root cause:** `scripts/evaluate_real_history.py::evaluate_case` updated `events.created_at` directly after each `MemoryStore.write`, then continued writing the next memory before committing the direct SQL update. A case containing multiple explicit timestamps therefore left an open transaction when the next write called `BEGIN IMMEDIATE`.
+
+**Fix:** Collect validated timestamp updates during seeding, apply them after all writes complete, then commit once. Add a paired-runner regression test with two timestamped memories in one case.
+
+**Verification:** Fix and regression test are committed on PR #86. Exact-head CI rerun is pending. Local pytest NOT RUN under `docs/script.md`.
+
+**Scope:** Evaluation harness only. No production store behavior, REST/MCP contract, dependency, authorization or loopback boundary changed.
+ 
+---
+
 ## DBG-030 — Comparative baselines were merged into an intermediate branch, not main — 2026-12-30
 
 **Task:** Reconcile PR #84 after its CI completed.
