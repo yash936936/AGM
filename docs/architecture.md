@@ -142,6 +142,7 @@ src/agm/
 ├── guard.py         — secret redaction, instruction-like text screen
 ├── handoff.py       — task state, packet, assembly, readback
 ├── config.py        — keys file, env identity
+├── mcp_config.py   — transport-neutral MCP settings; STDIO default, loopback guard
 ├── api.py           — FastAPI adapter
 ├── client.py        — stdlib REST client (D-043)
 ├── agent_keys.py    — scoped agent key creation
