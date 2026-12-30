@@ -1,3 +1,19 @@
+## 2026-12-30 — Port Batch 4 security work onto current main
+
+**Task ledger (run `docs/script.md`):**
+- B4-R3.2: **implemented, CI pending**. D-074 adds metadata-only audit for memory write/retrieve/history/supersede/delete, active context, writer revocation and handoff save/resume/readback. Targets and metadata are allowlisted; content and query text are excluded. Memory mutations and audit appends share one SQLite transaction.
+- B4-R3.2 tests: **implemented, CI pending**. REST tests cover content-canary exclusion and rollback on audit failure; direct tests reject unsupported metadata and non-generated target IDs.
+- B4-R3.3: **partially implemented, CI pending**. Wrong-scope matrix covers every authenticated route; selected cross-tenant/project ID-guessing checks are included. Memory delete/supersede now enforce project scope. Cross-project handoff isolation remains blocked on an additive schema migration and fail-closed legacy-packet policy.
+- B4-R3.4: **draft prepared**. Threat model and checklist evidence are builder-authored, not independent review.
+- B4-R3.1: **blocked** pending credential expiry/rotation/storage design. G2 remains closed.
+- Batch 2 remains blocked on owner-frozen 20–40 private, consented cases. Batch 3 remains blocked on G1.
+
+**Changed:** src/agm/api.py, src/agm/hub_state.py, src/agm/store.py, tests/test_api_isolation_matrix.py, tests/test_e2e_rest.py, tests/test_hub_state.py, D-074, DBG-032 through DBG-034 and security/architecture/state documentation.
+
+**Verification:** Previous PR #88 head #1251 passed before D-074. New exact-head CI is pending. Local pytest NOT RUN.
+
+---
+
 ## 2026-12-30 — Tighten MCP-A scope and SDK compatibility design
 
 **Task ledger:**
