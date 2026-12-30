@@ -64,7 +64,7 @@ G2 remains separate and unchanged: remote exposure requires an independent secur
 ## 8. Current status
 
 - D-072 64-case corpus: existing synthetic regression baseline, not a held-out corpus.
-- Expanded generator and independent held-out suite: pending implementation.
+- Seeded development/held-out generation and three-corpus manifest builder: implemented in PR #92, exact-head CI pending. The held-out set uses the same generator family and is not independent-generator evidence.
 - Real-history evaluation protocol and real-history builder: retired from active use.
 - PR #90's real-history integration: must be revised to synthetic-only before merge.
 - G2, external security review, live MCP host validation, remote deployment and release gates remain independently required.
