@@ -8,6 +8,46 @@
 - Exact-head run #1275 passed UI and all eight Ubuntu/Windows Python 3.11–3.14 jobs; retrieval benchmark skipped. Local pytest NOT RUN.
 
 **Changed:** scripts/evaluate_real_history.py, tests/test_real_history_eval.py, docs/acceptance/real_history_evaluation_protocol.md, docs/acceptance/real_history_local_runbook.md, docs/BUILD-PLAN.md, docs/STATE.md.
+## 2026-12-30 — Draft local API key lifecycle proposal
+
+**Task ledger (run docs/script.md):**
+- B4-R3.1-DESIGN: **proposal prepared, no runtime changes**. Documents stable key IDs, hashed-only storage, UTC expiry, explicit revocation, rotation, metadata-only credential audit, legacy migration and required tests.
+- Owner choices still required: new-key TTL, legacy-key grace deadline, rotation overlap, malformed-file reload policy, management surface and audit retention.
+- D-073 remains binding: this proposal is local REST key lifecycle only; it does not approve static bearer credentials for remote MCP or select an OAuth issuer.
+- R3.1 implementation remains blocked until the owner records the credential lifecycle decision. G2 remains closed.
+
+**Changed:** docs/acceptance/local_api_key_lifecycle_proposal.md, docs/BUILD-PLAN.md, docs/STATE.md, docs/status.md, context.md, docs/acceptance/security_privacy_review_checklist.md.
+
+---
+
+## 2026-12-30 — Add fail-closed project isolation to handoff packets
+
+**Task ledger (run docs/script.md):**
+- B4-R3.3-HANDOFF: **implemented, CI passed**. D-075 adds a nullable project column through an idempotent migration, stores project in new handoff source events, and filters resume/readback by packet ID, tenant and project.
+- B4-R3.3-LEGACY: **fail-closed policy implemented, CI passed**. Historical packets/events without project remain NULL and inaccessible. No default-project backfill is attempted; legacy data remains preserved on disk.
+- B4-R3.3-TESTS: **implemented, CI passed**. Exact-head run #1270 passed all eight Ubuntu/Windows Python 3.11–3.14 jobs and UI build; security audit #98 passed. Added old-schema migration, replay, legacy denial, direct cross-project and REST cross-project/cross-tenant handoff tests.
+- Batch 4 R3.2 metadata audit passed exact-head CI run #1259 and security audit #87 on prior code head 287255a2384468731e30e721ff8fd8548436ed5a. D-075 adds a new code head and requires a fresh full run.
+- R3.1 credential lifecycle, audit retention and R3.5 independent review remain open. G2 remains closed.
+
+**Changed:** src/agm/db.py, src/agm/store.py, tests/test_handoff.py, tests/test_api_isolation_matrix.py, docs/decisions.md (D-075), docs/debug.md (DBG-033), docs/architecture.md, docs/BUILD-PLAN.md, docs/STATE.md, docs/acceptance/threat_model.md, docs/acceptance/security_privacy_review_checklist.md.
+
+**Verification:** Local pytest NOT RUN. Exact-head CI pending.
+
+---
+
+## 2026-12-30 — Port Batch 4 security work onto current main
+
+**Task ledger (run `docs/script.md`):**
+- B4-R3.2: **implemented, CI pending**. D-074 adds metadata-only audit for memory write/retrieve/history/supersede/delete, active context, writer revocation and handoff save/resume/readback. Targets and metadata are allowlisted; content and query text are excluded. Memory mutations and audit appends share one SQLite transaction.
+- B4-R3.2 tests: **implemented, CI pending**. REST tests cover content-canary exclusion and rollback on audit failure; direct tests reject unsupported metadata and non-generated target IDs.
+- B4-R3.3: **partially implemented, CI pending**. Wrong-scope matrix covers every authenticated route; selected cross-tenant/project ID-guessing checks are included. Memory delete/supersede now enforce project scope. Cross-project handoff isolation remains blocked on an additive schema migration and fail-closed legacy-packet policy.
+- B4-R3.4: **draft prepared**. Threat model and checklist evidence are builder-authored, not independent review.
+- B4-R3.1: **blocked** pending credential expiry/rotation/storage design. G2 remains closed.
+- Batch 2 remains blocked on owner-frozen 20–40 private, consented cases. Batch 3 remains blocked on G1.
+
+**Changed:** src/agm/api.py, src/agm/hub_state.py, src/agm/store.py, tests/test_api_isolation_matrix.py, tests/test_e2e_rest.py, tests/test_hub_state.py, D-074, DBG-032 through DBG-034 and security/architecture/state documentation.
+
+**Verification:** Previous PR #88 head #1251 passed before D-074. New exact-head CI is pending. Local pytest NOT RUN.
 
 ---
 

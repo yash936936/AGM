@@ -93,6 +93,7 @@ CREATE TABLE IF NOT EXISTS embeddings (
 CREATE TABLE IF NOT EXISTS packets (
     id TEXT PRIMARY KEY,
     tenant TEXT NOT NULL,
+    project TEXT,
     session_id TEXT NOT NULL,
     task_state TEXT NOT NULL,
     key_episode_ids TEXT NOT NULL,
@@ -124,5 +125,13 @@ def connect(db_path: str) -> sqlite3.Connection:
     conn.execute("PRAGMA busy_timeout = 30000")
     conn.execute("PRAGMA secure_delete = ON")
     conn.executescript(SCHEMA_SQL)
+    # Additive migration: legacy packets have no trustworthy project identity.
+    # Keep their project NULL so project-scoped reads fail closed after upgrade.
+    packet_columns = {str(row["name"]) for row in conn.execute("PRAGMA table_info(packets)")}
+    if "project" not in packet_columns:
+        conn.execute("ALTER TABLE packets ADD COLUMN project TEXT")
+    conn.execute(
+        "CREATE INDEX IF NOT EXISTS idx_packets_scope ON packets(tenant, project, id)"
+    )
     conn.commit()
     return conn
