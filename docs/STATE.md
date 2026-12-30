@@ -4,7 +4,7 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Baseline
 - Default branch `main`: `d632bef4c7ce3d50c8903cbc9c109b36258863e2`.
-- PR #86 targets main from `integration/comparative-baselines-main`; open, mergeable and unmerged.
+- PR #86 targets main from `integration/comparative-baselines-main`; open, mergeable and unmerged. `feature/nvidia-mcp-integration` is based on its current head and carries the NVIDIA dashboard theme plus D-073/MCP Batch 1 work.
 - Exact code-head run #1206 on `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a` passed UI build, frontend component/browser tests, repository hygiene, all eight Ubuntu/Windows Python 3.11–3.14 jobs, REST smoke and package inspection. Retrieval benchmark workflow skipped.
 - No independent PR review exists. The `@codex review` request failed because review usage limits were reached. Explicit owner authorization is still required before merge.
 - Local pytest and host development commands are NOT RUN under `docs/script.md`.
@@ -31,6 +31,10 @@ Last updated 2026-12-30. Entry point: context.md.
 - Independent security/privacy review, complete route × tenant/project/ID-guessing matrix, remaining key lifecycle work and G2 remain open.
 - No remote binding or public backend deployment before independent review and owner approval.
 
+
+## Dashboard design
+- Applied the uploaded NVIDIA design reference to `DESIGN.md`, exported tokens and a dedicated `nvidia-theme.css` loaded by the React entry point. The existing page/navigation/API workflows and product copy are preserved. NVIDIA-EMEA is proprietary; Inter/Arial/system sans-serif are the documented fallback.
+- Responsive visual verification and browser tests are pending exact-head CI.
 
 ## MCP integration (D-069, D-070, D-073)
 - D-073 approves STDIO as the default, Streamable HTTP as the only planned optional remote transport, and OAuth 2.1 as the preferred remote authentication design. Static bearer fallback is not approved.
