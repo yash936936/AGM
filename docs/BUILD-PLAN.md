@@ -81,7 +81,7 @@ All evaluation uses generated synthetic data and synthetic conversations. Real c
 **Batch 1: Retrieval correctness.** R2.6f (wording-independent answer-slot), R2.6c (abstention, before/after on v3), R2.6d (near-duplicate names), R2.1 (optional sentence-embedder extra, lazy import), R2.3 (BM25, vector-only, whole-log baselines), R0.3 (add 3.14 to CI), R0.4 (CHANGELOG, release procedure), identify and resolve the 2 xfails.
 Done when: each item meets its "done when" in ROADMAP; no new leaks; before/after numbers in `docs/benchmarks/`; one decision entry per contract change.
 
-**Comparative retrieval baselines (R2.3):** PR #84's comparator work was merged into an intermediate branch, not `main`; PR #86 carries it onto a clean branch based on current `main`. It adds fixture-only in-memory BM25, cosine ranking with AGM `HashEmbedder` (`hash-256-v1`), and whole-log-in-context upper-bound metrics. These comparators replay fixture lifecycle labels and are not AGM SQLite FTS, semantic sentence embeddings, or production retrieval. Exact-head run #1206 passed on code head `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a`: UI build, component/browser tests, hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed. Retrieval benchmark workflow skipped. PR #86 remains open pending independent review and explicit owner merge authorization.
+**Comparative retrieval baselines (R2.3):** PR #86 is merged. It adds fixture-only in-memory BM25, cosine ranking with AGM `HashEmbedder` (`hash-256-v1`), and whole-log-in-context upper-bound metrics. These comparators replay lifecycle labels and are not AGM SQLite FTS, semantic sentence embeddings, or production retrieval. PR #86 exact-head run #1206 passed all UI/Python jobs and the paired synthetic benchmark (64/64 flat and graph); results are synthetic diagnostics only. PR #90 integrates the same comparators into the real-history evaluator's aggregate report so every real case is scored against AGM, BM25, HashEmbedder vector-only and whole-log-in-context. The standalone keyword baseline remains separate. An opaque task-metrics template and operator-run A/B analyzer are documented; the analyzer does not execute agents. PR #90 exact-head run #1275 passed UI and all eight Ubuntu/Windows Python 3.11–3.14 jobs; retrieval benchmark skipped. No private real-history dataset or live agent A/B run has been performed.
 
 **Expanded synthetic regression corpus (D-072):** `scripts/build_synthetic_eval_cases.py` generates the frozen 64-case fixture `examples/benchmark_acceptance.synthetic.v2.jsonl`, eight cases each for cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention and tenant/project isolation. Run #1206's paired benchmark passed 64/64 for both flat and graph, with 1.000 recall, 1.000 abstention accuracy and zero forbidden-value leaks. Flat p95 was 1.2268 ms; graph p95 was 2.1120 ms. Fixture comparators each passed 48/64 with 1.000 recall, 0.75 abstention accuracy and zero leaks. These are single-run synthetic regression diagnostics only, not synthetic held-out acceptance, production performance or support for H1–H7. Report artifact ID `18193228413`.
 
@@ -137,14 +137,14 @@ Update the **Status** line when a batch closes (after review), together with `ST
 **Items:** R5.1, R5.2, R5.3, R5.4. Graph-specific work only if G1 kept graph on.
 **Files touched:** `src/agm/retrieve.py`, `src/agm/embed.py`, `src/agm/db.py`, `src/agm/events.py`, `src/agm/diagnostics.py`, `tests/test_replay.py`, `docs/architecture.md`
 **Done when:** p95 retrieval target met at 100k nodes with the measurements recorded; switching embedders cannot mix vectors; old event logs replay on new code in CI.
-**Status:** Not started
+**Status:** Blocked on G1. No 10k/100k/1M measurements, vector migration, event-log versioning or R5 implementation is started. Do not begin before the owner records the G1 decision.
 
 ### Phase 4 — Security hardening (batch 4)
 **Goal:** everything needed for an independent review.
 **Items:** R3.1 (remaining), R3.2 (remaining), R3.3, R3.4.
 **Files touched:** `src/agm/agent_keys.py`, `src/agm/api.py`, `src/agm/trust.py`, `src/agm/guard.py`, `tests/` (isolation matrix), `docs/acceptance/security_privacy_review_checklist.md`, new threat model under `docs/acceptance/`
 **Done when:** expired keys fail; rate limits and safe errors tested; audit log never records memory text; isolation matrix runs in CI; threat model written with owners.
-**Status:** Not started
+**Status:** In progress on `batch4/security-hardening-current`. D-074 implements metadata-only memory/handoff API audit with strict allowlists and atomic mutation/audit transactions; tests are pending exact-head CI. R3.3 wrong-scope and selected cross-tenant/project tests are added, and memory delete/supersede now enforce project scope. D-075 implements an additive nullable project migration for handoff packets, records project in new source events and filters resume/readback by tenant+project. Legacy packets remain NULL and inaccessible; no unsafe default-project backfill. New cross-project/legacy tests passed exact-head run #1270 across UI and all eight Ubuntu/Windows Python 3.11–3.14 jobs; security audit #98 passed. R3.1 credential expiry/rotation/store remains blocked on a detailed design. R3.4 threat model is builder-prepared only. Audit retention and R3.5 independent review remain open; G2 stays closed.
 
 ### Gate G2 — independent review (R3.5, external)
 Remote binding stays off until a reviewer other than the builder signs the checklist. Not a build phase.
@@ -152,19 +152,19 @@ Remote binding stays off until a reviewer other than the builder signs the check
 ### Phase 5 — Remote deploy and host acceptance (batch 5) → v0.9
 **Goal:** two real hosts sharing one workspace over HTTPS.
 **Items:** R3.6, R4.
-**Files touched:** `docs/cloud-deployment.md`, new deployment files, checked-in OpenAPI file plus CI drift check, `examples/chatgpt_actions.md`, `docs/acceptance/third_party_host_validation.md`, `src/agm/api.py` (bind guard change only after G2)
-**Done when:** backup and restore tested; key rotation drill done; host validation marked PASS, FAIL or NOT RUN for two real hosts.
-**Status:** Not started
+**Files touched:** `docs/cloud-deployment.md`, deployment configuration, checked-in OpenAPI file plus CI drift check, per-host setup guides, `docs/acceptance/third_party_host_validation.md`, and `src/agm/api.py` only if a separately approved G2 decision permits a bind-guard change.
+**Done when:** independent R3.5 review is signed; owner-approved topology and credential decisions exist; backup and restore are tested; key rotation drill is completed; two real-host validation matrices are reviewed.
+**Status:** **blocked**. R3.5 is not signed, G2 remains closed, no deployment provider/topology is approved, and no independent host evidence exists. No R3.6 or R4 runtime/deployment work may start before the gate.
 
 ### Phase 6 — Release (batch 6) → v1.0
 **Goal:** installable, documented, gated.
-**Items:** R7.
-**Files touched:** `pyproject.toml`, Docker image files, `CHANGELOG.md`, `README.md`, `docs/` (trim to README, QUICKSTART, architecture, decisions, acceptance)
-**Done when:** the four release gates in `ROADMAP.md` section 8 are each PASS, FAIL or WAIVED with a named risk owner.
-**Status:** Not started
+**Items:** R7. No new features.
+**Files touched:** `pyproject.toml`, Docker image files, `CHANGELOG.md`, `README.md`, and release-scope documentation.
+**Done when:** exact release-commit CI and package inspection pass; each of the four gates in `docs/ROADMAP.md` section 8 is PASS or WAIVED with a named risk owner; PyPI and Docker artifacts are built and inspected; version/changelog/tag/release agree.
+**Status:** **blocked**. Release gates 2–4 are not satisfied. The project remains version 0.7.0; no v1.0.0 tag, GitHub release, PyPI publication or Docker artifact exists. Do not cut or publish a release.
 
 ### Phase 7 — Optional extensions only if demanded
-MCP is implemented under D-069 as an optional STDIO wrapper over AgmClient; it is no longer pending Batch 7 work. Its real-host acceptance is tracked separately and remains NOT VERIFIED because this repository has no evidence from a named independent MCP host. Remaining R6 options are teams and roles, PostgreSQL, and any further web UI scope. They remain deferred until their triggers in `ROADMAP.md` are met.
+MCP is implemented under D-069 as an optional STDIO wrapper over AgmClient; it is not a pending Batch 7 implementation item. Its real-host acceptance is tracked separately and remains NOT VERIFIED. Remaining R6 options are teams/roles and PostgreSQL/pgvector. **Status: deferred** because no documented team-customer or multi-instance scale trigger exists. Reopen only when a trigger and owner-approved scope are recorded.
 
 ## Retrieval latency, accuracy and persistence follow-up
 
@@ -239,14 +239,14 @@ Update the **Status** line when a batch closes (after review), together with `ST
 **Items:** R5.1, R5.2, R5.3, R5.4. Graph-specific work only if G1 kept graph on.
 **Files touched:** `src/agm/retrieve.py`, `src/agm/embed.py`, `src/agm/db.py`, `src/agm/events.py`, `src/agm/diagnostics.py`, `tests/test_replay.py`, `docs/architecture.md`
 **Done when:** p95 retrieval target met at 100k nodes with the measurements recorded; switching embedders cannot mix vectors; old event logs replay on new code in CI.
-**Status:** Not started
+**Status:** Blocked on G1. No 10k/100k/1M measurements, vector migration, event-log versioning or R5 implementation is started. Do not begin before the owner records the G1 decision.
 
 ### Phase 4 — Security hardening (batch 4)
 **Goal:** everything needed for an independent review.
 **Items:** R3.1 (remaining), R3.2 (remaining), R3.3, R3.4.
 **Files touched:** `src/agm/agent_keys.py`, `src/agm/api.py`, `src/agm/trust.py`, `src/agm/guard.py`, `tests/` (isolation matrix), `docs/acceptance/security_privacy_review_checklist.md`, new threat model under `docs/acceptance/`
 **Done when:** expired keys fail; rate limits and safe errors tested; audit log never records memory text; isolation matrix runs in CI; threat model written with owners.
-**Status:** Not started
+**Status:** In progress on `batch4/security-hardening-current`. D-074 implements metadata-only memory/handoff API audit with strict allowlists and atomic mutation/audit transactions; tests are pending exact-head CI. R3.3 wrong-scope and selected cross-tenant/project tests are added, and memory delete/supersede now enforce project scope. D-075 implements an additive nullable project migration for handoff packets, records project in new source events and filters resume/readback by tenant+project. Legacy packets remain NULL and inaccessible; no unsafe default-project backfill. New cross-project/legacy tests are pending exact-head CI. R3.1 credential expiry/rotation/store remains blocked on a detailed design. R3.4 threat model is builder-prepared only. Audit retention and R3.5 independent review remain open; G2 stays closed.
 
 ### Gate G2 — independent review (R3.5, external)
 Remote binding stays off until a reviewer other than the builder signs the checklist. Not a build phase.

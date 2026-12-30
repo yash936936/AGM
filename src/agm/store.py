@@ -458,10 +458,11 @@ class MemoryStore:
     def _apply_handoff_payload(self, event_id: int, payload: dict[str, Any], event_row: sqlite3.Row) -> None:
         self.conn.execute(
             """INSERT OR REPLACE INTO packets
-               (id, tenant, session_id, task_state, key_episode_ids, snapshot_event_id, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+               (id, tenant, project, session_id, task_state, key_episode_ids, snapshot_event_id, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
-                str(payload["packet_id"]), str(payload["tenant_id"]), str(payload["session_id"]),
+                str(payload["packet_id"]), str(payload["tenant_id"]), payload.get("project"),
+                str(payload["session_id"]),
                 json.dumps(payload.get("task_state", {}), sort_keys=True, separators=(",", ":")),
                 json.dumps(payload.get("key_episode_ids", []), separators=(",", ":")),
                 payload.get("snapshot_event_id", event_id - 1), str(event_row["created_at"]),
@@ -584,6 +585,7 @@ class MemoryStore:
         except sqlite3.Error:  # pragma: no cover - best effort, e.g. in-memory databases
             _LOG.warning("WAL checkpoint failed", exc_info=True)
 
+    @_atomic_mutation()
     def write(self, ctx: Ctx, item: WriteItem) -> WriteResult:
         """Guarded write: redact secrets and quarantine instruction-like text for every caller (D-021)."""
         if item.valid_from is not None:
@@ -601,16 +603,9 @@ class MemoryStore:
             return self.write_quarantined(
                 ctx, guarded.item, redactions=guarded.redactions, warnings=warnings,
             )
-        # Serialize the read-decide-append-apply sequence. BEGIN IMMEDIATE obtains
-        # SQLite's write reservation before checking the current fact/version, so
-        # concurrent writers cannot both decide against the same stale view.
-        self.conn.execute("BEGIN IMMEDIATE")
-        try:
-            result = self._write_unguarded(ctx, guarded.item)
-            self.conn.commit()
-        except Exception:
-            self.conn.rollback()
-            raise
+        # _atomic_mutation holds BEGIN IMMEDIATE across the read-decide-append-
+        # apply sequence and composes with an API-level audit transaction by savepoint.
+        result = self._write_unguarded(ctx, guarded.item)
         return result.model_copy(update={
             "redactions": guarded.redactions, "warnings": warnings + result.warnings,
         })
@@ -863,8 +858,8 @@ class MemoryStore:
         self, ctx: Ctx, item: WriteItem, fact_id: str, reason: str
     ) -> WriteResult:
         old = self.conn.execute(
-            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND status = 'active'",
-            (fact_id, ctx.tenant_id),
+            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND project = ? AND status = 'active'",
+            (fact_id, ctx.tenant_id, ctx.project),
         ).fetchone()
         if old is None:
             raise KeyError(fact_id)
@@ -916,8 +911,8 @@ class MemoryStore:
 
     def _supersede_unguarded(self, ctx: Ctx, fact_id: str, item: WriteItem, reason: str) -> WriteResult:
         old = self.conn.execute(
-            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND status = 'active'",
-            (fact_id, ctx.tenant_id),
+            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND project = ? AND status = 'active'",
+            (fact_id, ctx.tenant_id, ctx.project),
         ).fetchone()
         if old is None:
             raise KeyError(fact_id)
@@ -1217,7 +1212,7 @@ class MemoryStore:
     @_atomic_mutation(checkpoint=True)
     def delete(self, ctx: Ctx, item_id: str) -> DeleteResult:
         row = self.conn.execute(
-            "SELECT * FROM nodes WHERE id = ? AND tenant = ?", (item_id, ctx.tenant_id)
+            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND project = ?", (item_id, ctx.tenant_id, ctx.project)
         ).fetchone()
         if row is None:
             return DeleteResult(deleted=False, removed={"nodes": 0, "nodes_fts": 0, "embeddings": 0, "edges": 0})
@@ -1632,7 +1627,8 @@ class MemoryStore:
         ).fetchall()]
         packet_id = "p_" + uuid.uuid4().hex
         payload = {
-            "packet_id": packet_id, "tenant_id": ctx.tenant_id, "session_id": session_id,
+            "packet_id": packet_id, "tenant_id": ctx.tenant_id, "project": ctx.project,
+            "session_id": session_id,
             "task_state": task_state.model_dump(mode="json"), "key_episode_ids": key_episodes,
             "snapshot_event_id": snapshot_event_id,
         }
@@ -1649,7 +1645,8 @@ class MemoryStore:
         if not target_model.strip():
             raise ValueError("target_model must be non-empty")
         packet = self.conn.execute(
-            "SELECT * FROM packets WHERE id = ? AND tenant = ?", (packet_id, ctx.tenant_id)
+            "SELECT * FROM packets WHERE id = ? AND tenant = ? AND project = ?",
+            (packet_id, ctx.tenant_id, ctx.project)
         ).fetchone()
         if packet is None:
             raise KeyError(packet_id)
@@ -1717,7 +1714,8 @@ class MemoryStore:
 
     def handoff_readback(self, ctx: Ctx, packet_id: str, readback: Readback) -> ReadbackReport:
         packet = self.conn.execute(
-            "SELECT * FROM packets WHERE id = ? AND tenant = ?", (packet_id, ctx.tenant_id)
+            "SELECT * FROM packets WHERE id = ? AND tenant = ? AND project = ?",
+            (packet_id, ctx.tenant_id, ctx.project)
         ).fetchone()
         if packet is None:
             raise KeyError(packet_id)

@@ -1,3 +1,38 @@
+## DBG-034 — Memory and handoff API operations were absent from metadata audit — 2026-12-30
+
+**Finding:** The existing append-only `agm_admin_audit` stream recorded connection administration only (D-067/D-068). Successful memory reads/writes/deletes, active-context assembly and handoff operations had no request-level metadata audit row.
+
+**Fix:** D-074 adds an action allowlist and fixed metadata allowlist. Audit targets are generated memory/packet IDs or fixed labels. Queries, entity/attribute names, values, memory text, task state, prompt context, request bodies, endpoints and credentials are excluded. Memory mutations and audit appends share a SQLite transaction; audit failure rolls the mutation back. Read operations append before returning data.
+
+**Verification:** REST tests cover action presence, content-canary exclusion, metadata validation and rollback on audit failure. Exact-head CI pending; audit retention remains undefined and requires operator/reviewer input. G2 remains closed.
+
+---
+
+## DBG-033 — Handoff packets lacked project identity; fail-closed migration implemented — 2026-12-30
+
+**Root cause:** The \`packets\` table and \`handoff_save\` source-event payload stored tenant identity but not project identity. Handoff resume/readback could therefore be reached by a guessed packet ID from another project in the same tenant.
+
+**Fix:** D-075 adds a nullable \`project\` column through an idempotent SQLite migration, records project in new handoff events, restores it during replay, and filters resume/readback by packet ID, tenant and project. An index supports the scope-first lookup.
+
+**Legacy policy:** Existing packet rows and historical events without project remain \`NULL\`. They are preserved but inaccessible through resume/readback. No default-project backfill is attempted because the original project cannot be reconstructed safely.
+
+**Verification:** Added direct tests for cross-project denial, replayed project identity, old-schema migration and legacy fail-closed behavior; REST isolation matrix now checks both cross-tenant and cross-project handoff IDs. Exact-head CI pending; local pytest NOT RUN under \`docs/script.md\`.
+
+---
+
+
+## DBG-032 — Memory delete and supersede ID lookups omitted project scope — 2026-12-30
+
+**Found by:** Batch 4 cross-project guessed-ID regression tests.
+
+**Root cause:** `MemoryStore.delete` and `MemoryStore._supersede_unguarded` selected the target node by ID and tenant but did not include the caller's project. A caller in another project of the same tenant could target a guessed memory ID.
+
+**Fix:** Add `ctx.project` to both core-store lookup predicates. The authorization check remains in `MemoryStore`, not only in the REST adapter.
+
+**Verification:** `tests/test_api_isolation_matrix.py` covers cross-project and cross-tenant guessed IDs. Exact-head CI on the current PR is pending; local pytest NOT RUN under `docs/script.md`.
+
+---
+
 ## DBG-031 — Multiple fixture timestamps opened nested SQLite transactions in the evaluator — 2026-12-30
 
 **Task:** Run the expanded D-072 synthetic corpus through the paired flat/graph benchmark.

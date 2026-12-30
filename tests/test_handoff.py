@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import json
+import sqlite3
+
 import pytest
 
 from agm import Ctx, MemoryStore, WriteItem
@@ -97,10 +100,16 @@ def test_readback_passes_when_goal_decisions_and_open_items_match(store, ctx):
 def test_packets_survive_rebuild_by_replaying_handoff_event(store, ctx):
     packet = store.handoff_save(ctx, "session-replay", TaskState(goal="Continue this project"))
     assert store.conn.execute("SELECT COUNT(*) FROM packets WHERE id = ?", (packet.id,)).fetchone()[0] == 1
+    assert store.conn.execute(
+        "SELECT project FROM packets WHERE id = ?", (packet.id,),
+    ).fetchone()["project"] == ctx.project
     store.rebuild_views()
     restored = store.handoff_resume(ctx, packet.id, "model-c", token_budget=100)
     assert restored.goal == "Continue this project"
     assert restored.packet_id == packet.id
+    assert store.conn.execute(
+        "SELECT project FROM packets WHERE id = ?", (packet.id,),
+    ).fetchone()["project"] == ctx.project
 
 
 def test_packet_is_tenant_isolated(store, ctx):
@@ -108,3 +117,77 @@ def test_packet_is_tenant_isolated(store, ctx):
     other = Ctx(tenant_id="other-tenant", writer_id="agent-b", tier="trusted_agent", project="project-x")
     with pytest.raises(KeyError):
         store.handoff_resume(other, packet.id, "model-b", token_budget=100)
+
+
+def test_handoff_packet_is_project_isolated(store, ctx):
+    packet = store.handoff_save(ctx, "session-project", TaskState(goal="Project-private handoff"))
+    stored = store.conn.execute(
+        "SELECT project FROM packets WHERE id = ?", (packet.id,),
+    ).fetchone()
+    assert stored["project"] == ctx.project
+
+    other_project = ctx.model_copy(update={"project": "project-y"})
+    with pytest.raises(KeyError):
+        store.handoff_resume(other_project, packet.id, "model-other-project", token_budget=100)
+    with pytest.raises(KeyError):
+        store.handoff_readback(other_project, packet.id, Readback(
+            goal="Project-private handoff", decisions=[], open_items=[],
+        ))
+
+
+def test_legacy_handoff_event_without_project_fails_closed_after_rebuild(store, ctx):
+    packet = store.handoff_save(ctx, "session-legacy", TaskState(goal="Legacy packet"))
+    event = store.conn.execute(
+        "SELECT id, payload FROM events WHERE type = 'handoff_save' ORDER BY id DESC LIMIT 1",
+    ).fetchone()
+    payload = json.loads(event["payload"])
+    payload.pop("project", None)
+    store.conn.execute(
+        "UPDATE events SET payload = ? WHERE id = ?",
+        (json.dumps(payload, sort_keys=True, separators=(",", ":")), event["id"]),
+    )
+    store.conn.commit()
+
+    store.rebuild_views()
+    restored = store.conn.execute(
+        "SELECT project FROM packets WHERE id = ?", (packet.id,),
+    ).fetchone()
+    assert restored["project"] is None
+    with pytest.raises(KeyError):
+        store.handoff_resume(ctx, packet.id, "model-legacy", token_budget=100)
+    with pytest.raises(KeyError):
+        store.handoff_readback(ctx, packet.id, Readback(
+            goal="Legacy packet", decisions=[], open_items=[],
+        ))
+
+
+def test_existing_packet_schema_gets_nullable_project_column_and_fails_closed(tmp_path, ctx):
+    db_path = tmp_path / "legacy-packets.db"
+    with sqlite3.connect(db_path) as conn:
+        conn.execute(
+            """CREATE TABLE packets (
+                id TEXT PRIMARY KEY, tenant TEXT NOT NULL, session_id TEXT NOT NULL,
+                task_state TEXT NOT NULL, key_episode_ids TEXT NOT NULL,
+                snapshot_event_id INTEGER, created_at TEXT NOT NULL
+            )"""
+        )
+        conn.execute(
+            """INSERT INTO packets
+               (id, tenant, session_id, task_state, key_episode_ids, snapshot_event_id, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            ("p_legacy_packet", "tenant-h", "legacy-session", '{"goal":"legacy"}', "[]", 0, "2026-12-30T00:00:00Z"),
+        )
+
+    with MemoryStore(str(db_path)) as migrated:
+        columns = {row["name"] for row in migrated.conn.execute("PRAGMA table_info(packets)")}
+        assert "project" in columns
+        row = migrated.conn.execute(
+            "SELECT project FROM packets WHERE id = ?", ("p_legacy_packet",),
+        ).fetchone()
+        assert row["project"] is None
+        with pytest.raises(KeyError):
+            migrated.handoff_resume(ctx, "p_legacy_packet", "model-legacy", token_budget=100)
+        with pytest.raises(KeyError):
+            migrated.handoff_readback(ctx, "p_legacy_packet", Readback(
+                goal="legacy", decisions=[], open_items=[],
+            ))
