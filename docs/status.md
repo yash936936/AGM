@@ -1,3 +1,22 @@
+## 2026-12-30 — Tighten MCP-A scope and SDK compatibility design
+
+**Task ledger:**
+- MCP-A scope matrix: **updated**. Recorded the exact mapping for all five existing MCP tools to their REST operations and required scopes: read for recall/history/resume; write for remember/save.
+- SDK compatibility: **gap recorded**. The repository currently declares `mcp>=2.4,<3` and uses `MCPServer.run("stdio")`. Streamable HTTP support and protocol version must be verified against the exact pinned SDK before implementation; no SDK upgrade is assumed.
+- PR #86 exact-head CI: **pending** on head `6feec7edbfc8a73e5522c2e49e2fd2fc8197bed6`, run #1213. The Vercel Preview Comments check passed and reported zero unresolved feedback; this is not the Python/UI test suite.
+- Independent review and owner merge authorization: **blocked**. No merge attempted.
+- Runtime, credentials and dashboard: **not started / not authorized**. D-070 remains binding; G2 remains closed.
+
+**Files changed:** `docs/acceptance/mcp_transport_design_proposal.md`.
+
+**Verification:** Source-level scope mapping checked against `src/agm/mcp_server.py`, `src/agm/client.py`, `src/agm/api.py` and `src/agm/config.py`. Local pytest NOT RUN. Exact-head CI run #1213 is pending.
+
+**Safety:** Documentation only. No runtime code, dependency, REST/MCP behavior, credentials, listener, network binding, or dashboard behavior changed.
+
+**Next:** wait for exact-head CI; obtain owner approval of the proposed D-073 decisions before implementing MCP-B or MCP-C.
+
+---
+
 ## 2026-12-30 — Draft MCP-A transport and credential design
 
 **Task ledger:**
