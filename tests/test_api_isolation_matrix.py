@@ -21,7 +21,7 @@ def _registry():
         records.append({
             "api_key": f"isolation-{name}-key-0123456789",
             "tenant_id": tenant,
-            "writer_id": f"writer-{name}",
+            "writer_id": "writer-owner",
             "trust_tier": "trusted_agent",
             "project": project,
             "scopes": scopes,
