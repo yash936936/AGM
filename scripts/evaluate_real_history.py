@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Evaluate a consented, de-identified JSONL benchmark against AGM retrieval.
+"""Legacy evaluator library; its real-history CLI is retired by D-073.
 
 Only aggregate metrics are emitted. Each case is evaluated in a fresh temporary
 SQLite database. Initial writes and each requested operation are followed by a
@@ -359,28 +359,14 @@ def evaluate(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("benchmark", type=Path, help="JSONL benchmark; keep private datasets out of Git")
-    parser.add_argument("--output", type=Path, help="optional path for aggregate JSON report")
-    parser.add_argument("--min-case-pass-rate", type=float, default=DEFAULT_MIN_CASE_PASS_RATE)
-    parser.add_argument("--min-expected-recall", type=float, default=DEFAULT_MIN_EXPECTED_RECALL)
-    parser.add_argument("--min-abstention-accuracy", type=float, default=DEFAULT_MIN_ABSTENTION_ACCURACY)
-    args = parser.parse_args()
-    try:
-        report = evaluate(
-            args.benchmark,
-            min_case_pass_rate=args.min_case_pass_rate,
-            min_expected_recall=args.min_expected_recall,
-            min_abstention_accuracy=args.min_abstention_accuracy,
-        )
-    except (OSError, ValueError, KeyError) as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        return 2
-    encoded = json.dumps(report, indent=2, sort_keys=True)
-    print(encoded)
-    if args.output:
-        args.output.write_text(encoded + "\n", encoding="utf-8")
-    return 0 if report["release_gate_pass"] else 1
+    """Retired entry point; D-073 prohibits real-history evaluation."""
+    print(
+        "ERROR: this real-history evaluator is retired by D-073. "
+        "AGM evaluation is synthetic-only; use the synthetic benchmark "
+        "runner and docs/acceptance/synthetic_evaluation_protocol.md.",
+        file=sys.stderr,
+    )
+    return 2
 
 
 if __name__ == "__main__":
