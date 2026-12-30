@@ -77,7 +77,10 @@ def test_every_authenticated_route_rejects_an_identity_without_scope(api: TestCl
         ("delete", "/v1/connections/unknown", None),
     ]
     for method, path, payload in requests:
-        response = getattr(api, method)(path, headers=_headers("no-scope"), json=payload)
+        kwargs = {"headers": _headers("no-scope")}
+        if payload is not None:
+            kwargs["json"] = payload
+        response = getattr(api, method)(path, **kwargs)
         assert response.status_code == 403, (method.upper(), path, response.status_code, response.text)
 
 
