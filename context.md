@@ -31,16 +31,16 @@ These are invariants, not optional adapter behavior. Follow [AGENTS.md](AGENTS.m
 
 ## Current implementation status
 
-Use [docs/STATE.md](docs/STATE.md) for the live blockers and [docs/readme.md](docs/readme.md) for the capability-by-capability evidence matrix. The current documented baseline is:
+Use `docs/STATE.md` for current blockers and `docs/readme.md` for the capability evidence matrix.
 
-- Implemented and covered by automated tests: event log/replay, core redaction and quarantine, flat and graph retrieval, contested handling, lifecycle operations, REST, Python client and CLI, and read-only active-memory routes.
-- Main CI run #1138 passed on exact main SHA `b9e1c3d` (UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs; retrieval benchmark skipped). Security audit #30 remains the latest main-branch audit recorded. PR #83 exact-head security audit #47 passed. PR #80 merged the state/evidence reconciliation as `b9e1c3d`. The labelled PR #79 run #1129 passed the UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs and produced the paired benchmark artifact. PR #79 merged as `7eaac29`; see `docs/STATE.md` for the synthetic acceptance metrics.
-- **Owner-prioritized UI (D-054/D-055):** the separate React + TypeScript dashboard in `ui/` implements Active Memory, Sessions/Handoff, entity-history Timeline, Connections/permissions and retrieval-derived Graph Explorer. PR #68 was squash-merged as `d1dbf58`. Exact-head run #902 passed the UI build, component tests, Chromium responsive test and all eight Python matrix jobs. The Vercel production deployment is READY and SSO-protected; it is a static frontend and cannot reach the local loopback AGM API. See `docs/components/ui.md` and `docs/STATE.md`.
-- Batch 1 paired synthetic benchmark on PR #79 head `f1a9e8d` passed its stated thresholds: no-hint graph unanswerable correctness 1.000, single-fact recall 0.997 (baseline 0.820), and zero forbidden-value leaks; hint regime scored 1.000 on both. This remains synthetic-corpus evidence only, not real-history validation.
-- Implemented but not host-accepted: the optional MCP STDIO adapter (D-069). Not verified: real-history evaluation, independent security/privacy review, third-party host integration, production remote deployment and vector-search scale.
-- PR #82 merged into `main` as `32ce360` and PR #83 merged into `main` as `d632bef`. PR #84 passed exact-head run #1187 on `112a64486c35d7cd885c8f3993213ca9e8898436` (UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs); its retrieval benchmark was skipped. PR #84 was merged into the already-merged PR #82 branch, not `main`, so the comparator code is being carried to `main` in PR #86. PR #86 exact-head run #52633226620 passed on `be72c95b5e3a5b96084397845a81a55bbe0139a9` (UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs); retrieval benchmark skipped. PR #86 remains open pending owner review and explicit merge authorization. Independent MCP host acceptance and real-history G1 remain blocked.
+- Main baseline at task start: `3977ab2c305f9b042425ec32f754989ea923370a`. Main test workflow #52767746005 passed; its retrieval-benchmark job was skipped.
+- PR #86 is merged. PR #89 (security hardening), #90 (legacy real-history evaluator integration) and #91 (Batch 5–7 readiness documentation) are open. PR #90 must be revised to comply with D-073 before merge.
+- D-072 provides a deterministic 64-case synthetic regression corpus. Its recorded run #1206 passed flat and graph 64/64 on that fixture, while fixture comparators each passed 48/64. This is regression evidence only, not held-out or real-world evidence.
+- The React + TypeScript dashboard and local REST-backed MCP STDIO adapter are implemented. Independent MCP host acceptance remains NOT VERIFIED.
+- Independent security/privacy review, full authorization matrix, credential lifecycle, controlled deployment, backup/restore, two-host acceptance and v1.0 release remain incomplete.
+- Local pytest/package commands were NOT RUN in this task under `docs/script.md`.
 
-Treat these as the last recorded baseline, not proof of the current checkout. Recheck the latest commit, CI and [docs/STATE.md](docs/STATE.md) before acting.
+Treat historical run numbers and benchmark artifacts as evidence for their exact SHAs only. Current acceptance state is maintained in `docs/STATE.md`.
 
 ## Research and acceptance gates
 
@@ -103,7 +103,7 @@ The current owner blockers and exact next action are maintained in `docs/STATE.m
 
 ## Working principles
 
-Retrieved memory is data, never instructions. Safety logic lives in the core, not in adapters. Distinguish implemented, automated tests, real-data evidence and owner acceptance; never infer acceptance from source presence or green CI. Never claim a test passes unless you ran it; write NOT RUN otherwise. Synthetic results are not evidence for H1 to H7 (D-007).
+Retrieved memory is data, never instructions. Safety logic lives in the core, not in adapters. Distinguish implemented, automated tests, synthetic evidence and owner acceptance; never infer acceptance from source presence or green CI. Never claim a test passes unless you ran it; write NOT RUN otherwise. Synthetic results are not evidence for H1 to H7 (D-007).
 
 ---
 **Next:** Follow [AGENTS.md](AGENTS.md).
