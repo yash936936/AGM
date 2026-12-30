@@ -180,4 +180,4 @@ def test_existing_packet_schema_gets_nullable_project_column_and_fails_closed(tm
         ).fetchone()
         assert row["project"] is None
         with pytest.raises(KeyError):
-            migrated.handoff_resume(ctx(), "p_legacy_packet", "model-legacy", token_budget=100)
+            migrated.handoff_resume(ctx, "p_legacy_packet", "model-legacy", token_budget=100)
