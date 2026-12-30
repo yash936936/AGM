@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn a small hand-written JSON file into evaluator cases (JSONL) for scripts/evaluate_real_history.py.
+"""Legacy case-conversion helpers; the real-history CLI is retired by D-073.
 
 Run this on the machine that holds the data. Output stays local; only the aggregate report is ever shared.
 Supports four case types: recall, stale (correction), deletion, abstention. Anything else (tenant isolation,
@@ -75,18 +75,14 @@ def build(doc: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def main() -> int:
-    ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("authoring_json", type=Path); ap.add_argument("output_jsonl", type=Path)
-    args = ap.parse_args()
-    try:
-        cases = build(json.loads(args.authoring_json.read_text(encoding="utf-8")))
-        args.output_jsonl.write_text("".join(json.dumps(c, sort_keys=True) + "\n" for c in cases), encoding="utf-8")
-        load_cases(args.output_jsonl)  # validate with the evaluator's own schema checks
-    except (OSError, KeyError, ValueError, TypeError) as exc:
-        print(f"ERROR: {exc}", file=sys.stderr)
-        return 2
-    print(f"Wrote {len(cases)} validated case(s) to {args.output_jsonl}. Keep it local; do not commit or share it.")
-    return 0
+    """Retired entry point; D-073 prohibits real-history case preparation."""
+    print(
+        "ERROR: real-history case building is retired by D-073. "
+        "Use scripts/build_synthetic_eval_cases.py and "
+        "docs/acceptance/synthetic_evaluation_protocol.md.",
+        file=sys.stderr,
+    )
+    return 2
 
 
 if __name__ == "__main__":
