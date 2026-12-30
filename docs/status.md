@@ -1,3 +1,23 @@
+## 2026-12-30 — Start Batch 4 security review preparation; reconcile Batches 2 and 3
+
+**Task ledger (run docs/script.md):**
+- B2-STATUS: **blocked** for real-data acceptance. PR #82's paired agent A/B analyzer is merged; PR #86's fixture comparators and 64-case synthetic regression suite remain on an open PR. Required owner-frozen 20–40 real cases are absent from the repository. No real-data run or G1 verdict.
+- B3-SCALE: **blocked** on G1. No 10k/100k/1M measurements or storage changes were started.
+- B4-THREAT: **in progress**. Added builder-prepared data-flow inventory and threat model at docs/acceptance/threat_model.md. Updated the security/privacy checklist with source-inspected controls and explicit gaps. This is not an independent review.
+- B4-R3.1: **blocked** pending an approved credential-store, expiry, rotation and migration contract. Existing JSON key-file compatibility is not changed.
+- B4-R3.2: **in progress / incomplete**. Existing rate limits, safe generic 500 response, security headers and connection-admin audit were inspected. Memory read/write/delete audit and full secret-free logging evidence remain open.
+- B4-R3.3: **pending**. Selected session/connection isolation tests exist; full route × tenant/project/ID-guessing/wrong-scope matrix is not yet implemented or verified.
+- B4-R3.4: **in progress**. Threat model draft identifies assets, actors, flows, controls, gaps and owners. Reviewer checklist remains NOT PERFORMED.
+- B4-R3.5/G2: **blocked** on an independent reviewer. Remote exposure remains disabled.
+
+**Baseline evidence:** main SHA d632bef4c7ce3d50c8903cbc9c109b36258863e2; push CI run #1190 passed; security audit #50 passed. PR #86 remains open with exact-head run #1215 passed. PR #87 remains open/dependent on #86; exact-head run #1229 and security audit #64 passed, including all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark skipped for PR #87.
+
+**Changed:** docs/acceptance/threat_model.md, docs/acceptance/security_privacy_review_checklist.md, docs/BUILD-PLAN.md, docs/STATE.md. No runtime code or public contract changed. Local pytest NOT RUN under docs/script.md.
+
+**Next:** implement the full negative isolation matrix and log/error tests, then resolve the credential lifecycle design. Wait for owner-frozen real cases before Batch 2 execution; wait for G1 before Batch 3.
+
+---
+
 ## 2026-12-30 — Reconcile post-merge main CI and latest PR #83 head
 
 **Task ledger:**
