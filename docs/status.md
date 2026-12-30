@@ -1,3 +1,21 @@
+## 2026-12-30 — Draft MCP-A transport and credential design
+
+**Task ledger:**
+- MCP-A design proposal: **drafted, not accepted**. Added `docs/acceptance/mcp_transport_design_proposal.md` covering local STDIO, gated Streamable HTTP, the AgmClient/REST enforcement boundary, credential design, tool scope mapping, dashboard limits, operational controls, required tests and owner decisions.
+- Credential review: **design gap confirmed**. Existing keys are hash-backed and scoped, but there is no first-class expiry/revoke/rotate/client metadata. Existing agent-key defaults include `memory:delete`, so that generator cannot be reused unchanged for MCP credentials.
+- Runtime and UI implementation: **not started / not authorized**. D-070 remains binding; G2 remains closed.
+- PR #86: remains open and unmerged. No merge was attempted. CI for the new documentation commits must be checked at the exact latest head.
+
+**Files changed:** `docs/acceptance/mcp_transport_design_proposal.md`, `docs/BUILD-PLAN.md`, `docs/STATE.md`, `docs/status.md`.
+
+**Verification:** documentation and current source contracts reviewed through GitHub. Local pytest NOT RUN. Exact-head CI for the new documentation commits is pending/not yet verified.
+
+**Safety:** No runtime code, REST/MCP behavior, credentials, dependencies, listener, network binding, or dashboard behavior changed.
+
+**Next:** obtain owner approval of the transport/authentication decisions as a numbered decision before implementing MCP-B or MCP-C. Keep G2 closed.
+
+---
+
 ## 2026-12-30 — Complete synthetic retrieval regression suite and verify PR #86
 
 **Task ledger (run `docs/script.md`):**
