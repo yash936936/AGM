@@ -9,7 +9,7 @@ This protocol evaluates the same agent on the same task set with and without AGM
 - Pair runs by task. Randomize or counterbalance condition order to reduce order and warm-cache effects.
 - Record success using the pre-written rubric, and record input/output token counts from the provider's usage metadata. Do not estimate token counts from character length.
 - Repeat runs where agent stochasticity matters and report the repetition protocol. Do not select only favorable tasks or omit failed runs.
-- Use synthetic or separately approved de-identified task inputs. Do not put prompts, completions, memory text, credentials or user history in the metrics file.
+- Use synthetic task inputs only. Real chats, production records and de-identified real-chat samples are prohibited under D-073. Do not put prompts, completions, memory text, credentials or user history in the metrics file.
 
 ## Input format
 
@@ -32,4 +32,4 @@ The output contains task count, per-condition success rates and token totals, pa
 
 ## Interpretation limits
 
-The report does not establish causality by itself. Small samples, order effects, model nondeterminism, scoring bias and token-accounting differences can dominate results. Report sample size and protocol alongside results. A token increase may be acceptable if the pre-registered success measure improves; decide trade-offs before inspecting outcomes. Do not use this report to decide G1 without the separate real-history retrieval evaluation and its frozen decision margin.
+The report does not establish causality by itself. Small samples, order effects, model nondeterminism, scoring bias and token-accounting differences can dominate results. Report sample size and protocol alongside results. A token increase may be acceptable if the pre-registered success measure improves; decide trade-offs before inspecting outcomes. Do not use this report to claim real-world user benefit or retrieval superiority. Any product decision must state that evidence is synthetic-only and use the separate held-out synthetic protocol.
