@@ -19,6 +19,8 @@ Do not add legacy HTTP+SSE as a second remote transport unless a named host has 
 
 The MCP server must not bind 0.0.0.0 or another non-loopback interface merely because HTTP transport is enabled. The deployment topology, reverse proxy trust, forwarded-header handling, origin validation, DNS rebinding protection, TLS termination, and allowed origins must be specified and reviewed before any remote listener is enabled.
 
+**SDK compatibility check:** the current project declares `mcp>=2.4,<3` and the existing adapter uses `MCPServer.run("stdio")`. Do not copy examples for a different SDK major or assume the current server object exposes Streamable HTTP. Before any transport implementation, pin the exact SDK version, verify its maintained Streamable HTTP server API and protocol version against the official SDK documentation, and add a small protocol conformance test. Any dependency-range change requires its own numbered owner decision under the repository's no-new-dependency/frozen-contract rules.
+
 ## 3. Authentication and authorization
 
 ### Proposed single credential model
@@ -57,7 +59,17 @@ Keep the five existing tools as the initial compatibility contract:
 - handoff_save
 - handoff_resume
 
-Every operation continues through AgmClient and the authenticated REST API. Do not duplicate storage, redaction, quarantine, trust, tenant/project checks, lifecycle, or audit policy in the MCP adapter. Do not add destructive tools. New tools require an existing authorized core/client operation, explicit schemas, least-privilege scope mapping, direct and REST parity tests, replay/isolation tests where relevant, and a numbered owner decision.
+Every operation continues through AgmClient and the authenticated REST API. The current route-level scope mapping is:
+
+| MCP tool | Existing REST operation | Required scope |
+|---|---|---|
+| memory_recall | POST /v1/memory/retrieve | memory:read |
+| memory_remember | POST /v1/memory | memory:write |
+| memory_history | GET /v1/memory/history | memory:read |
+| handoff_save | POST /v1/handoff | memory:write |
+| handoff_resume | POST /v1/handoff/{packet_id}/resume | memory:read |
+
+Do not duplicate storage, redaction, quarantine, trust, tenant/project checks, lifecycle, or audit policy in the MCP adapter. Do not add destructive tools. New tools require an existing authorized core/client operation, explicit schemas, least-privilege scope mapping, direct and REST parity tests, replay/isolation tests where relevant, and a numbered owner decision.
 
 Treat all retrieved memory as untrusted data and preserve the existing notice in tool output. Validate tool inputs and bound output sizes. Do not expose raw exception strings, credentials, database paths, or memory content in transport errors.
 
