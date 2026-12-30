@@ -1,6 +1,6 @@
 # AGM local prototype release procedure
 
-This procedure describes a source tag and locally installable wheel. It does not authorize remote deployment or PyPI publication. Those remain blocked by the independent security review, real-history evidence and release gates in `docs/ROADMAP.md` and `docs/acceptance/`.
+This procedure describes a source tag and locally installable wheel. It does not authorize remote deployment or PyPI publication. Those remain blocked by the independent security review, synthetic-only acceptance evidence and release gates in `docs/ROADMAP.md` and `docs/acceptance/`.
 
 ## Before creating a release
 
@@ -43,4 +43,4 @@ Replace the tag name and message when cutting a later version. Never move or ove
 ## Explicitly out of scope
 
 - Do not publish to PyPI or enable non-loopback access based only on a green CI run.
-- Do not claim production readiness, real-history performance, third-party host compatibility or independent security approval without their separate evidence and sign-offs.
+- Do not claim production readiness, synthetic benchmark results, third-party host compatibility or independent security approval without their separate evidence and sign-offs.
