@@ -244,3 +244,13 @@ a { color: var(--color-link-blue); text-decoration: underline; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+@media (min-width: 761px) and (max-width: 900px) {
+  .content { padding-left: var(--spacing-lg); padding-right: var(--spacing-lg); }
+  .topbar { padding-left: var(--spacing-lg); padding-right: var(--spacing-lg); gap: var(--spacing-sm); }
+  .top-actions { min-width: 0; flex-wrap: wrap; gap: var(--spacing-sm); }
+  .overview-layout, .connection-panel { width: 100%; max-width: 100%; min-width: 0; }
+  .form-foot { min-width: 0; flex-wrap: wrap; gap: var(--spacing-sm); }
+  .form-foot>span { min-width: 0; flex: 1 1 220px; }
+  .connection-controls { min-width: 0; flex-wrap: wrap; }
+}
