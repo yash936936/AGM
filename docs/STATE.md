@@ -15,14 +15,14 @@ Last updated 2026-12-31. Entry point: context.md.
 - The former 20–40 real-history requirement and real-history G1 gate are retired.
 - Protocol: docs/acceptance/synthetic_evaluation_protocol.md.
 - D-072's 64-case corpus is a frozen regression baseline, not a held-out corpus and not evidence of real-world retrieval superiority.
-- Expanded development/regression/held-out synthetic corpora, generator manifest, split isolation and policy-enforcement tests remain to be implemented.
+- Seeded development/held-out generation, a three-corpus SHA-256 manifest builder and identity-disjoint split checks are implemented on PR #92; exact-head CI is pending. Independent generator-family validation, broader scenario diversity and aggregate held-out benchmarking remain.
 
 ## Current work ledger
 | Priority | Loop | Status | Acceptance / blocker |
 |---|---|---|---|
 | P0 | D-073 synthetic-only policy and docs reconciliation | in progress | Policy drafted in this PR; reconcile all active docs and evaluator entry points; exact-head CI required |
 | P0 | PR #90/#91 reconciliation | pending | PR #90 must remove real-history framing; #91 must reflect D-073 |
-| P1 | Expanded synthetic generator and held-out evaluation | pending | Versioned scenarios, fixed seeds, lineage-safe split, schema/manifest tests, aggregate report |
+| P1 | Expanded synthetic generator and held-out evaluation | in progress | Versioned scenarios, fixed seeds, lineage-safe split, schema/manifest tests, aggregate report |
 | P1 | Batch 4 security review and isolation matrix | blocked | PR #89 CI is not independent review; qualified external reviewer and signed pinned-SHA disposition required |
 | P2 | Retrieval/scale benchmark | pending | Synthetic scale workloads at 10k/100k/1M, baseline comparison and measured results |
 | P2 | MCP host interoperability | blocked | Two actual independent hosts, named versions, disposable synthetic data and sanitized evidence |
