@@ -1,3 +1,17 @@
+## D-073 — Synthetic-only evaluation and retirement of real-chat evidence gates — 2026-12-31
+
+**Decision:** All AGM evaluation, benchmark, agent A/B, MCP host, security, performance, regression, and release testing must use synthetic data and synthetic conversations exclusively. Real chats, production memories, personal conversation histories, and de-identified real-chat samples must not be collected, imported, uploaded, committed, frozen, or evaluated. Retire the prior requirement for 20–40 real-history cases and the real-history G1 gate. Replace it with the synthetic-only protocol in `docs/acceptance/synthetic_evaluation_protocol.md`, using separate development, frozen regression, and held-out synthetic corpora.
+
+**Why:** The owner has explicitly ruled out real conversation/data use for evaluation due to privacy concerns. Evaluation must be reproducible without collecting private user histories.
+
+**Controls:** Synthetic identities, conversations, facts and labels must be fictional and generated from documented, versioned configurations. Development and held-out corpora must be separated by generated identity/conversation lineage. Record seeds, generator/schema versions, dataset hashes, code SHA and environment. Report baseline wins and limitations. Do not claim synthetic results establish real-world retrieval superiority, user benefit, or production workload performance. Keep reports aggregate and secret-safe.
+
+**Affects:** Batch 2, G1, benchmark/evaluation scripts and tests, MCP host acceptance fixtures, security/performance/release evaluation, and all evaluation documentation. Existing real-history scripts are legacy artifacts and must not be used with real or de-identified data. PRs and docs that require real histories must be revised before merge.
+
+**Does not change:** G2, independent security/privacy review, remote-binding restrictions, owner approval requirements, MCP transport decisions, authorization contracts, or the requirement for live independent MCP host interoperability. Those gates must use synthetic data where test data is needed.
+
+---
+
 ## D-072 — Keep an expanded deterministic synthetic regression corpus separate from G1 — 2026-12-30
 
 **Decision:** Add a deterministic, generated 64-case JSONL regression corpus with eight cases each for cross-session recall, relevance, abstention, correction/stale suppression, deletion, writer revocation, expiry/pinned retention, and tenant/project isolation. Keep the generator and frozen output in the repository. Run it through the existing paired flat/graph runner and fixture-only keyword, BM25, hash-vector and whole-log comparators. Reports remain aggregate-only by default.
