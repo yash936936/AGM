@@ -50,6 +50,21 @@ For every finding, record a unique ID, affected component/commit, reproducible s
 
 The reviewer should inspect implementation and test evidence directly. Passing repository CI is useful input, not a substitute for this review.
 
+## Builder-prepared evidence, 2026-12-30
+
+This section records source inspection and automated test design only. It is not independent review evidence and does not change any unchecked reviewer item.
+
+- Current main baseline before this PR: `3977ab2c305f9b042425ec32f754989ea923370a`. PR #86 and PR #87 are merged. PR #89 carries the current Batch 4 port.
+- Existing key registry supports SHA-256 key hashes and hot reload, but expiry metadata and managed credential lifecycle remain unimplemented.
+- API rate limiting, generic unhandled 500 responses and common security headers are present under D-067. Rate limiting remains per-process.
+- D-074 extends the append-only audit stream with memory/handoff operations. Action names, generated target IDs, status values and metadata keys are allowlisted. Queries, entity/attribute names, memory values/text, task state, prompt context, request bodies, endpoints and credentials are excluded.
+- Mutation and audit append use one SQLite transaction. New REST tests exercise canary exclusion and rollback on audit failure. Exact-head CI is pending.
+- Cross-project memory delete/supersede ID lookups now include project scope. Handoff packets still lack project identity; cross-project handoff isolation requires a schema migration and fail-closed legacy-packet policy.
+- Threat model draft: `docs/acceptance/threat_model.md`. It is builder-prepared, not independently reviewed.
+- Audit retention and independent review of exception/log paths remain open. G2 remains CLOSED.
+
+**Outstanding before R3.4 can be called complete:** exact-head CI for the isolation and audit tests, cross-project handoff migration, approved credential lifecycle design and implementation, audit retention requirements, pinned-commit findings, and independent reviewer sign-off.
+
 ## Sign-off
 
 - [ ] Findings have been triaged and assigned.
