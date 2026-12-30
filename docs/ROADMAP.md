@@ -1,3 +1,9 @@
+# Evaluation policy override (D-073, 2026-12-31)
+
+This accepted owner decision supersedes every real-chat evaluation requirement below. All evaluation, including Batch 2, agent A/B, MCP host, security, performance and release testing, must use synthetic data and synthetic conversations exclusively. Do not collect or use real chats, production memories or de-identified real-chat samples. The former 20–40 real-history requirement and synthetic evidence gate real-history gate are retired. Use `docs/acceptance/synthetic_evaluation_protocol.md` for the replacement synthetic evidence gate. G2 and independent security review remain unchanged.
+
+---
+
 # AGM roadmap: v0.7 → v1.0
 
 Updated 2026-12-27 (UI follow-up phases added; core roadmap gates retained). Supersedes earlier roadmaps (old M0–M4 and phase lists live in git tag `archive/pre-cleanup-main`).
@@ -30,9 +36,9 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 ## 2. The question that decides the plan
 
-Nothing in the design has been shown to beat a simple baseline on **your** kind of data. So the plan has two decision gates, and work after each gate depends on its outcome:
+Nothing in the design has been shown to beat a simple baseline on a real-world workload. Under D-073, AGM will use synthetic evidence only and will not claim real-world superiority. The graph decision must state that limitation. The remaining remote-security gate is separate:
 
-- **Gate G1 (graph or not):** after R2.4 (your real-data run) and the R2 core fixes. Graph expansion stays on by default only if it beats the best flat baseline by a margin fixed in advance, with zero forbidden-value leaks. Otherwise it becomes optional (default off) and the product is "event log + trust + lifecycle + handoff + flat retrieval", which is still a coherent tool.
+- **Synthetic evidence gate:** after a frozen held-out synthetic run with documented generator version, seeds, lineage split, baseline comparison, pre-registered metrics and zero forbidden/cross-scope/deleted-content leaks. It informs a bounded engineering decision, not a real-world superiority claim.
 - **Gate G2 (go remote):** after R3.4–R3.5 (threat model and independent review). Until it passes, the server stays loopback-only.
 
 ## 3. Milestones
@@ -44,7 +50,7 @@ Nothing in the design has been shown to beat a simple baseline on **your** kind 
 | **v0.9** | Remote beta | R3, R4 (G2 passed) | ~4–5 weeks |
 | **v1.0** | Release | R5 remainder, R7, release gates | ~2–3 weeks |
 
-Total to v1.0 about **12–16 weeks at ~10 h/week** (6–8 full-time). The largest uncertainties are external: your real-data cases (R2.4), a security reviewer (R3.5), and what G1 decides.
+Total to v1.0 about **12–16 weeks at ~10 h/week** (6–8 full-time). The largest uncertainties are external: your synthetic-data cases (R2.4), a security reviewer (R3.5), and what G1 decides.
 
 ## R0: Hygiene and project health (do first; ~2–3 days)
 
@@ -100,7 +106,7 @@ Run `docs/acceptance/third_party_host_validation.md` against at least two real h
 
 Also: a checked-in OpenAPI file with a CI drift check (finishes R1.5), and a short per-host setup guide.
 
-## R5: Scale, quality and operability (~3 weeks; scope set by G1 and real data)
+## R5: Scale, quality and operability (~3 weeks; scope set by G1 and synthetic data)
 
 | # | Item | Effort | Done when |
 |---|---|---|---|
@@ -135,7 +141,7 @@ Fastest honest path to a demonstrable **v0.9**: R0 + R2.6b–d + R2.4 + G1 + R3.
 
 1. R0.1, R0.2, R0.4 (licence decision is yours).
 2. R2.6b, then R2.6c with before/after numbers, then R2.6d; each as a small patch with a decision entry.
-3. You write 20–40 real cases (R2.2) and run the local evaluator (R2.4), sharing only the aggregate reports.
+3. You write held-out synthetic cases (R2.2) and run the local evaluator (R2.4), sharing only the aggregate reports.
 4. Hold G1 with whatever evidence exists, even if only partial, and record the outcome.
 
 ## 6. What only you can do
