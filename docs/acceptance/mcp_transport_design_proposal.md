@@ -1,6 +1,6 @@
 # MCP transport and credential design proposal
 
-Status: **PROPOSED, NOT ACCEPTED**. This document is a design input for an owner decision. It does not authorize runtime, credential, transport, network-binding, or dashboard changes. D-070 remains binding and G2 remains closed.
+Status: **DIRECTION APPROVED under D-073; detailed authentication/deployment design remains gated**. D-073 retains STDIO as the default, selects Streamable HTTP as the only planned optional remote transport, and prefers OAuth 2.1. It does not authorize an HTTP listener, token issuer/lifecycle API, static bearer fallback, dashboard credential manager, or remote deployment. D-070 remains binding and G2 remains closed.
 
 ## 1. Goals and non-goals
 
@@ -45,7 +45,7 @@ Before implementation, decide whether expiry and client metadata belong in the k
 
 ### HTTP authentication protocol
 
-For remote Streamable HTTP, choose and document one supported authentication approach before implementation. The preferred standards-based direction is MCP-compatible OAuth 2.1 authorization, if the selected host and deployment can support a proper authorization server and protected-resource metadata. A simpler static bearer API-key mode may be considered only for a tightly controlled, single-operator deployment if the owner explicitly accepts it and the independent reviewer approves the complete threat model. Do not claim OAuth support when only a bearer header is implemented.
+D-073 selects OAuth 2.1 as the preferred authentication design for remote Streamable HTTP. Static bearer/API-key authentication is not approved as a fallback. Before implementation, identify the authorization-server operator and issuer, supported grant/profile, protected-resource metadata, audience and scope mapping, client registration model, revocation/introspection behavior, and how verified principals map to the existing tenant/project/writer identity. Do not claim OAuth support when only a bearer header is implemented. No OAuth provider integration or listener is implemented by this design approval.
 
 In either case, require HTTPS, reject credentials in query strings, validate request origin/host, prevent cross-origin browser access unless explicitly required, apply rate and body limits, and return generic authentication errors. Never rely on CORS as authentication.
 
@@ -103,23 +103,25 @@ Before a remote transport can be considered:
 
 STDIO host acceptance and remote HTTP acceptance must be reported separately. CI and mock clients do not count as independent host acceptance.
 
-## 8. Owner decisions required before implementation
+## 8. Decisions and remaining implementation prerequisites
 
-The owner must approve a numbered decision that explicitly answers:
+D-073 resolves the transport direction: STDIO remains default; Streamable HTTP is the only planned optional remote transport; OAuth 2.1 is preferred; static bearer fallback is not approved; non-loopback binding remains blocked by G2. The following details remain open and must be approved before credential or HTTP runtime implementation:
 
-1. Whether to retain the proposed single credential model based on existing AGM agent API keys.
-2. Whether remote HTTP authentication uses OAuth 2.1 or a narrowly scoped static bearer key, and who operates any authorization server.
-3. The credential expiry defaults, maximum lifetime, rotation overlap, emergency revocation procedure, and metadata storage model.
-4. Whether a remote MCP adapter is approved at all, its deployment topology, allowed origins/hosts, proxy trust, and network binding.
-5. Which host/client versions are in scope and whether any additional tools/scopes are approved.
-6. What dashboard operators are authorized to issue/revoke credentials and how re-authentication/CSRF protection is enforced.
+1. Authorization-server operator, issuer, audience, client registration and supported OAuth 2.1 profile.
+2. Verified-claim to AGM tenant/project/writer/tier/scope mapping and least-privilege policy.
+3. Credential metadata schema, expiry defaults and maximum lifetime, rotation overlap, emergency revocation and cross-worker propagation.
+4. Deployment topology, TLS termination, allowed origins/hosts, reverse-proxy trust, rate/body/concurrency limits and audit retention.
+5. Named host/client versions and any additional tools/scopes.
+6. Dashboard operator roles, re-authentication and CSRF/origin controls before any credential workflow is considered.
 
-Until these decisions are recorded and G2 passes, implement no remote listener, token issuer/API, new key schema, or dashboard credential manager.
+These details require a follow-up numbered decision. Until they are approved and G2 passes, implement no remote listener, OAuth issuer, token issuer/API, new key schema, or dashboard credential manager.
 
-## 9. Current status
+## 9. Transport-neutral configuration and current status
 
-- Existing STDIO adapter: implemented, not independently host-accepted.
-- Streamable HTTP adapter: not implemented; not authorized.
-- Dedicated MCP credential lifecycle: not implemented; not authorized.
-- Dashboard credential manager: not implemented; not authorized.
-- G2: closed / remote access prohibited.
+`src/agm/mcp_config.py` defines `AGM_MCP_TRANSPORT` (default `stdio`), `AGM_MCP_HOST` (default `127.0.0.1`), `AGM_MCP_PORT` (default `8766`), `AGM_MCP_OAUTH_ISSUER`, and `AGM_MCP_OAUTH_AUDIENCE` (default `agm-mcp`). It validates loopback binding and requires an HTTPS issuer when Streamable HTTP is selected. The CLI still starts only STDIO; selecting Streamable HTTP fails closed because the transport is not implemented. No environment flag can override the non-loopback guard.
+
+- Existing STDIO adapter: implemented; independent host acceptance NOT VERIFIED.
+- Transport-neutral configuration: implemented; CI verification pending.
+- Streamable HTTP adapter and OAuth integration: not implemented.
+- Dedicated MCP credential lifecycle and dashboard credential manager: not implemented.
+- G2: closed; remote access prohibited.
