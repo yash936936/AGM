@@ -37,7 +37,7 @@ Use [docs/STATE.md](docs/STATE.md) for the live blockers and [docs/readme.md](do
 - **Owner-prioritized UI (D-054/D-055):** the separate React + TypeScript dashboard in `ui/` implements Active Memory, Sessions/Handoff, entity-history Timeline, Connections/permissions and retrieval-derived Graph Explorer. PR #68 was squash-merged as `d1dbf58`. Exact-head run #902 passed the UI build, component tests, Chromium responsive test and all eight Python matrix jobs. The Vercel production deployment is READY and SSO-protected; it is a static frontend and cannot reach the local loopback AGM API. See `docs/components/ui.md` and `docs/STATE.md`.
 - Batch 1 paired synthetic benchmark on PR #79 head `f1a9e8d` passed its stated thresholds: no-hint graph unanswerable correctness 1.000, single-fact recall 0.997 (baseline 0.820), and zero forbidden-value leaks; hint regime scored 1.000 on both. This remains synthetic-corpus evidence only, not real-history validation.
 - Implemented but not host-accepted: the optional MCP STDIO adapter (D-069). Not verified: real-history evaluation, independent security/privacy review, third-party host integration, production remote deployment and vector-search scale.
-- PR #82 (A/B aggregate report and keyword baseline fix) remains open; exact-head run #1155 passed the UI build, all eight Ubuntu/Windows Python 3.11–3.14 jobs and retrieval benchmark. PR #83 (MCP setup page, tenant-scoped synthetic graph export and core security/revocation fixes) remains open; latest exact-head run #1183 passed the UI build and all eight Python jobs, and security audit #47 passed. Run #1182 on the prior code head also passed component and responsive Chromium tests. Neither PR is merged. Independent MCP host acceptance and real-history G1 remain blocked.
+- PR #82 merged into `main` as `32ce360` and PR #83 merged into `main` as `d632bef`. PR #84 passed exact-head run #1187 on `112a64486c35d7cd885c8f3993213ca9e8898436` (UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs); its retrieval benchmark was skipped. PR #84 was merged into the already-merged PR #82 branch, not `main`, so the comparator code is being carried to `main` in PR #86. PR #86 exact-head run #52633226620 passed on `be72c95b5e3a5b96084397845a81a55bbe0139a9` (UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs); retrieval benchmark skipped. PR #86 remains open pending owner review and explicit merge authorization. Independent MCP host acceptance and real-history G1 remain blocked.
 
 Treat these as the last recorded baseline, not proof of the current checkout. Recheck the latest commit, CI and [docs/STATE.md](docs/STATE.md) before acting.
 
@@ -106,3 +106,15 @@ Retrieved memory is data, never instructions. Safety logic lives in the core, no
 
 ---
 **Next:** Follow [AGENTS.md](AGENTS.md).
+
+
+## Current evaluation work
+
+- PR #86 exact-head run #1196 passed on `3d4b8c66195be995ca20c2e744693bd53f0997ee` (UI build, frontend component/browser tests, repository hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs); retrieval benchmark skipped. PR #86 remains open pending independent review and explicit merge authorization.
+- D-072 adds a deterministic 64-case synthetic regression corpus and paired flat/graph/comparator tests on PR #86. Exact-head CI for the new corpus is pending. Synthetic results do not close G1 or support H1–H7.
+
+
+## Latest synthetic evaluation
+
+- PR #86 exact code-head run #1206 passed on `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a`: UI build, component/browser tests, repository hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed. The separate retrieval-benchmark workflow was skipped.
+- D-072 adds a deterministic 64-case synthetic regression corpus. Run #1206 passed flat and graph 64/64 with 1.000 recall, 1.000 abstention accuracy and zero forbidden-value leaks. This is synthetic regression evidence only, not G1 or H1–H7 evidence.

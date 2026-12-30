@@ -124,3 +124,76 @@ def test_frozen_acceptance_suite_runs_through_paired_benchmark():
         assert report["modes"][mode]["release_gate_pass"] is True
     assert report["keyword_baseline"]["cases"] == 10
     assert report["keyword_baseline"]["forbidden_value_leaks"] == 0
+    assert set(report["comparative_baselines"]) == {"bm25", "vector_only", "whole_log_in_context"}
+
+
+def test_comparative_baselines_are_aggregate_only_and_cover_three_methods():
+    from eval.comparative_baselines import evaluate_comparative_baselines
+
+    case = _case("must-not-appear-in-report")
+    case["query"]["text"] = "service-a owner"
+    report = evaluate_comparative_baselines([case])
+    assert set(report) == {"bm25", "vector_only", "whole_log_in_context"}
+    for baseline in report.values():
+        assert baseline["cases"] == 1
+        assert baseline["expected_values"] == 1
+        assert 0.0 <= baseline["expected_value_recall"] <= 1.0
+        assert baseline["forbidden_value_leaks"] == 0
+        assert "must-not-appear-in-report" not in json.dumps(baseline)
+        assert "team-blue" not in json.dumps(baseline)
+
+
+def test_whole_log_baseline_exposes_forbidden_active_values():
+    from eval.comparative_baselines import evaluate_comparative_baselines
+
+    case = _case()
+    case["expected_values"] = []
+    case["forbidden_values"] = ["team-blue"]
+    case["expect_abstain"] = True
+    report = evaluate_comparative_baselines([case])
+    assert report["whole_log_in_context"]["forbidden_value_leaks"] == 1
+    assert report["whole_log_in_context"]["abstention_accuracy"] == 0.0
+
+
+
+def test_revocation_with_missing_timestamp_is_deterministically_fail_closed():
+    from eval.comparative_baselines import _active_memories
+
+    case = _case()
+    case["memories"][0]["writer_id"] = "writer-to-revoke"
+    case["memories"][0].pop("created_at", None)
+    case["operations"] = [{
+        "type": "revoke_writer",
+        "writer_id": "writer-to-revoke",
+        "since": "2099-01-01T00:00:00Z",
+        "context": {"tenant_id": "tenant-a", "writer_id": "admin", "project": "eval"},
+    }]
+    assert _active_memories(case) == []
+
+
+
+def test_paired_benchmark_handles_multiple_seeded_memory_timestamps(tmp_path):
+    case = _case("multiple-timestamp-case")
+    case["memories"][0]["created_at"] = "2024-01-01T00:00:00Z"
+    case["memories"].append({
+        "tenant_id": "tenant-a",
+        "writer_id": "writer-a",
+        "tier": "human_verified",
+        "project": "eval",
+        "created_at": "2024-02-01T00:00:00Z",
+        "item": {
+            "kind": "fact",
+            "entity": "service-a",
+            "attribute": "region",
+            "value": "eu-west",
+            "text": "service-a region is eu-west",
+        },
+    })
+    path = tmp_path / "multiple-timestamps.jsonl"
+    path.write_text(json.dumps(case) + "\n", encoding="utf-8")
+
+    report = run_benchmark(path)
+    assert report["cases"] == 1
+    for mode in ("flat", "graph"):
+        assert report["modes"][mode]["expected_value_recall"] == 1.0
+        assert report["modes"][mode]["release_gate_pass"] is True

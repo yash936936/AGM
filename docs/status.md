@@ -1,3 +1,97 @@
+## 2026-12-30 — Tighten MCP-A scope and SDK compatibility design
+
+**Task ledger:**
+- MCP-A scope matrix: **updated**. Recorded the exact mapping for all five existing MCP tools to their REST operations and required scopes: read for recall/history/resume; write for remember/save.
+- SDK compatibility: **gap recorded**. The repository currently declares `mcp>=2.4,<3` and uses `MCPServer.run("stdio")`. Streamable HTTP support and protocol version must be verified against the exact pinned SDK before implementation; no SDK upgrade is assumed.
+- PR #86 exact-head CI: **pending** on head `6feec7edbfc8a73e5522c2e49e2fd2fc8197bed6`, run #1213. The Vercel Preview Comments check passed and reported zero unresolved feedback; this is not the Python/UI test suite.
+- Independent review and owner merge authorization: **blocked**. No merge attempted.
+- Runtime, credentials and dashboard: **not started / not authorized**. D-070 remains binding; G2 remains closed.
+
+**Files changed:** `docs/acceptance/mcp_transport_design_proposal.md`.
+
+**Verification:** Source-level scope mapping checked against `src/agm/mcp_server.py`, `src/agm/client.py`, `src/agm/api.py` and `src/agm/config.py`. Local pytest NOT RUN. Exact-head CI run #1213 is pending.
+
+**Safety:** Documentation only. No runtime code, dependency, REST/MCP behavior, credentials, listener, network binding, or dashboard behavior changed.
+
+**Next:** wait for exact-head CI; obtain owner approval of the proposed D-073 decisions before implementing MCP-B or MCP-C.
+
+---
+
+## 2026-12-30 — Draft MCP-A transport and credential design
+
+**Task ledger:**
+- MCP-A design proposal: **drafted, not accepted**. Added `docs/acceptance/mcp_transport_design_proposal.md` covering local STDIO, gated Streamable HTTP, the AgmClient/REST enforcement boundary, credential design, tool scope mapping, dashboard limits, operational controls, required tests and owner decisions.
+- Credential review: **design gap confirmed**. Existing keys are hash-backed and scoped, but there is no first-class expiry/revoke/rotate/client metadata. Existing agent-key defaults include `memory:delete`, so that generator cannot be reused unchanged for MCP credentials.
+- Runtime and UI implementation: **not started / not authorized**. D-070 remains binding; G2 remains closed.
+- PR #86: remains open and unmerged. No merge was attempted. CI for the new documentation commits must be checked at the exact latest head.
+
+**Files changed:** `docs/acceptance/mcp_transport_design_proposal.md`, `docs/BUILD-PLAN.md`, `docs/STATE.md`, `docs/status.md`, `docs/components/mcp.md`, `docs/architecture.md`.
+
+**Verification:** documentation and current source contracts reviewed through GitHub. Local pytest NOT RUN. Exact-head CI for the new documentation commits is pending/not yet verified.
+
+**Safety:** No runtime code, REST/MCP behavior, credentials, dependencies, listener, network binding, or dashboard behavior changed.
+
+**Next:** obtain owner approval of the transport/authentication decisions as a numbered decision before implementing MCP-B or MCP-C. Keep G2 closed.
+
+---
+
+## 2026-12-30 — Complete synthetic retrieval regression suite and verify PR #86
+
+**Task ledger (run `docs/script.md`):**
+- B1-INT-1 PR #86 exact-head CI: **passed**. Run #1206 completed successfully on code-bearing head `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a`: UI build, frontend component/browser tests, repository hygiene, all eight Ubuntu/Windows Python 3.11–3.14 jobs, REST smoke and package inspection passed. Retrieval benchmark workflow remains skipped.
+- B1-INT-2 independent review: **blocked**. Requested `@codex review` on the current code head; Codex failed because review usage limits were reached. No independent human approval exists.
+- B1-INT-3 merge: **blocked** pending explicit owner authorization. PR #86 remains open and unmerged.
+- SYNTH-1 generator and frozen fixture: **passed**. D-072 provides 64 deterministic synthetic cases, eight each for cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention and tenant/project isolation.
+- SYNTH-2 generator/schema/frozen-fixture parity tests: **passed** in all eight Python matrix jobs.
+- SYNTH-3 paired flat/graph benchmark: **passed** in Ubuntu/Python 3.14. Both AGM modes passed 64/64 cases, expected-value recall 1.000, abstention accuracy 1.000 and zero forbidden-value leaks. Flat retrieval p95 1.2268 ms; graph p95 2.1120 ms (+0.8852 ms). This is one synthetic diagnostic run, not production performance or G1 evidence.
+- Comparator results: keyword, BM25, HashEmbedder vector-only and whole-log fixture baselines each passed 48/64 (0.75), with recall 1.000, abstention accuracy 0.75 and zero forbidden-value leaks. These fixture baselines do not implement AGM's abstention policy; whole-log is a high-context upper bound.
+- Benchmark artifact: [run #1206 report](https://github.com/yash936936/AGM/actions/runs/52637582565/artifacts/18193228413), artifact ID `18193228413`, retained until 2027-01-12.
+- G1: **blocked** pending 20–40 owner-frozen, consented, de-identified real-history cases kept privately. Synthetic fixtures do not close G1.
+
+**Evaluator defect found and fixed:** run #1201 exposed a nested SQLite transaction when multiple fixture memories carried explicit timestamps. DBG-031 records the cause and fix. Run #1206 verified the fix; Ubuntu/Python 3.14 full suite reported 373 passed.
+
+**Files changed:** `scripts/build_synthetic_eval_cases.py`, `examples/benchmark_acceptance.synthetic.v2.jsonl`, `tests/test_synthetic_eval_cases.py`, `tests/test_benchmark_runner.py`, `scripts/evaluate_real_history.py`, `.github/workflows/tests.yml`, `docs/decisions.md` (D-072), `docs/debug.md` (DBG-031), `docs/BUILD-PLAN.md`, `docs/STATE.md`, `docs/core_benchmarking.md`, `context.md`, `docs/status.md`.
+
+**Verification:** GitHub Actions run #1206 passed. Local pytest/development commands NOT RUN under `docs/script.md`.
+
+**Safety:** Evaluation-harness and documentation changes only. No production retrieval, REST/MCP contract, dependencies, authorization or loopback boundary changed. No real/private conversation data used.
+
+**Next:** obtain independent review and explicit owner merge authorization. Keep G1 and G2 open; do not merge PR #86 without authorization.
+---
+
+## 2026-12-30 — Verify latest PR #86 documentation head
+
+**Task ledger:**
+- PR-86 exact-head CI on `be72c95b5e3a5b96084397845a81a55bbe0139a9`: **passed**. Run #52633226620 completed successfully; UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed. Retrieval benchmark skipped.
+- PR-86 review/merge: **blocked** pending owner review and explicit merge authorization. PR remains open and unmerged.
+- Independent MCP host acceptance and real-history G1: **blocked/unverified** pending a named independent host session and 20–40 owner-frozen, de-identified, consented cases stored privately.
+
+**Verification:** GitHub Actions exact-head evidence only. Local pytest NOT RUN under `docs/script.md`. No real-history or independent-host acceptance is claimed.
+
+**Safety:** No production retrieval behavior, REST/MCP contract, dependency, auth or loopback boundary changed. No merge initiated.
+
+---
+
+## 2026-12-30 — Reconcile merged PRs and carry comparator implementation onto main
+
+**Task ledger:**
+- PR-86 exact-head CI: **passed**. Head `8d338cdf207679f563c76fcae622e5a69f526310`, run #52631507995 completed successfully: UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed. Retrieval benchmark skipped.
+- PR-86 review/merge: **blocked** pending owner review and explicit merge authorization. PR remains open and unmerged.
+- PR-82 merge reconciliation: **passed**. GitHub reports PR #82 merged into main as `32ce360`.
+- PR-83 merge reconciliation: **passed**. GitHub reports PR #83 merged into main as `d632bef`.
+- PR-84 CI: **passed**. Exact-head run #1187 on `112a64486c35d7cd885c8f3993213ca9e8898436` passed UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Retrieval benchmark skipped.
+- PR-84 mainline integration: **in progress**. PR #84 was merged into `batch2/keyword-report-output-rebased` after PR #82 had already merged that base branch into main. Its 11 commits are not ancestors of current main. PR #86 carries the comparator code onto a branch created from main.
+- MCP-REAL: **blocked/unverified** pending an independent named-host session and sanitized evidence.
+- B2-REAL/G1: **blocked** pending 20–40 owner-frozen, de-identified, consented cases in private `eval/real/`.
+
+**Verification:** GitHub Actions evidence only. Local pytest NOT RUN under `docs/script.md`. PR #84 retrieval benchmark skipped. No real-history or host acceptance is claimed.
+
+**Safety:** No production retrieval behavior, REST/MCP contract, dependency, auth, or loopback boundary changed by the comparator work. No raw real histories used. No PR merge initiated in this session.
+
+**Next:** owner review and explicit merge authorization for PR #86; continue independent MCP-host and real-history gates.
+
+---
+
 ## 2026-12-30 — Reconcile post-merge main CI and latest PR #83 head
 
 **Task ledger:**

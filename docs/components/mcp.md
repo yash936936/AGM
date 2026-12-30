@@ -4,6 +4,8 @@
 
 **Decision:** D-069 supersedes D-042. MCP is an optional dependency and STDIO-only. The default REST endpoint is loopback; do not expose the API on a non-loopback interface before G2 passes.
 
+**Future transport design:** `docs/acceptance/mcp_transport_design_proposal.md` is a proposed, unaccepted design for Streamable HTTP and credential lifecycle. It does not change D-069 or D-070. No remote listener or dashboard credential manager is authorized; G2 remains closed.
+
 ## Implementation
 
 - `src/agm/mcp_server.py` creates the MCP server and delegates all calls to `AgmClient`.

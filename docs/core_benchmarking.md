@@ -116,7 +116,7 @@ Copy this table into a dated report for each benchmark run. Replace every NOT RU
 
 ## Current next step
 
-The paired runner now reports operation-level timing, best-effort peak process RSS, and opt-in concurrent retrieval load. A frozen 10-case synthetic acceptance suite covers cross-session recall, relevance, abstention, temporal correction, deletion, revocation, expiry, and tenant isolation. A transparent token-overlap keyword baseline is available both inside the paired report and as a standalone CLI. Keep this synthetic suite labelled as a regression fixture, not a held-out real-history benchmark.
+The paired runner reports operation-level timing, best-effort peak process RSS, and opt-in concurrent retrieval load. The original 10-case synthetic acceptance suite remains a compact smoke fixture. D-072 adds a deterministic 64-case suite covering cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention, and tenant/project isolation. A transparent token-overlap keyword baseline is available both inside the paired report and as a standalone CLI. Keep this synthetic suite labelled as a regression fixture, not a held-out real-history benchmark.
 
 ## Paired runner usage
 
@@ -149,3 +149,57 @@ The runner is a local measurement harness, not evidence of production performanc
 
 The 10-case synthetic acceptance suite is committed as `examples/benchmark_acceptance.synthetic.jsonl`. Its results remain synthetic smoke evidence. Real-history acceptance still requires an authorized held-out dataset; independent security/privacy review requires an actual reviewer and signed findings. Do not treat synthetic CI as closing either gate.
 
+
+
+## Additional Batch 2 comparator implementations (PR #84)
+
+The paired runner's `comparative_baselines` section adds three fixture-level comparisons, all using the same labelled case input and tenant/project candidate filter:
+
+- **BM25:** in-memory BM25 over tokenized fixture documents. It is not AGM's SQLite FTS5 index and must not be described as such.
+- **Vector-only:** cosine similarity over the existing deterministic `HashEmbedder` (`hash-256-v1`). This is feature hashing, not a semantic sentence-embedding model.
+- **Whole-log-in-context:** exposes every active eligible fixture memory without top-k truncation. Treat it as a high-context upper-bound, not a practical retriever.
+
+These comparators replay declared fixture lifecycle operations independently of `MemoryStore`. They do not test production retrieval, and missing creation timestamps during writer revocation are conservatively excluded. This can over-exclude unknown-time memories and should be considered when interpreting results. The reports emit aggregate counts, rates and timing only; they omit case IDs, prompts, memory text and retrieved values.
+
+The comparison is implemented for synthetic fixture regression and future frozen real-history runs. It does not itself run a benchmark or provide a result. Real-history use remains blocked until the owner freezes 20–40 consented, de-identified cases locally. Do not use synthetic CI as G1 evidence.
+
+
+## Expanded deterministic synthetic regression suite (D-072)
+
+Regenerate the frozen 64-case fixture:
+
+```bash
+python scripts/build_synthetic_eval_cases.py
+```
+
+Run the paired flat/graph benchmark and fixture comparators:
+
+```bash
+python -m eval.benchmark_runner examples/benchmark_acceptance.synthetic.v2.jsonl --output synthetic-v2-report.json
+```
+
+The generator emits eight cases per family and validates output with the evaluator's existing JSONL schema. The tests compare generated output byte-for-byte with the committed fixture, check scenario balance, run flat and graph retrieval through lifecycle operations and replay, and check that reports omit case IDs and memory values. Comparator reports remain aggregate-only. Whole-log-in-context is an upper bound and is expected to expose unrelated active values in some cases.
+
+This is invented regression data only. It does not establish H1–H7, real-history retrieval quality, or G1. Keep real-history cases private and separate.
+
+
+## Recorded synthetic regression run — 2026-12-30
+
+GitHub Actions run #1206 on code head `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a`, Ubuntu/Python 3.14, ran the frozen 64-case D-072 corpus once.
+
+| Metric | Flat AGM | Graph AGM |
+|---|---:|---:|
+| Case pass rate | 64/64 (1.000) | 64/64 (1.000) |
+| Expected-value recall | 1.000 | 1.000 |
+| Abstention accuracy | 1.000 | 1.000 |
+| Forbidden-value leaks | 0 | 0 |
+| Retrieval p50 | 0.6314 ms | 1.1280 ms |
+| Retrieval p95 | 1.2268 ms | 2.1120 ms |
+| Retrieval p99 | 3.5273 ms | 2.8386 ms |
+| End-to-end case p95 | 25.5797 ms | 27.0425 ms |
+
+Graph minus flat: recall difference 0.000; retrieval p95 difference +0.8852 ms. On this corpus graph added latency without improving the labelled recall or abstention result. This is not a decision to disable graph retrieval; G1 still requires the prescribed real-history evaluation.
+
+Each fixture comparator (keyword overlap, in-memory BM25, HashEmbedder cosine and whole-log-in-context) scored 48/64 case passes (0.75), expected-value recall 1.000, abstention accuracy 0.75 and zero forbidden-value leaks. Their weaker abstention score is expected because these fixture comparators do not implement AGM's abstention policy; whole-log-in-context also intentionally bypasses top-k truncation.
+
+The aggregate-only report is retained as workflow artifact [18193228413](https://github.com/yash936936/AGM/actions/runs/52637582565/artifacts/18193228413) until 2027-01-12. These are one-run synthetic diagnostic measurements only. They do not establish production latency, H1–H7 or G1.

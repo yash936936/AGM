@@ -107,7 +107,7 @@ class Readback:   goal: str; decisions: list[str]; open_items: list[str]
 | `handoff_readback` | POST /v1/handoff/{id}/readback | `handoff_readback` |
 | `memory_revoke_writer` | POST /v1/admin/revoke | `revoke_writer` (admin scope) |
 | `admin_audit` | GET /v1/admin/audit | tenant/project-scoped connection administration audit (admin scope) |
-Endpoint descriptions in the OpenAPI schema must say plainly what each is for, so an agent picks the right one. (MCP removed in D-042.)
+Endpoint descriptions in the OpenAPI schema must say plainly what each is for, so an agent picks the right one. MCP was restored as the optional STDIO adapter by D-069; it delegates through AgmClient to the REST API. See `docs/components/mcp.md` and the unaccepted `docs/acceptance/mcp_transport_design_proposal.md` for current boundaries.
 
 ## SQLite schema (views marked V are rebuildable from `events`)
 - `events`(id INTEGER PK, tenant, writer_id, tier, hlc TEXT, idem_key, base_version, type, payload JSON, created_at; UNIQUE(tenant, writer_id, idem_key))  — **source of truth**
