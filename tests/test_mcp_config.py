@@ -11,7 +11,7 @@ def test_mcp_config_defaults_to_existing_stdio_transport():
     assert config.oauth_issuer is None
 
 
-@pytest.mark.parametrize("host", ["0.0.0.0", "192.0.2.10", "agm.example.com"])
+@pytest.mark.parametrize("host", ["0.0.0.0", "192.0.2.10", "agm.example.com", None])
 def test_mcp_config_rejects_non_loopback_binding(host):
     with pytest.raises(ValueError, match="Non-loopback"):
         MCPConfig(host=host)
@@ -41,6 +41,16 @@ def test_mcp_config_from_env_defaults_to_stdio(monkeypatch):
     monkeypatch.delenv("AGM_MCP_PORT", raising=False)
     monkeypatch.delenv("AGM_MCP_OAUTH_ISSUER", raising=False)
     assert MCPConfig.from_env().transport == "stdio"
+
+
+def test_mcp_config_rejects_unknown_transport():
+    with pytest.raises(ValueError, match="AGM_MCP_TRANSPORT"):
+        MCPConfig(transport="http")  # type: ignore[arg-type]
+
+
+def test_mcp_config_rejects_empty_oauth_audience():
+    with pytest.raises(ValueError, match="audience"):
+        MCPConfig(oauth_audience=" ")
 
 
 def test_mcp_config_from_env_rejects_non_integer_port(monkeypatch):
