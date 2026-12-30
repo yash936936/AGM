@@ -70,7 +70,7 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Security non-goals:** no remote binding, public backend, permissive CORS, browser-held long-lived secrets, owner/admin token export, arbitrary tool execution, cross-tenant token reuse, or direct AI-provider API calls from AGM before the applicable decision and G2 approval.
 
-**Current status:** proposed / not started. Existing STDIO implementation and read-only dashboard guide remain the only verified MCP implementation. Independent host acceptance remains NOT VERIFIED. No new MCP port, HTTP transport, token generator, token API or dashboard token manager is implemented by this plan update.
+**Current status:** MCP-A design proposal drafted in `docs/acceptance/mcp_transport_design_proposal.md`; awaiting owner decision and independent review. This is a proposal, not an accepted contract. Existing STDIO implementation and read-only dashboard guide remain the only implemented MCP surfaces; independent host acceptance remains NOT VERIFIED. MCP-B through MCP-G are not started. No new MCP port, HTTP transport, token generator, token API or dashboard token manager is implemented.
 
 ## Batch scopes
 
