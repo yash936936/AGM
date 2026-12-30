@@ -1,3 +1,16 @@
+## 2026-12-30 — Add Batch 4 route authorization and isolation regressions
+
+**Task ledger (run docs/script.md):**
+- B4-R3.3-SCOPE: **implemented, CI pending**. Added a parameterized route matrix asserting that an identity with no scopes receives 403 on every authenticated REST route; /healthz remains public by design.
+- B4-R3.3-ISOLATION: **implemented, CI pending**. Added cross-project and cross-tenant ID-guessing checks for memory retrieval/history/delete/supersede, active context, handoff resume/readback, session list/close, connection list/test/delete and admin audit.
+- B4-R3.4: **in progress**. Threat model and reviewer checklist remain builder-prepared; no independent review is claimed.
+- B2-REAL and B3-SCALE: remain blocked on private owner-frozen cases and G1 respectively.
+- B4-R3.1 and B4-R3.2: remain open pending credential lifecycle design and memory audit/logging requirements.
+
+**Changed:** tests/test_api_isolation_matrix.py, docs/BUILD-PLAN.md, docs/STATE.md. Local pytest NOT RUN. The PR workflow must verify the tests on Ubuntu and Windows Python 3.11–3.14.
+
+---
+
 ## 2026-12-30 — Start Batch 4 security review preparation; reconcile Batches 2 and 3
 
 **Task ledger (run docs/script.md):**
