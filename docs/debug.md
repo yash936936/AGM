@@ -1,3 +1,15 @@
+## DBG-031 — Handoff packet schema cannot yet enforce project isolation — 2026-12-30
+
+**Correction to DBG-030:** The memory delete and supersede lookups omitted project and are fixed by the project predicates described there. Handoff resume/readback are NOT fixed for cross-project isolation.
+
+**Finding:** The current packets table stores tenant but has no project column. The handoff_save event payload also does not preserve project identity. Adding a project predicate to the packet lookup would fail against existing databases and would require a migration plus a fail-closed policy for legacy packets whose original project cannot be reconstructed reliably.
+
+**Action:** Reverted the unshipped packet query changes. Kept tenant-isolation regression coverage for handoff resume/readback. Cross-project handoff isolation remains an explicit R3.3 blocker pending a numbered schema/migration decision and legacy-data policy. Do not silently backfill legacy packets to the default project.
+
+**Verification:** Source inspection of src/agm/db.py and MemoryStore.handoff_save. No migration or handoff runtime change is claimed. Exact-head CI remains pending.
+
+---
+
 ## DBG-030 — Resource ID lookups omitted project scope in memory and handoff routes — 2026-12-30
 
 **Found by:** New Batch 4 cross-project ID-guessing regression tests.
