@@ -1,3 +1,11 @@
+## 2026-12-30 — Correct Batch 4 handoff isolation scope
+
+**Correction:** The earlier Batch 4 entry overstated the handoff fix. Only memory delete and supersede were fixed to include project in their ID lookup. Handoff resume/readback remain tenant-scoped because the packets table and handoff_save event do not store project identity. Cross-project handoff isolation is blocked on a numbered schema/migration decision and a fail-closed policy for legacy packets. The unshipped handoff query changes were reverted; tenant-isolation tests remain.
+
+**Changed:** tests/test_api_isolation_matrix.py now checks handoff IDs across tenants only and documents the project limitation. docs/debug.md records DBG-031. No handoff runtime change is claimed. Exact-head CI remains pending.
+
+---
+
 ## 2026-12-30 — Fix cross-project ID access found by Batch 4 matrix
 
 **Task ledger (run docs/script.md):**
