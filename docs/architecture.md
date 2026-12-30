@@ -26,7 +26,7 @@ then rank, check sufficiency, and either return or abstain.
 - **Location:** `src/agm/handoff.py`
 ### Adapters
 - **REST:** `src/agm/api.py` (FastAPI) authenticates API keys, creates scoped contexts, and calls the core.
-- **MCP:** `src/agm/mcp_server.py` is an optional STDIO wrapper over `AgmClient` (D-069). It exposes five non-destructive tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, and `handoff_resume`. It owns no storage or policy logic; REST enforces tenant/project scope, trust, redaction, and authorization.
+- **MCP:** `src/agm/mcp_server.py` is an optional STDIO wrapper over `AgmClient` (D-069). `src/agm/mcp_config.py` defines transport-neutral settings under D-073; STDIO is the default and only implemented transport. Streamable HTTP requires a clean HTTPS OAuth issuer in configuration but is not started by this release. It exposes five non-destructive tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, and `handoff_resume`. It owns no storage or policy logic; REST enforces tenant/project scope, trust, redaction, and authorization.
 - **CLI/configuration:** `src/agm/cli.py`, `src/agm/config.py`
 
 ## Core contracts (FROZEN — change only via a decisions.md entry)
@@ -142,6 +142,7 @@ src/agm/
 ├── guard.py         — secret redaction, instruction-like text screen
 ├── handoff.py       — task state, packet, assembly, readback
 ├── config.py        — keys file, env identity
+├── mcp_config.py   — transport-neutral MCP settings; STDIO default, loopback guard
 ├── api.py           — FastAPI adapter
 ├── client.py        — stdlib REST client (D-043)
 ├── agent_keys.py    — scoped agent key creation

@@ -1,3 +1,51 @@
+## DBG-035 — MCP config test assertion wording mismatch — 2026-12-30
+
+**Evidence:** GitHub Actions run #1228 on head `b45aedb21e6eb5ad3a89bff0344a0b6ae13890a6`. Ubuntu/Python 3.11 ran 392 tests: 391 passed and one failed. The failure was `test_mcp_config_rejects_non_loopback_binding[None]`: implementation correctly rejected a missing host with `MCP host must be a non-empty loopback address.`, while the test incorrectly required the exact phrase `Non-loopback`.
+
+**Fix:** Relaxed the assertion to match the shared `loopback` term. No runtime behavior changed.
+
+**Verification:** Exact-head Python matrix rerun pending.
+
+---
+
+## DBG-034 — Fix tablet footer negative-margin overflow — 2026-12-30
+
+**Evidence:** GitHub Actions run #1226 on head `2e371c4bb321e12872448057aa1d82f6583d0348`. Diagnostic output identified the only overflowing element as `.footer`: left 199px, right 784px, width 585px at a 768px viewport.
+
+**Root cause:** The footer retained a 32px negative horizontal margin while the tablet content padding was 16px. The footer therefore extended 16px beyond the viewport on the right (and 16px left of its content container).
+
+**Fix:** In the 761–900px tablet range, set the footer's negative side margins to match the 16px content gutter. The 760px-and-below mobile margins already match their 14px/12px content gutters.
+
+**Verification:** Exact-head Chromium rerun pending. Do not mark responsive acceptance passed until it succeeds.
+
+---
+
+## DBG-033 — Tablet overflow persists after first responsive fix — 2026-12-30
+
+**Evidence:** GitHub Actions run #1224 on head `e6076c09dc81e228e554c249dc74e95df1f8b77f`. The same 768px viewport test still failed; document scroll width increased to 784px against a 768px viewport. Three other Playwright tests passed. The attempted tablet padding/wrapping fix in `33e7bc0` did not resolve the overflow.
+
+**Action:** Added diagnostic element geometry to the failing responsive assertion so the next run reports the exact elements extending beyond the viewport. No further layout suppression was applied because the overflowing element has not yet been identified.
+
+**Verification:** New exact-head CI pending. Batch 1 responsive acceptance remains open.
+
+---
+
+## DBG-032 — NVIDIA theme exposed tablet-width horizontal overflow — 2026-12-30
+
+**Task:** Apply the NVIDIA dashboard theme and run responsive Chromium validation.
+
+**Evidence:** GitHub Actions run #1222 on head `3d7e624a4a7a80fc1ada0c31b595fe309759219b`. The responsive browser test at the 768px viewport measured `document.documentElement.scrollWidth = 776` and `clientWidth = 768`. The other three Playwright tests passed. Type-check/build and component tests passed in the same UI job.
+
+**Finding:** A horizontal overflow of 8px is confirmed at the tablet breakpoint. The test output does not identify the overflowing element, so the exact source is not yet proven.
+
+**Fix attempted:** Added a 761–900px layout rule to reduce content/topbar gutters, permit top-action wrapping, constrain the overview and connection panel, and allow the form footer/control row to wrap. This is a targeted layout correction, not yet verified.
+
+**Verification:** Rerun pending after the fix commit. Do not mark the responsive loop passed until the exact-head Chromium test succeeds.
+
+**Residual risk:** The precise overflow source remains unidentified until the rerun confirms the fix or produces a narrower failure.
+
+---
+
 ## DBG-031 — Multiple fixture timestamps opened nested SQLite transactions in the evaluator — 2026-12-30
 
 **Task:** Run the expanded D-072 synthetic corpus through the paired flat/graph benchmark.

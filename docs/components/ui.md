@@ -50,9 +50,9 @@ The health endpoint is public and proves reachability only, not that an API key 
 - Identity regression tests cover key replacement/sign-out, a stale response after a newer query, and a pending tenant-A response after switching to tenant B. Memory lifecycle tests assert the existing write/supersede/delete HTTP methods and payloads. These tests are not evidence of backend tenant isolation.
 - These checks do not replace live backend or third-party host acceptance.
 
-## Overview design tokens
+## NVIDIA-inspired design system
 
-Overview typography, line height, font weight and spacing must use the exported variables in `ui/src/design-tokens.css`. Reuse the closest `--text-*`, `--leading-*`, `--font-weight-*` and `--spacing-*` values rather than hard-coded values.
+The visual reference is the repository-root `DESIGN.md`; exported CSS variables live in `ui/src/design-tokens.css`, and the implementation layer is `ui/src/nvidia-theme.css`. NVIDIA-EMEA is proprietary and not bundled, so the dashboard consistently falls back to Inter, Arial and system sans-serif. Use the exported color, typography, radius and spacing tokens. The palette uses NVIDIA Green `#76b900`, black navigation/hero surfaces, white content surfaces and gray hairlines. Cards are flat with 2px radius and no decorative shadow. This is a visual reference only; it does not imply NVIDIA affiliation.
 
 ## Minimal surface and hosted response policy
 

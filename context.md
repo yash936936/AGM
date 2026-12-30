@@ -12,7 +12,7 @@ Repository: `yash936936/AGM`. Default branch: `main`. Licence: Apache-2.0.
 
 The target is a tool agents can use today through the Python library, REST, the stdlib client and the CLI, with evidence about whether graph retrieval is worth keeping, then a reviewed remote deployment.
 
-- D-069 supersedes D-042: the optional MCP adapter is implemented as a thin STDIO wrapper over the REST client. It exposes `memory_recall`, `memory_remember`, `memory_history`, `handoff_save` and `handoff_resume`; it contains no storage or policy logic. Real third-party-host acceptance remains open.
+- D-069 supersedes D-042: the optional MCP adapter is implemented as a thin STDIO wrapper over the REST client. It exposes `memory_recall`, `memory_remember`, `memory_history`, `handoff_save` and `handoff_resume`; it contains no storage or policy logic. D-073 retains STDIO as default and approves Streamable HTTP as the only planned optional remote transport with OAuth 2.1 preferred; static bearer fallback is not approved and G2 remains mandatory before non-loopback binding. `MCPConfig` is transport-neutral, but HTTP is not implemented. Real third-party-host acceptance remains open.
 - D-045 to D-048 are done: hashed keys with hot reload, delete semantics, contested candidates withheld by default, entity hints scope graph seeds, and relation-following is independent of query wording.
 - Gate G1 (graph or not): after real-data evidence (R2.2 to R2.4). Until then the graph hypothesis is unproven; synthetic results are diagnostic, not real-use evidence (D-007).
 - Gate G2 (go remote): non-loopback binding stays refused until the threat model and an independent review pass (R3.4, R3.5).

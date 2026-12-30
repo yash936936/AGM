@@ -46,13 +46,13 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Remaining acceptance:** run the matrix in `docs/acceptance/third_party_host_validation.md` with at least one named independent host and disposable synthetic data; capture host/version, exact AGM SHA, sanitized logs, and results. ChatGPT Free does not provide the custom MCP server connection needed to count ChatGPT as this host. Do not expose AGM beyond loopback or use production/real user memories for this test. Mark host acceptance NOT VERIFIED until evidence is reviewed.
 
-## MCP-first AI integration workstream (proposed; gated)
+## MCP-first AI integration workstream (D-073 direction approved; implementation gated)
 
 **Purpose:** make MCP the primary agent-facing integration contract for Claude, ChatGPT where custom MCP connectors are supported, and other compatible hosts, while keeping the existing REST API as an internal enforcement/compatibility transport. This workstream extends D-069 and D-070; it does not silently supersede either decision.
 
 **Architecture boundary:** MCP hosts initiate MCP connections. The browser dashboard is a management and configuration surface, not an MCP host, process launcher, or MCP proxy. Local clients use STDIO. Remote-capable clients use MCP Streamable HTTP only after the transport, authentication, deployment and G2 review are accepted. Do not assume that every ChatGPT plan or client surface supports custom MCP connectors. The exact listening port and endpoint are deployment configuration, not a hard-coded UI constant.
 
-**Decision prerequisite:** before changing runtime contracts, credentials, transports or dashboard behavior, obtain an owner-approved numbered decision (next available decision at implementation time; currently expected D-073) that explicitly supersedes or extends D-070 and defines the MCP transport/authentication contract. Until then, this section is a proposed execution plan only. D-070 remains binding: the current MCP page is read-only setup guidance.
+**Decision:** D-073 approves the direction: STDIO remains default; Streamable HTTP is the only planned optional remote transport; OAuth 2.1 is preferred; static bearer fallback is not approved; non-loopback binding remains blocked until G2 and separate deployment approval. D-070 remains binding: the browser MCP page is a read-only setup guide. Detailed OAuth issuer, claims mapping, credential lifecycle, deployment and operator permissions require a follow-up numbered decision before runtime implementation.
 
 | Work item | Build-plan placement | Scope | Exit evidence |
 |---|---|---|---|
@@ -70,7 +70,18 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Security non-goals:** no remote binding, public backend, permissive CORS, browser-held long-lived secrets, owner/admin token export, arbitrary tool execution, cross-tenant token reuse, or direct AI-provider API calls from AGM before the applicable decision and G2 approval.
 
-**Current status:** MCP-A design proposal drafted in `docs/acceptance/mcp_transport_design_proposal.md`; awaiting owner decision and independent review. This is a proposal, not an accepted contract. Existing STDIO implementation and read-only dashboard guide remain the only implemented MCP surfaces; independent host acceptance remains NOT VERIFIED. MCP-B through MCP-G are not started. No new MCP port, HTTP transport, token generator, token API or dashboard token manager is implemented.
+**Current status:** D-073 approves the transport direction. `src/agm/mcp_config.py` now provides transport-neutral configuration with STDIO default, loopback-only validation and HTTPS issuer validation for the future HTTP mode. `agm serve-mcp` still starts only STDIO and rejects Streamable HTTP selection. Existing five tools and read-only dashboard guide remain unchanged. Exact-head CI is pending. Detailed OAuth provider/claims mapping and credential lifecycle remain gated on a follow-up decision; MCP-B onward is not started. No HTTP listener, token issuer/API, or dashboard credential manager is implemented.
+
+## MCP delivery batches (D-073; staged acceptance)
+
+| Batch | Scope | Status | Acceptance evidence |
+|---|---|---|---|
+| 1 — Architecture and transport | Audit existing MCP; preserve STDIO; specify Streamable HTTP/OAuth 2.1; transport-neutral config; protocol/SDK compatibility. | **In progress**: D-073 direction approved; config and fail-closed CLI selection implemented. | Exact-head STDIO tests pass; protocol/SDK compatibility and detailed OAuth/deployment design reviewed. |
+| 2 — Token and permission management | Cryptographic token lifecycle, scopes, expiry, revocation, rotation, tenant-scoped audit and replay/security tests. | **Blocked pending follow-up decision** defining authorization-server ownership, token model, claims mapping, expiry and storage. | Invalid/expired/revoked/wrong-scope/wrong-tenant tokens denied; hash-only storage and audit redaction verified. |
+| 3 — MCP tool expansion | Memory/session/handoff/active-memory/graph tools, discovery schemas and direct-core parity. | **Pending Batch 2** and tool-specific contract decisions. | Automated schema, authorization, isolation and input-validation coverage for each tool. |
+| 4 — Dashboard integration | Connection manager, credential workflows, AI client config, registry, health/logs, responsive tests. | **Blocked by D-070 and Batch 2**; dashboard remains read-only. | Real backend lifecycle and configuration flows; no browser persistence of token material. |
+| 5 — Real AI-host testing | Claude Desktop, Claude Code, ChatGPT where custom MCP is supported, plus another compatible host. | **Pending working transports and named host access**; existing independent acceptance NOT VERIFIED. | Exact host versions, pinned AGM SHA, sanitized configuration/evidence, discovery and tool execution/recovery results. |
+| 6 — Security review and deployment | Independent privacy/security review, rotation/revocation drill, tenant isolation, HTTPS, backup/recovery and production deployment. | **Blocked by G2**; no remote exposure. | Independent G2 sign-off and owner-approved deployment evidence before non-loopback binding. |
 
 ## Batch scopes
 

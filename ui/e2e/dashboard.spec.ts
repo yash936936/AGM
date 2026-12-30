@@ -42,13 +42,32 @@ test("dashboard landmarks, labels and navigation remain usable across viewports"
 
   for (const viewport of [{ width: 390, height: 844 }, { width: 768, height: 1024 }, { width: 1280, height: 900 }]) {
     await page.setViewportSize(viewport);
-    const dimensions = await page.evaluate(() => ({
-      scroll: document.documentElement.scrollWidth,
-      client: document.documentElement.clientWidth,
-      sidebarRight: document.querySelector<HTMLElement>(".sidebar")?.getBoundingClientRect().right ?? -1,
-      mainLeft: document.querySelector<HTMLElement>(".main-area")?.getBoundingClientRect().left ?? -1
-    }));
-    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client);
+    const dimensions = await page.evaluate(() => {
+      const client = document.documentElement.clientWidth;
+      const overflow = Array.from(document.querySelectorAll<HTMLElement>("body *"))
+        .map(element => {
+          const rect = element.getBoundingClientRect();
+          return {
+            tag: element.tagName,
+            className: typeof element.className === "string" ? element.className : "",
+            left: Math.round(rect.left),
+            right: Math.round(rect.right),
+            width: Math.round(rect.width),
+            scrollWidth: element.scrollWidth
+          };
+        })
+        .filter(element => element.right > client + 1 || element.left < -1)
+        .sort((a, b) => b.right - a.right)
+        .slice(0, 8);
+      return {
+        scroll: document.documentElement.scrollWidth,
+        client,
+        sidebarRight: document.querySelector<HTMLElement>(".sidebar")?.getBoundingClientRect().right ?? -1,
+        mainLeft: document.querySelector<HTMLElement>(".main-area")?.getBoundingClientRect().left ?? -1,
+        overflow
+      };
+    });
+    expect(dimensions.scroll, JSON.stringify(dimensions.overflow)).toBeLessThanOrEqual(dimensions.client);
     if (viewport.width > 760 && viewport.width <= 1100) {
       expect(Math.abs(dimensions.sidebarRight - dimensions.mainLeft)).toBeLessThanOrEqual(1);
     }
