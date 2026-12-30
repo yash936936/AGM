@@ -106,7 +106,7 @@ class Readback:   goal: str; decisions: list[str]; open_items: list[str]
 | `handoff_resume` | POST /v1/handoff/{id}/resume | `handoff_resume` |
 | `handoff_readback` | POST /v1/handoff/{id}/readback | `handoff_readback` |
 | `memory_revoke_writer` | POST /v1/admin/revoke | `revoke_writer` (admin scope) |
-| `admin_audit` | GET /v1/admin/audit | tenant/project-scoped connection administration audit (admin scope) |
+| `admin_audit` | GET /v1/admin/audit | tenant/project-scoped metadata-only connection, memory and handoff operation audit (admin scope) |
 Endpoint descriptions in the OpenAPI schema must say plainly what each is for, so an agent picks the right one. MCP was restored as the optional STDIO adapter by D-069; it delegates through AgmClient to the REST API. See `docs/components/mcp.md` and the unaccepted `docs/acceptance/mcp_transport_design_proposal.md` for current boundaries.
 
 ## SQLite schema (views marked V are rebuildable from `events`)
@@ -170,4 +170,4 @@ The local REST adapter applies a per-process fixed-window limit of 120 requests 
 
 API responses set `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, a restrictive `Permissions-Policy`, `Cross-Origin-Opener-Policy: same-origin` and no-store cache headers. HSTS is sent only when the ASGI request scheme is HTTPS. These API headers are separate from the static dashboard's Vercel headers.
 
-Connection creation, health testing and deletion append tenant/project-scoped rows to `agm_admin_audit`. The admin-only `GET /v1/admin/audit` route returns the audit stream for the caller's tenant/project, including actor, action, target and minimal result metadata. Endpoint values and credentials are not copied into audit metadata. The audit table is an operational log, not a replacement for the core event log; retention and broader admin-operation coverage remain open.
+Connection administration and successful memory/handoff API operations append tenant/project-scoped rows to `agm_admin_audit`. Memory audit uses fixed action, target-ID and metadata allowlists; it excludes queries, entity/attribute names, memory values/text, task state, prompt context, request bodies, endpoints and credentials. Memory mutations and their audit append share one SQLite transaction; read operations append before returning data. The admin-only `GET /v1/admin/audit` route returns the scoped stream. This operational log is not a replacement for the core event log; retention and independent exception/log review remain open.
