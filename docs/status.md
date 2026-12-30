@@ -1,3 +1,15 @@
+## 2026-12-30 — Draft local API key lifecycle proposal
+
+**Task ledger (run docs/script.md):**
+- B4-R3.1-DESIGN: **proposal prepared, no runtime changes**. Documents stable key IDs, hashed-only storage, UTC expiry, explicit revocation, rotation, metadata-only credential audit, legacy migration and required tests.
+- Owner choices still required: new-key TTL, legacy-key grace deadline, rotation overlap, malformed-file reload policy, management surface and audit retention.
+- D-073 remains binding: this proposal is local REST key lifecycle only; it does not approve static bearer credentials for remote MCP or select an OAuth issuer.
+- R3.1 implementation remains blocked until the owner records the credential lifecycle decision. G2 remains closed.
+
+**Changed:** docs/acceptance/local_api_key_lifecycle_proposal.md, docs/BUILD-PLAN.md, docs/STATE.md, docs/status.md, context.md, docs/acceptance/security_privacy_review_checklist.md.
+
+---
+
 ## 2026-12-30 — Add fail-closed project isolation to handoff packets
 
 **Task ledger (run docs/script.md):**
