@@ -1,3 +1,26 @@
+## 2026-12-31 — Execute P0–P4 priorities under D-073 synthetic-only policy
+
+**Task ledger (run docs/script.md):**
+- P0-1 synthetic-only owner policy: **in progress**. D-073 and authoritative synthetic-only protocol drafted; active documentation and legacy evaluator entry points require exact-head review and CI.
+- P0-2 PR reconciliation: **in progress**. PR #90's real-history framing is incompatible and must be revised before merge; PR #91's state/build-plan text needs D-073 reconciliation. No PR merged.
+- P1-1 expanded synthetic generator and held-out corpus: **pending**. D-072's 64 cases remain regression-only. Need generated scenario families, lineage-safe split, manifests, fixed seeds, label/schema validation and aggregate reporting.
+- P1-2 Batch 4 security: **blocked** for independent review. PR #89 automated tests/security audit passed; qualified independent reviewer and signed pinned-SHA disposition are unavailable in this session.
+- P2-1 scale/retrieval benchmark: **pending**. Synthetic 10k/100k/1M workloads and reproducible baseline measurements not yet run.
+- P2-2 MCP interoperability: **blocked** pending two independent host sessions, host versions and sanitized evidence. Use synthetic data only.
+- P2-3 credential lifecycle: **blocked** pending owner-approved architecture and independent review; no runtime credential/transport change made.
+- P3 G2/deployment: **blocked** pending signed independent security review, owner topology/provider decisions and explicit G2 approval. No remote binding/deployment performed.
+- P4 v1.0: **blocked**. Release-commit CI, release artifacts, security sign-off and two-host acceptance not complete.
+
+**Files changed in this policy loop:** `context.md`, `docs/STATE.md`, `docs/BUILD-PLAN.md`, `docs/ROADMAP.md`, `docs/decisions.md`, `docs/core_benchmarking.md`, `docs/components/evaluation.md`, `docs/acceptance/agent_ab_evaluation.md`, `docs/acceptance/real_history_evaluation_protocol.md`, new `docs/acceptance/synthetic_evaluation_protocol.md`.
+
+**Verification:** Main run #52767746005 passed the main test workflow; retrieval-benchmark job was skipped. This run predates the current branch changes. Local pytest/package build NOT RUN under docs/script.md. Exact-head CI for this branch is pending.
+
+**Safety:** Documentation/policy loop only. No runtime code, dependencies, REST/MCP contracts, credentials, listeners, network binding, deployment or release artifacts changed. No real or de-identified conversation data used.
+
+**Next:** finish active docs and evaluator-entrypoint policy enforcement, then run exact-head CI. Keep P1 security review, P2 host validation, G2 and release gates blocked until their independent evidence exists.
+
+---
+
 ## 2026-12-30 — Tighten MCP-A scope and SDK compatibility design
 
 **Task ledger:**
