@@ -407,7 +407,7 @@ def create_app(
             result = run_audited_mutation(
                 store_obj, identity, action="memory.deleted",
                 operation=lambda: store_obj.delete(identity.ctx, item_id),
-                target_id=lambda value: item_id,
+                target_id=lambda value: item_id if value.deleted else "collection",
                 metadata=lambda value: {"status": "deleted" if value.deleted else "not_deleted"},
             )
         except (ValueError, KeyError, NotImplementedError) as exc:
