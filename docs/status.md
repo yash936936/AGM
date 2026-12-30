@@ -14,7 +14,7 @@
 
 **Safety:** STDIO remains the only implemented transport. Non-loopback binding is rejected. No dependency, REST contract, token store, credential API, browser credential behavior or remote listener was added. G2 remains closed.
 
-**Next:** verify exact-head CI and fix any failures; complete the detailed OAuth/credential decision before Batch 2.
+**Next:** verify the tablet overflow fix on exact-head Chromium CI; complete the detailed OAuth/credential decision before Batch 2.
 
 ---
 
