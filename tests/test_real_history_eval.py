@@ -60,8 +60,10 @@ def test_evaluator_reports_success_for_recalled_value(tmp_path):
     baselines = report["comparative_baselines"]
     assert set(baselines) == {"bm25", "vector_only", "whole_log_in_context"}
     assert all(row["cases"] == 1 for row in baselines.values())
-    assert "service-a" not in json.dumps(report)
-    assert "team-blue" not in json.dumps(report)
+    rendered = json.dumps(report)
+    assert "service-a" not in rendered
+    assert "team-blue" not in rendered
+    assert "benchmark.jsonl" not in rendered
     assert report["release_blocking_violations"] == 0
 
 
