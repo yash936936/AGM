@@ -106,7 +106,7 @@ _MEMORY_AUDIT_METADATA_KEYS = {
 _MEMORY_AUDIT_STATUSES = {
     "added", "superseded", "noop", "contested", "quarantined", "deleted", "not_deleted",
 }
-_MEMORY_AUDIT_TARGET_ID = re.compile(r"(?:n|p)_[0-9a-f]{32}\\Z")
+_MEMORY_AUDIT_TARGET_ID = re.compile(r"(?:n|p)_[0-9a-f]{32}\Z")
 
 
 def append_memory_audit(
