@@ -1,44 +1,33 @@
 # State — AGM prototype
 
-Last updated 2026-12-30. Entry point: context.md.
+Last updated 2026-12-31. Entry point: context.md.
 
-## Baseline
-- Default branch `main`: `d632bef4c7ce3d50c8903cbc9c109b36258863e2`.
-- PR #86 targets main from `integration/comparative-baselines-main`; open, mergeable and unmerged.
-- Exact code-head run #1206 on `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a` passed UI build, frontend component/browser tests, repository hygiene, all eight Ubuntu/Windows Python 3.11–3.14 jobs, REST smoke and package inspection. Retrieval benchmark workflow skipped.
-- No independent PR review exists. The `@codex review` request failed because review usage limits were reached. Explicit owner authorization is still required before merge.
-- Local pytest and host development commands are NOT RUN under `docs/script.md`.
+## Baseline and PRs
+- Default branch `main`: `3977ab2c305f9b042425ec32f754989ea923370a`.
+- PR #89 (Batch 4 security hardening) is open and unmerged at `b73389d5b820252af76153a5354b28a31a0fa79e`. Exact-head tests run #1281 passed; security audit #104 passed. No independent review is recorded.
+- PR #90 (Batch 2 evaluator integration) is open and unmerged at `17edf5f48fa0194da0f62aed5720fe6ac49a44cf`. Exact-head tests run #1284 passed.
+- Both exact-head test runs passed UI build, component/browser tests, repository hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs. The separate retrieval-benchmark workflow was skipped. Local pytest NOT RUN under docs/script.md.
 
-## Comparative retrieval baselines
-- PR #86 integrates fixture-only in-memory BM25, AGM HashEmbedder cosine (`hash-256-v1`) and whole-log-in-context upper bound into the paired runner.
-- These are not production SQLite FTS, semantic sentence embeddings or production retrieval. Lifecycle labels are replayed independently from fixture data.
+## Retrieval evidence
+- D-072 synthetic 64-case fixture is diagnostic only. It does not establish H1–H7 or close G1.
+- G1 remains blocked until 20–40 de-identified, consented real-history cases are owner-frozen locally under private `eval/real/`. No raw histories may be uploaded or committed.
+- Batch 3 scale/storage work remains blocked on G1 evidence.
 
-## Synthetic regression corpus
-- D-072 defines a deterministic 64-case corpus, eight cases each for cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention and tenant/project isolation.
-- Generator: `scripts/build_synthetic_eval_cases.py`; frozen fixture: `examples/benchmark_acceptance.synthetic.v2.jsonl`.
-- Exact-head CI run #1206 passed. On Ubuntu/Python 3.14, flat and graph each passed 64/64 cases with 1.000 expected-value recall, 1.000 abstention accuracy and zero forbidden-value leaks. Flat retrieval p95 was 1.2268 ms; graph p95 was 2.1120 ms. Synthetic diagnostic only.
-- Keyword, BM25, HashEmbedder vector-only and whole-log fixture baselines each passed 48/64, with 1.000 recall, 0.75 abstention accuracy and zero forbidden-value leaks. The report is aggregate-only.
-- Aggregate report artifact ID `18193228413` from run #1206; expires 2027-01-12.
-- DBG-031 fixed evaluator timestamp updates for multiple timestamped memories; regression coverage and exact-head CI passed.
+## Security and MCP
+- PR #89 contains Batch 4 hardening, D-074 metadata-only memory/handoff audit and D-075 handoff project isolation. It also contains a design-only local API key lifecycle proposal.
+- R3.5 independent security/privacy review has NOT been performed. The reviewer checklist is unsigned; G2 remains closed.
+- Key expiry/rotation and managed credential decisions remain pending. Audit retention policy remains open.
+- STDIO MCP under D-069 remains implemented; independent real-host acceptance is NOT VERIFIED. The MCP transport/credential proposal is not accepted.
+- No remote binding, public backend deployment, Streamable HTTP transport or dashboard credential manager is authorized.
 
-## Retrieval and evidence gates
-- Prior paired synthetic Batch 1 result on PR #79 and D-072 remain synthetic-only evidence under D-007; they do not establish H1–H7 or close G1.
-- G1 real-history evaluation is blocked until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw histories must not be uploaded or committed.
-- Independent MCP host acceptance remains NOT VERIFIED. Use a named host, disposable synthetic data and sanitized evidence.
-
-## Security and deployment
-- API-key scopes, tenant/project scoping, parameterized SQL, core redaction/quarantine and loopback-only binding remain invariants.
-- Independent security/privacy review, complete route × tenant/project/ID-guessing matrix, remaining key lifecycle work and G2 remain open.
-- No remote binding or public backend deployment before independent review and owner approval.
-
-
-## MCP-first integration
-- MCP-A transport/credential proposal drafted at `docs/acceptance/mcp_transport_design_proposal.md`. It recommends retaining the REST-backed AgmClient path, local STDIO, and a separately gated Streamable HTTP option.
-- Proposal is NOT ACCEPTED. D-070 remains binding; no runtime transport, token issuer, key-schema change, or dashboard credential manager is authorized.
-- Existing key registry has hashed credentials and scopes, but no first-class expiry/revoke/rotate/client metadata. Existing agent-key defaults include memory:delete and are not suitable unchanged for MCP credentials.
-- MCP-B onward not started. G2 remains closed; independent MCP host acceptance remains NOT VERIFIED.
+## Batch 5–7
+- Batch 5 R3.6/R4 is blocked by G2, reviewer sign-off, owner deployment decisions and real-host availability. No remote deployment or host acceptance has been performed.
+- Batch 6 R7 is blocked: release gates 2–4 are not satisfied. No v1.0.0 tag, GitHub release, PyPI publication or Docker artifact exists.
+- Batch 7 R6 optional teams/roles and PostgreSQL work is deferred; no documented team-customer or multi-instance scale trigger exists.
 
 ## Next
-1. Obtain an independent review of PR #86 and explicit owner merge authorization.
-2. Complete independent MCP host acceptance using disposable synthetic data; keep AGM loopback-only.
-3. Obtain 20–40 owner-frozen real-history cases for Batch 2 and decide G1. Keep G2 closed until independent security review passes.
+1. Obtain an independent security/privacy reviewer and signed R3.5 disposition.
+2. Resolve key lifecycle and audit-retention owner decisions.
+3. After G2 passes, select deployment provider/topology and execute R3.6 backup/restore and rotation drills.
+4. Validate two named independent hosts with disposable synthetic data.
+5. Reassess release gates before any v1.0.0 tag or publication.

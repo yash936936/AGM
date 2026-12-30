@@ -1,3 +1,23 @@
+## 2026-12-31 — Batch 5–7 gate assessment and release preflight
+
+**Task ledger (run `docs/script.md`):**
+- B5-G2-1 independent security/privacy review (R3.5): **blocked**. The reviewer worksheet remains unsigned; no independent reviewer or sign-off evidence is recorded.
+- B5-R3.6 controlled deployment: **blocked** by G2 and owner deployment/provider decisions. No remote listener, reverse proxy, persistent volume, backup job or key-rotation drill was created or run.
+- B5-R4 host acceptance: **blocked** until an approved deployment and named real hosts are available. The host matrix remains NOT VERIFIED; no host test was claimed.
+- B6-R7 release preflight: **blocked** by release gates 2–4. No wheel/sdist publication, Docker artifact, v1.0.0 tag or GitHub release was created.
+- B7-R6 optional integrations: **deferred**. No documented team-customer or multi-instance scale trigger exists. MCP remains the already implemented D-069 STDIO adapter, with independent host acceptance tracked separately.
+- B4/B2 integration: PR #89 exact-head run #1281 and security audit #104 passed; PR #90 exact-head run #1284 passed. Both PRs remain open and unmerged. These CI results do not replace independent review, G1 or host acceptance.
+
+**Files changed:** `context.md`, `docs/STATE.md`, `docs/BUILD-PLAN.md`, `docs/status.md`, `docs/acceptance/batch5_7_readiness.md`.
+
+**Verification:** GitHub Actions exact-head evidence for PR #89/#90 checked. Local pytest, local package build, deployment, backup/restore, key rotation drill and real-host tests NOT RUN. No private data or credentials used.
+
+**Safety:** Documentation and release-readiness tracking only. No runtime code, dependency, REST/MCP contract, credential, listener, network binding, deployment or release artifact changed. G2 remains closed.
+
+**Next:** obtain an independent reviewer for R3.5, then record the signed disposition before starting Batch 5 deployment work.
+
+---
+
 ## 2026-12-30 — Tighten MCP-A scope and SDK compatibility design
 
 **Task ledger:**
