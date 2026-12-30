@@ -100,3 +100,32 @@ a { color: #0046a4; text-decoration: underline; }
 @media (max-width: 760px) { .sidebar { width: 62px; padding: 18px 8px; } .main-area { margin-left: 62px; } .topbar { min-height: 60px; padding: 0 14px; } .content { padding: 26px 16px 18px; } .hero-card { padding: 32px 24px; } .page-heading h1 { font-size: 32px; } .panel, .module-card { padding: 18px; } .mcp-columns, .mcp-boundary { grid-template-columns: 1fr; } .mcp-tool-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 480px) { .content { padding: 24px 12px 16px; } .page-heading h1 { font-size: 28px; } .mcp-tool-list { grid-template-columns: 1fr; } .hero-card { padding: 28px 18px; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; } }
+
+.mobile-menu-toggle { display: none; min-height: 44px; padding: 8px 14px; border: 1px solid #5e5e5e; border-radius: 2px; background: transparent; color: #fff; font: 700 14px/1.25 var(--font-body); }
+@media (max-width: 760px) {
+  .app-shell { display: block; }
+  .sidebar {
+    position: sticky; inset: auto; top: 0; width: 100%; height: auto; min-height: 64px;
+    padding: 10px 14px; display: flex; flex-direction: row; align-items: center;
+    justify-content: space-between; border-right: 0; border-bottom: 1px solid #5e5e5e;
+    z-index: 30; overflow: visible;
+  }
+  .brand { width: auto; padding: 0; gap: 10px; }
+  .brand-copy { display: block; }
+  .brand-copy>span { display: none; }
+  .mobile-menu-toggle { display: inline-flex; align-items: center; justify-content: center; }
+  .sidebar-bottom { display: none !important; }
+  .sidebar nav {
+    display: none; position: absolute; top: 100%; left: 0; right: 0; padding: 12px 14px 16px;
+    grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px;
+    background: #000; border-bottom: 1px solid #5e5e5e;
+  }
+  .sidebar.mobile-open nav { display: grid; }
+  .nav-group { margin: 0; min-width: 0; }
+  .nav-heading { display: none; }
+  .nav-item { width: 100%; min-width: 0; justify-content: flex-start; padding: 10px 12px; font-size: 13px !important; white-space: normal; }
+  .main-area { margin-left: 0; min-width: 0; }
+  .topbar { min-height: 58px; height: auto; padding: 12px 14px; }
+  .content { width: 100%; min-width: 0; padding: 20px 14px; }
+  .footer { flex-wrap: wrap; gap: 8px 14px; line-height: 1.5; }
+}
