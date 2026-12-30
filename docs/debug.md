@@ -1,3 +1,17 @@
+## DBG-030 — Resource ID lookups omitted project scope in memory and handoff routes — 2026-12-30
+
+**Found by:** New Batch 4 cross-project ID-guessing regression tests.
+
+**Root cause:** Memory delete and supersede selected a node by ID and tenant but omitted project. Handoff resume and readback selected packets by ID and tenant but omitted project. A credential in another project under the same tenant could therefore target a guessed resource ID despite the surrounding read/retrieval/session/connection paths applying project scope.
+
+**Fixed:** Add the authenticated context's project to all four resource lookup predicates. Keep tenant and project checks inside MemoryStore, not only in REST handlers. Cross-project and cross-tenant regression coverage exercises these paths through REST.
+
+**Verification:** Exact-head GitHub Actions pending. Local pytest NOT RUN under docs/script.md. No pass is claimed until the new matrix passes on Ubuntu and Windows Python 3.11–3.14.
+
+**Security boundary:** No REST route or request schema changed. Existing tenant checks remain; project checks are now explicit for these resource ID lookups. G2 remains closed.
+
+---
+
 ## DBG-029 — Synthetic security checks exposed revocation, URL-secret and temporal-input defects — 2026-12-30
 
 **Found by:** PR #83's throwaway REST synthetic integration test. The latest failing Python matrix reported URL password redaction, restoration after writer revocation, preservation of owner-confirmed facts and rejection of malformed dates.
