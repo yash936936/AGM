@@ -584,6 +584,7 @@ class MemoryStore:
         except sqlite3.Error:  # pragma: no cover - best effort, e.g. in-memory databases
             _LOG.warning("WAL checkpoint failed", exc_info=True)
 
+    @_atomic_mutation()
     def write(self, ctx: Ctx, item: WriteItem) -> WriteResult:
         """Guarded write: redact secrets and quarantine instruction-like text for every caller (D-021)."""
         if item.valid_from is not None:
@@ -601,16 +602,9 @@ class MemoryStore:
             return self.write_quarantined(
                 ctx, guarded.item, redactions=guarded.redactions, warnings=warnings,
             )
-        # Serialize the read-decide-append-apply sequence. BEGIN IMMEDIATE obtains
-        # SQLite's write reservation before checking the current fact/version, so
-        # concurrent writers cannot both decide against the same stale view.
-        self.conn.execute("BEGIN IMMEDIATE")
-        try:
-            result = self._write_unguarded(ctx, guarded.item)
-            self.conn.commit()
-        except Exception:
-            self.conn.rollback()
-            raise
+        # _atomic_mutation holds BEGIN IMMEDIATE across the read-decide-append-
+        # apply sequence and composes with an API-level audit transaction by savepoint.
+        result = self._write_unguarded(ctx, guarded.item)
         return result.model_copy(update={
             "redactions": guarded.redactions, "warnings": warnings + result.warnings,
         })
