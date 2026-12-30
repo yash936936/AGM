@@ -246,6 +246,7 @@ a { color: var(--color-link-blue); text-decoration: underline; }
 }
 
 @media (min-width: 761px) and (max-width: 900px) {
+  .footer { margin-left: calc(-1 * var(--spacing-lg)); margin-right: calc(-1 * var(--spacing-lg)); }
   .content { padding-left: var(--spacing-lg); padding-right: var(--spacing-lg); }
   .topbar { padding-left: var(--spacing-lg); padding-right: var(--spacing-lg); gap: var(--spacing-sm); }
   .top-actions { min-width: 0; flex-wrap: wrap; gap: var(--spacing-sm); }
