@@ -1,3 +1,23 @@
+## 2026-12-31 — Add seeded synthetic evaluation suite and retire legacy real-data CLIs
+
+**Task ledger:**
+- P0-1 D-073 policy: **implemented in PR #92; CI pending**. Synthetic-only policy and protocol are committed.
+- P0-2 real-history CLI retirement: **implemented in PR #92; CI pending**. Both legacy command-line entry points now fail closed; direct regression tests were added. The old evaluator's internal functions remain shared by synthetic fixtures and are not an approved real-data CLI.
+- P1-1 synthetic corpus suite: **in progress**. Generator accepts deterministic seed and isolated identity namespace while preserving the default D-072 fixture. New suite builder writes development, regression and held-out corpora plus a SHA-256 manifest and checks pairwise case/tenant/writer identity separation. Tests added; not yet CI-verified.
+- Held-out limitation: development and held-out corpora use the same generator family with different seeds/namespaces. This is a reproducible seeded holdout, not independent-generator generalization.
+- PR #90 and #91: comments added; #90 must be revised to synthetic-only and #91 must reconcile stale G1 requirements. Neither was merged.
+- P1 security review, P2 live host acceptance, P3 G2/deployment and P4 release remain blocked on external review/owner actions or missing evidence.
+
+**Files changed:** `scripts/build_synthetic_eval_cases.py`, new `scripts/build_synthetic_eval_suite.py`, `tests/test_synthetic_eval_cases.py`, new `tests/test_synthetic_eval_suite.py`, legacy real-history CLI entry points and related tests, D-073 protocol and project documentation.
+
+**Verification:** GitHub Actions runs #52844531693 and #52844513388 were queued at last inspection; earlier runs were cancelled when newer commits superseded them. Local pytest/package commands NOT RUN under docs/script.md.
+
+**Safety:** No real or de-identified data used. No runtime retrieval policy, dependency, REST/MCP contract, credentials, listener or deployment changes.
+
+**Next:** await exact-head CI; fix any failures; expand independent synthetic scenario generation and held-out reporting.
+
+---
+
 ## 2026-12-31 — Execute P0–P4 priorities under D-073 synthetic-only policy
 
 **Task ledger (run docs/script.md):**
