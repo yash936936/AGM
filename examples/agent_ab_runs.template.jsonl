@@ -1,0 +1,2 @@
+{"task_id":"opaque-task-001","condition":"without_agm","success":false,"input_tokens":0,"output_tokens":0}
+{"task_id":"opaque-task-001","condition":"with_agm","success":false,"input_tokens":0,"output_tokens":0}
