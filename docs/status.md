@@ -1,3 +1,20 @@
+## 2026-12-31 — Final exact-head CI queued for synthetic-only work
+
+**Task ledger:**
+- P0 D-073 policy and CLI fail-closed implementation: **implemented; CI pending**.
+- P0 PR #90/#91 reconciliation: **blocked**. PR #90 and #91 remain open; D-073 blocker comments are recorded on both. Do not merge either stale branch until revised.
+- P1 synthetic suite: **implemented in PR #92; CI pending**. Seeded generator, development/regression/held-out outputs, SHA-256 manifest, pairwise identity split checks, and held-out benchmark CI step are committed. Held-out generation shares the same generator family and must not be treated as independent-generator evidence.
+- P1 independent security review: **blocked** pending qualified independent reviewer and signed pinned-SHA disposition.
+- P2 scale measurements, two-host MCP acceptance and credential lifecycle: **pending/blocked**. No 10k/100k/1M scale report or live independent-host evidence is available. Credential changes remain gated by owner architecture decision and security review.
+- P3 G2/deployment: **blocked**. No remote binding or deployment.
+- P4 v1.0 release: **blocked** on release gates.
+
+**Verification:** Exact-head GitHub Actions run #52844933355 on `53a6e48b8ee2c84fc0e64a8f4a67a4e49018e726` was queued at last check; all Python matrix and UI jobs were queued, and the separate retrieval-benchmark job was skipped. Earlier branch runs were cancelled by newer commits. Local pytest/package build NOT RUN under docs/script.md.
+
+**Safety:** No real or de-identified conversation data used. No public API, REST/MCP contract, credentials, listener, deployment or release artifacts changed.
+
+---
+
 ## 2026-12-31 — Add seeded synthetic evaluation suite and retire legacy real-data CLIs
 
 **Task ledger:**
