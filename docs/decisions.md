@@ -25,6 +25,17 @@ For memory mutations, wrap the core operation and audit append in one outer SQLi
 **Affects:** `src/agm/api.py`, `src/agm/hub_state.py`, REST audit tests, architecture/security documentation. No new dependency.
 
 ---
+## D-073 — Retain STDIO and gate remote MCP behind OAuth 2.1 and G2 — 2026-12-30
+
+**Decision:** Owner approves the MCP transport direction: STDIO remains the default and compatibility transport for local hosts. Streamable HTTP is the only planned optional remote transport. OAuth 2.1 is the preferred authentication design for Streamable HTTP; a static bearer/API-key fallback is not approved by this decision. All five existing tools continue to delegate through AgmClient and the REST authorization path. Transport selection and endpoint settings must be transport-neutral, with STDIO as the default. Non-loopback binding remains denied until the independent G2 security/privacy review passes and the owner separately approves a production deployment.
+
+**Why:** Keep the working local integration stable while defining one standards-based remote path without introducing a second policy or storage implementation. The current SDK contract and key registry do not yet support the proposed HTTP and credential lifecycle safely.
+
+**Limits:** This approves the architecture direction and transport-neutral configuration only. It does not approve an OAuth issuer/provider, token schema or issuer, token lifecycle API, new REST routes, Streamable HTTP listener, static bearer mode, dashboard credential manager, or remote deployment. Those require a detailed follow-up design and verification. The current implementation remains STDIO-only; selecting Streamable HTTP must fail closed. G2 remains closed. D-070's read-only browser boundary remains binding. No dependency range is changed.
+
+**Affects:** `src/agm/mcp_config.py`, `src/agm/mcp_server.py`, MCP acceptance documentation and future transport/authentication work. Existing STDIO tools, scopes, REST contracts and loopback-only service boundary remain unchanged.
+
+---
 ## D-072 — Keep an expanded deterministic synthetic regression corpus separate from G1 — 2026-12-30
 
 **Decision:** Add a deterministic, generated 64-case JSONL regression corpus with eight cases each for cross-session recall, relevance, abstention, correction/stale suppression, deletion, writer revocation, expiry/pinned retention, and tenant/project isolation. Keep the generator and frozen output in the repository. Run it through the existing paired flat/graph runner and fixture-only keyword, BM25, hash-vector and whole-log comparators. Reports remain aggregate-only by default.
