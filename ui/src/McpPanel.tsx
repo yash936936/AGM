@@ -54,7 +54,7 @@ export default function McpPanel({ baseUrl, apiReachable }: Props) {
             <p>Keep the API bound to loopback. The default MCP client endpoint is http://127.0.0.1:8765.</p>
           </Step>
           <Step number="03" title="Create a session token">
-            <p>Open Sessions and create one session per agent. Its token can be revoked on its own by closing the session.</p>
+            <p>Open Sessions and create one session per agent. Copy the configuration shown there, which has the correct command path. Its token can be revoked on its own by closing the session.</p>
           </Step>
           <Step number="04" title="Add the host configuration">
             <p>Use the JSON example for a Claude Desktop-style MCP configuration. Replace the key placeholder locally.</p>

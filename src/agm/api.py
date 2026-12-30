@@ -8,6 +8,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
+import sys
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -21,7 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .active_memory_policy import MemoryProposal
 from .active_memory_turn import begin_active_memory_turn, review_active_memory_proposals
-from .config import KeyIdentity, KeyRegistry, ReloadingKeyRegistry, database_path, ensure_loopback_host, load_key_registry
+from .config import key_digest, KeyIdentity, KeyRegistry, ReloadingKeyRegistry, database_path, ensure_loopback_host, load_key_registry
 from .models import Ctx, Readback, RetrieveResult, TaskState, WriteItem, WriteResult
 from .store import MemoryStore
 from .session_tokens import DEFAULT_TTL_HOURS, check_token_request, ensure_token_schema, issue_token, resolve_token
@@ -127,7 +128,7 @@ def create_app(
     key_registry: KeyRegistry | ReloadingKeyRegistry | None = None,
     store: MemoryStore | None = None,
     store_factory: Callable[[], MemoryStore] | None = None,
-    rate_limit_requests: int = 120,
+    rate_limit_requests: int = 600,
     rate_limit_window_seconds: float = 60.0,
     ui_dir: str | Path | None = None,
 ) -> FastAPI:
@@ -191,7 +192,7 @@ def create_app(
             return JSONResponse({"detail": "Chunked request bodies are not accepted; send Content-Length."}, status_code=411)
         return await call_next(request)
 
-    # Per-process, per-client fixed-window limit. The service is loopback-only;
+    # Per-process fixed-window limit: one bucket per valid credential, else per client address. The service is loopback-only;
     # forwarded IP headers are deliberately ignored because callers can spoof them.
     rate_buckets: dict[str, tuple[float, int]] = {}
 
@@ -200,6 +201,14 @@ def create_app(
         response = None
         if request.url.path == "/v1" or request.url.path.startswith("/v1/"):
             client_host = request.client.host if request.client is not None else "unknown"
+            # Only verified credentials get their own bucket, so guessing keys cannot dodge the limit.
+            candidate = _extract_key(request.headers.get("x-api-key"), request.headers.get("authorization"))
+            if candidate:
+                known = app.state.key_registry.authenticate(candidate) is not None or (
+                    app.state.store is not None
+                    and resolve_token(app.state.store.conn, app.state.key_registry, candidate) is not None)
+                if known:
+                    client_host = "key:" + key_digest(candidate)
             now = time.monotonic()
             started, count = rate_buckets.get(client_host, (now, 0))
             if now - started >= rate_limit_window_seconds:
@@ -601,7 +610,9 @@ def create_app(
             conn = request_store(request).conn
             scopes = check_token_request(identity, payload.scopes, payload.ttl_hours)
             session = create_session(conn, identity.ctx, payload.label)
-            return {**session, **issue_token(conn, identity, session["id"], scopes, payload.ttl_hours)}
+            # The server's own interpreter: MCP hosts often cannot find "agm" on PATH.
+            launch = {"command": sys.executable, "args": ["-m", "agm", "serve-mcp"]}
+            return {**session, **issue_token(conn, identity, session["id"], scopes, payload.ttl_hours), "mcp": launch}
         except (ValueError, KeyError, PermissionError) as exc:
             raise api_error(exc) from exc
 

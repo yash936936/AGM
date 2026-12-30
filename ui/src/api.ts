@@ -249,7 +249,7 @@ export async function listSessions(baseUrl: string, apiKey: string): Promise<Ses
   return request<SessionRecord[]>(baseUrl, apiKey, "/v1/sessions?limit=100");
 }
 
-export type NewSession = SessionRecord & { token: string; scopes: string[]; expires_at: string };
+export type NewSession = SessionRecord & { token: string; scopes: string[]; expires_at: string; mcp?: { command: string; args: string[] } };
 
 export async function createSession(baseUrl: string, apiKey: string, label: string, readOnly = false): Promise<NewSession> {
   return request<NewSession>(baseUrl, apiKey, "/v1/sessions", {

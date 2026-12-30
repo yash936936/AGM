@@ -45,8 +45,9 @@ function lines(value: string): string[] {
   return value.split("\n").map(item => item.trim()).filter(Boolean);
 }
 
-function mcpConfig(baseUrl: string, token: string) {
-  return JSON.stringify({ mcpServers: { agm: { command: "agm", args: ["serve-mcp"], env: { AGM_BASE_URL: baseUrl.replace(/\/$/, ""), AGM_API_KEY: token } } } }, null, 2);
+function mcpConfig(baseUrl: string, session: NewSession) {
+  const launch = session.mcp ?? { command: "agm", args: ["serve-mcp"] };
+  return JSON.stringify({ mcpServers: { agm: { ...launch, env: { AGM_BASE_URL: baseUrl.replace(/\/$/, ""), AGM_API_KEY: session.token } } } }, null, 2);
 }
 
 function ErrorText({ children }: { children: string }) {
@@ -311,10 +312,10 @@ function Sessions({ baseUrl, apiKey }: Omit<Props, "page">) {
         <label className="check-row"><input type="checkbox" checked={readOnly} onChange={event => setReadOnly(event.target.checked)} /> Read-only token</label>
         {issued && <div className="token-card" role="status">
           <strong>Token for “{issued.label || issued.id}” is shown only now</strong>
-          <p>Expires {issued.expires_at}. Add this to your MCP host configuration. If <code>agm</code> is not on the host’s PATH, use the full path to it.</p>
-          <pre className="mcp-config"><code>{mcpConfig(baseUrl, issued.token)}</code></pre>
+          <p>Expires {issued.expires_at}. Add this to your MCP host configuration. Run the agent on the same machine as AGM.</p>
+          <pre className="mcp-config"><code>{mcpConfig(baseUrl, issued)}</code></pre>
           <div className="connection-controls">
-            <button className="primary-button" onClick={() => void navigator.clipboard.writeText(mcpConfig(baseUrl, issued.token)).then(() => setCopied("Copied."), () => setCopied("Copy failed. Select the text and copy it manually."))}>Copy configuration</button>
+            <button className="primary-button" onClick={() => void navigator.clipboard.writeText(mcpConfig(baseUrl, issued)).then(() => setCopied("Copied."), () => setCopied("Copy failed. Select the text and copy it manually."))}>Copy configuration</button>
             <button className="secondary-button" onClick={() => setIssued(null)}>Dismiss</button>
             <span>{copied}</span>
           </div>

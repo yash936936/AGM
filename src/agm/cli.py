@@ -133,7 +133,7 @@ def _serve_api(args: argparse.Namespace) -> int:
             "replace the sample values with long random keys, and retry."
         )
     try:
-        rate_limit_requests = int(os.environ.get("AGM_API_RATE_LIMIT_REQUESTS", "120"))
+        rate_limit_requests = int(os.environ.get("AGM_API_RATE_LIMIT_REQUESTS", "600"))
     except ValueError as exc:
         raise SystemExit("AGM_API_RATE_LIMIT_REQUESTS must be a positive integer.") from exc
     uvicorn.run(
