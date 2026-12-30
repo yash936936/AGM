@@ -47,6 +47,17 @@ Before implementation, decide whether expiry and client metadata belong in the k
 
 D-073 selects OAuth 2.1 as the preferred authentication design for remote Streamable HTTP. Static bearer/API-key authentication is not approved as a fallback. Before implementation, identify the authorization-server operator and issuer, supported grant/profile, protected-resource metadata, audience and scope mapping, client registration model, revocation/introspection behavior, and how verified principals map to the existing tenant/project/writer identity. Do not claim OAuth support when only a bearer header is implemented. No OAuth provider integration or listener is implemented by this design approval.
 
+The proposed middleware sequence is:
+
+1. Accept credentials only in the `Authorization: Bearer` header. Reject access tokens in query strings, cookies, URL paths, tool arguments and alternate headers.
+2. Validate an OAuth 2.1 access token against the configured issuer and AGM MCP audience. For signed JWTs, verify an allowlisted algorithm and trusted issuer keys plus `iss`, `aud`, `exp`, `nbf` and client identity. For opaque tokens, use authenticated introspection. Fail closed on unknown issuer, invalid signature, expired/not-yet-valid token, missing scope or unavailable validation service; never fall back to static API-key bearer handling.
+3. Map validated issuer/client/subject/scope claims through an explicit server-side allowlist to one tenant, project, writer/agent and trust tier. Never accept arbitrary tenant or project values from untrusted request fields. If the mapping is missing, ambiguous or revoked, deny.
+4. Resolve the mapped identity to a server-managed least-privilege AGM credential and continue through the existing AgmClient/REST authorization path. Do not pass the external OAuth token to REST as if it were an AGM API key. No direct store access.
+5. Enforce host/origin checks, request/body/concurrency/time limits and sanitized error responses before tool dispatch. Do not trust forwarded headers unless the exact reverse-proxy chain is configured and reviewed. CORS is not authentication.
+6. Log only request ID, issuer/client/credential identifiers, tenant/project, outcome and coarse operational metadata. Redact authorization headers and never log token values, tool arguments, prompts or memory responses.
+
+The exact claim names, mapping store, token validation mode, cache/revocation freshness and authorization-server operator remain unresolved and require the follow-up credential decision.
+
 In either case, require HTTPS, reject credentials in query strings, validate request origin/host, prevent cross-origin browser access unless explicitly required, apply rate and body limits, and return generic authentication errors. Never rely on CORS as authentication.
 
 ## 4. Tool and policy boundary
