@@ -2,49 +2,46 @@
 
 Last updated 2026-12-30. Entry point: context.md.
 
-## Baseline
+## Baseline and current branches
 
-- Default branch: `main`, latest merge `b9e1c3dcb6824433a6eaaff255bf5a63514817c7` (PR #80).
-- Main CI run #1138 on exact `main` SHA `b9e1c3d` passed the UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. The retrieval benchmark was skipped.
-- Security audit run #30 passed `pip-audit`.
-- PR #79 merged the MCP documentation reconciliation and Batch 1 paired benchmark evidence. Post-merge main CI #1138 passed; its retrieval benchmark was skipped. Security audit #30 is the latest main-branch audit recorded; PR #83 security audit #47 passed on its exact head.
-- The local test suite was NOT RUN in this review; evidence above is from GitHub Actions.
+- Default branch: main at `d632bef4c7ce3d50c8903cbc9c109b36258863e2` (PR #83 merge).
+- Main push CI run #1190 passed; security audit run #50 passed. The local test suite was NOT RUN in this task.
+- PR #82 (Batch 2 A/B metrics analyzer) and PR #83 (MCP guide/synthetic graph security) are merged.
+- PR #86 (comparative retrieval baselines, D-072 synthetic 64-case suite and MCP planning) remains open. Exact-head run #1215 passed its UI, Python 3.11–3.14 Ubuntu/Windows matrix, hygiene, REST smoke and package checks; no real-history evidence or G1 verdict.
+- PR #87 (NVIDIA dashboard and D-073 MCP transport config) remains open and depends on PR #86. Exact-head run #1229 on `dcd6f61b8cf6196be230441e1750787ce3cceeb1` passed the UI build/component/responsive tests and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit #64 passed. Vercel preview is stale/rate-limited; no current deployment is claimed.
+- Neither PR #86 nor #87 is merged. Do not merge without explicit owner authorization.
 
-## MCP adapter (D-069)
-- Implemented as an optional STDIO adapter over `AgmClient`; tools are `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, and `handoff_resume`.
-- Storage, trust, redaction, quarantine, tenant/project scope and authorization remain in REST/core.
-- Automated SDK tests cover discovery, write/correction/recall/history, invalid input/key, handoff and STDIO startup.
-- Independent third-party-host acceptance is NOT VERIFIED. Use `docs/acceptance/third_party_host_validation.md` with a named host, disposable synthetic data and sanitized evidence. Do not expose AGM beyond loopback.
+## Batch 2 — real-data evidence / G1
 
-- Implemented and merged in PR #77 as an optional STDIO adapter over `AgmClient`.
-- Five tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, `handoff_resume`.
-- MCP does not own storage or policy. REST/core enforce credentials, scopes, tenant/project boundaries, trust, redaction and quarantine.
-- Automated coverage includes tool discovery, fact correction/recall/history, invalid fact input, handoff round-trip, invalid-key rejection and STDIO startup.
-- Real third-party-host acceptance remains NOT VERIFIED. Use disposable synthetic data and the checklist in `docs/acceptance/third_party_host_validation.md`. ChatGPT Free cannot connect a custom MCP server.
-- Documentation reconciliation merged in PR #79 (`7eaac29`); D-069 is now reflected in the project entry point, build plan and component docs.
+- PR #82's paired agent A/B metrics analyzer is merged. It analyzes operator-run same-task outcomes; it does not execute agents or judge task success.
+- PR #86 adds fixture-level BM25, HashEmbedder-vector and whole-log comparators plus a deterministic synthetic 64-case regression corpus. These are not real-history evidence.
+- The real-history case builder and evaluator exist, but required baselines are not all integrated into that workflow. No real-data run or live agent A/B run has been performed.
+- Blocked until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw histories must not be uploaded or committed. No G1 decision may be inferred from synthetic results.
 
-## MCP dashboard and synthetic test kit
+## Batch 3 — scale and storage
 
-- A read-only MCP setup page is implemented on branch `feature/mcp-dashboard-guide`; PR #83 is open and unmerged. It does not launch STDIO processes, store credentials or claim independent host acceptance (D-070).
-- `tools/agm-synth/graph.py` opens SQLite read-only and scopes graph edge counts to the selected tenant. PR #83's integration checks exposed and fixed lower-trust supersede authorization (DBG-028), URL user-info password leakage, malformed temporal input and writer-revocation rollback/preservation defects (DBG-029). Revocation restores predecessors, preserves only actively corroborated facts and their derived dependents, and records deterministic restore/preserve IDs (D-071). Latest exact-head run #1183 on `0f00246` passed the UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs. Security audit run #47 passed. Retrieval benchmark skipped; local tests NOT RUN.
-- PR #82's expanded A/B report branch had one fixture newline regression on run #1154 (357 passed, 1 failed on the reported Ubuntu and Windows jobs). The fixture was corrected in commit `70e698c`; exact-head run #1155 passed the UI build, all eight Ubuntu/Windows Python 3.11–3.14 jobs and the retrieval benchmark. PR #82 remains open and unmerged.
+- Blocked on G1 by the build plan. No 10k/100k/1M scale measurements, embedder migration, event-log versioning or R5 implementation is started.
+- Do not begin graph-specific scale work until G1 decides graph ON/OFF.
 
-## Retrieval and evidence gates
+## Batch 4 — security hardening / G2 preparation
 
-- Batch 1 paired synthetic benchmark passed on PR #79 head `f1a9e8d` (run #1129; five seeds, 1,200 distractors). No-hint graph: unanswerable correctness 1.000, single-fact recall 0.997 vs baseline 0.820, forbidden-value leaks 0.000; hint regime: unanswerable and single-fact 1.000, leaks 0.000. No-hint pooled strict pass 0.773 → 0.992; graph p50 53.75 → 37.95 ms. Hint pooled strict pass 1.000; graph p50 37.50 → 22.38 ms. Artifact ID `18180764106`, SHA-256 `48b8569ffa441b548549eec39eede734f8b690185d3579e0d9ebf82c74c02137`. Synthetic evidence only under D-007; Batch 1 criteria pass, real-history G1 remains open.
-- G1 real-history evaluation is blocked until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw histories must not be uploaded or committed.
-- Existing scripts provide case validation/evaluation, paired flat/graph benchmarking and a lexical keyword baseline. BM25, vector-only and whole-log comparisons are not integrated into the real-history workflow. A new R2.5 paired agent A/B metrics/report tool and protocol are implemented; it analyzes operator-run paired outcomes but does not execute an agent or judge task success. No real-data evaluation or live agent A/B run has been performed.
-- PR #82 fixes a malformed newline in keyword baseline report output and adds a CLI JSON-parse regression test. This does not complete Batch 2.
-- Batch 3 scale/storage follows G1. Measure 10k/100k/1M only after the G1 decision.
+- Existing controls include SHA-256 key hashes, hot-reloading key registry, loopback-only binding, per-process rate limiting, generic unhandled 500 responses, common API security headers, and metadata-only audit for connection create/test/delete.
+- Remaining R3.1: key expiry, rotation, and managed credential store are not implemented. A credential-store/lifecycle contract is required before changing the existing key-file compatibility.
+- Remaining R3.2: memory read/write/delete audit coverage and complete log/secret leakage tests are not done. Connection-admin audit is not a substitute.
+- R3.3: selected session/connection isolation tests exist, but the complete route × cross-tenant × cross-project × ID-guessing × wrong-scope matrix is not yet demonstrated in CI.
+- R3.4: builder-prepared draft at `docs/acceptance/threat_model.md`; checklist records source-inspected controls and gaps. This is not an independent review and does not close R3.4.
+- Current work branch: `batch4/security-threat-model`. No runtime code changed in this task; local tests NOT RUN. Exact branch CI must verify documentation/hygiene before this draft is accepted.
 
-## Security and deployment
-- API-key scopes, tenant/project scoping, parameterized SQL, core redaction/quarantine and loopback-only binding remain invariants.
-- Independent security/privacy review, complete route × tenant/project/ID-guessing matrix, key lifecycle remainder and G2 remain open.
-- No remote binding or public backend deployment before independent review and owner approval.
+## MCP and deployment
+
+- MCP remains optional STDIO over AgmClient with five tools. Independent real-host acceptance is NOT VERIFIED.
+- D-070 remains binding: dashboard MCP page is read-only; it must not start processes, store credentials, proxy MCP or claim host acceptance.
+- D-073 exists on open PR #87: STDIO default; optional Streamable HTTP design is separately gated; OAuth 2.1 preferred; no static bearer fallback approved. No HTTP listener or token lifecycle is implemented.
+- G2 remains CLOSED. No non-loopback bind, public backend, remote MCP transport or production deployment.
 
 ## Next
 
-1. Obtain owner review and explicit merge authorization for PR #83; exact-head run #1183 and security audit #47 pass. Independent MCP host acceptance remains unverified.
-2. Obtain owner review and explicit merge authorization for PR #82; exact-head run #1155 and its retrieval benchmark pass.
-3. Complete independent MCP host acceptance with a named host and sanitized evidence; keep AGM loopback-only.
-4. Wait for owner-frozen 20–40 de-identified, consented cases, then execute Batch 2 and decide G1. Continue Batch 3/4 only after G1; keep G2 closed until independent review passes.
+1. Complete and review the threat-model draft, then implement R3.3 route isolation tests and R3.2 safe-error/log tests.
+2. Approve the local credential-store, expiry, rotation and migration design before R3.1 implementation.
+3. Owner freezes 20–40 private real-history cases; then finish E1 comparators, run Batch 2 and decide G1.
+4. Only after G1, start Batch 3 measurements. Keep G2 closed until independent R3.5 sign-off.
