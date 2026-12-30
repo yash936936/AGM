@@ -34,7 +34,7 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Dashboard design
 - Applied the uploaded NVIDIA design reference to `DESIGN.md`, exported tokens and a dedicated `nvidia-theme.css` loaded by the React entry point. The existing page/navigation/API workflows and product copy are preserved. NVIDIA-EMEA is proprietary; Inter/Arial/system sans-serif are the documented fallback.
-- Responsive visual verification and browser tests are pending exact-head CI.
+- Exact-head run #1222 passed UI type-check/build and component tests; 3/4 Playwright tests passed. The 768px test found 8px horizontal overflow. DBG-032 records the evidence and a tablet-wrap fix was committed; exact-head rerun pending.
 
 ## MCP integration (D-069, D-070, D-073)
 - D-073 approves STDIO as the default, Streamable HTTP as the only planned optional remote transport, and OAuth 2.1 as the preferred remote authentication design. Static bearer fallback is not approved.
