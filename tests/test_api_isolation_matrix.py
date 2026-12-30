@@ -150,4 +150,11 @@ def test_guessed_resource_ids_do_not_cross_project_or_tenant(api: TestClient, id
     # Cross-project handoff isolation is intentionally not asserted here:
     # the packets table currently has no project column. It needs a reviewed
     # additive migration and a fail-closed policy for legacy packets first.
-    assert api.get("/v1/admin/audit", headers=foreign).json() == []
+    foreign_audit = api.get("/v1/admin/audit", headers=foreign)
+    assert foreign_audit.status_code == 200, foreign_audit.text
+    foreign_rows = foreign_audit.json()
+    # The foreign caller sees its own collection-read/failed-delete audit rows,
+    # but never the owner's generated memory, session, connection or packet IDs.
+    assert all(row["target_id"] == "collection" for row in foreign_rows)
+    assert not any(row["action"] in {"memory.written", "memory.superseded", "handoff.saved"}
+                   for row in foreign_rows)
