@@ -335,7 +335,6 @@ def evaluate(
     if zero_tolerance_failures:
         threshold_failures.append("zero_tolerance_scenario_leak")
     return {
-        "benchmark_file": path.name,
         "cases": total,
         "case_passes": sum(bool(r["pass"]) for r in results),
         "case_pass_rate": case_pass_rate,
