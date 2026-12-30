@@ -31,6 +31,13 @@ Last updated 2026-12-30. Entry point: context.md.
 - Independent security/privacy review, complete route × tenant/project/ID-guessing matrix, remaining key lifecycle work and G2 remain open.
 - No remote binding or public backend deployment before independent review and owner approval.
 
+
+## MCP-first integration
+- MCP-A transport/credential proposal drafted at `docs/acceptance/mcp_transport_design_proposal.md`. It recommends retaining the REST-backed AgmClient path, local STDIO, and a separately gated Streamable HTTP option.
+- Proposal is NOT ACCEPTED. D-070 remains binding; no runtime transport, token issuer, key-schema change, or dashboard credential manager is authorized.
+- Existing key registry has hashed credentials and scopes, but no first-class expiry/revoke/rotate/client metadata. Existing agent-key defaults include memory:delete and are not suitable unchanged for MCP credentials.
+- MCP-B onward not started. G2 remains closed; independent MCP host acceptance remains NOT VERIFIED.
+
 ## Next
 1. Obtain an independent review of PR #86 and explicit owner merge authorization.
 2. Complete independent MCP host acceptance using disposable synthetic data; keep AGM loopback-only.
