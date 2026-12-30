@@ -1,3 +1,17 @@
+## 2026-12-30 — Add metadata-only memory and handoff operation auditing
+
+**Task ledger (run docs/script.md):**
+- B4-R3.2-AUDIT: **implemented, CI pending**. D-074 extends the existing append-only audit stream with memory and handoff API actions using a strict metadata allowlist. It does not store query text, entity/attribute names, memory values/text, task state, prompt context, request bodies, endpoints or credentials.
+- B4-R3.2-ATOMIC: **implemented, CI pending**. Memory mutations and audit appends share an outer SQLite transaction; an audit append failure rolls back the operation. Read operations append before returning content.
+- B4-R3.2-TESTS: **implemented, CI pending**. Added REST coverage for audit action coverage, canary exclusion and rollback after simulated audit failure.
+- Audit retention and independent review of all exception/log paths remain open. G2 remains closed.
+
+**Changed:** docs/decisions.md (D-074), src/agm/api.py, src/agm/hub_state.py, tests/test_e2e_rest.py, docs/architecture.md, docs/acceptance/threat_model.md, docs/BUILD-PLAN.md, docs/STATE.md, docs/debug.md.
+
+**Verification:** Local pytest NOT RUN. Exact-head GitHub Actions is required.
+
+---
+
 ## 2026-12-30 — Correct Batch 4 handoff isolation scope
 
 **Correction:** The earlier Batch 4 entry overstated the handoff fix. Only memory delete and supersede were fixed to include project in their ID lookup. Handoff resume/readback remain tenant-scoped because the packets table and handoff_save event do not store project identity. Cross-project handoff isolation is blocked on a numbered schema/migration decision and a fail-closed policy for legacy packets. The unshipped handoff query changes were reverted; tenant-isolation tests remain.
