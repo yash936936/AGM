@@ -1649,7 +1649,7 @@ class MemoryStore:
         if not target_model.strip():
             raise ValueError("target_model must be non-empty")
         packet = self.conn.execute(
-            "SELECT * FROM packets WHERE id = ? AND tenant = ? AND project = ?", (packet_id, ctx.tenant_id, ctx.project)
+            "SELECT * FROM packets WHERE id = ? AND tenant = ?", (packet_id, ctx.tenant_id)
         ).fetchone()
         if packet is None:
             raise KeyError(packet_id)
@@ -1717,7 +1717,7 @@ class MemoryStore:
 
     def handoff_readback(self, ctx: Ctx, packet_id: str, readback: Readback) -> ReadbackReport:
         packet = self.conn.execute(
-            "SELECT * FROM packets WHERE id = ? AND tenant = ? AND project = ?", (packet_id, ctx.tenant_id, ctx.project)
+            "SELECT * FROM packets WHERE id = ? AND tenant = ?", (packet_id, ctx.tenant_id)
         ).fetchone()
         if packet is None:
             raise KeyError(packet_id)
