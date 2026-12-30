@@ -155,7 +155,7 @@ def test_legacy_handoff_event_without_project_fails_closed_after_rebuild(store, 
         ))
 
 
-def test_existing_packet_schema_gets_nullable_project_column_and_fails_closed(tmp_path):
+def test_existing_packet_schema_gets_nullable_project_column_and_fails_closed(tmp_path, ctx):
     db_path = tmp_path / "legacy-packets.db"
     with sqlite3.connect(db_path) as conn:
         conn.execute(
