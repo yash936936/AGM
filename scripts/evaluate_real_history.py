@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import Any
 
 from agm import Ctx, MemoryStore, WriteItem
+from eval.comparative_baselines import evaluate_comparative_baselines
 
 ALLOWED_TIERS = {"human_verified", "tool_verified", "trusted_agent", "untrusted"}
 VALID_SCENARIOS = {
@@ -302,6 +303,7 @@ def evaluate(
         if not math.isfinite(value) or not 0.0 <= value <= 1.0:
             raise ValueError(f"{name} must be between 0 and 1")
     cases = load_cases(path)
+    comparative_baselines = evaluate_comparative_baselines(cases)
     results: list[dict[str, Any]] = []
     with tempfile.TemporaryDirectory(prefix="agm-m1-eval-") as tmp:
         for index, case in enumerate(cases):
@@ -346,6 +348,9 @@ def evaluate(
         "abstention_cases": len(abstain_checked),
         "abstention_accuracy": abstention_accuracy,
         "scenario_coverage": scenario_counts,
+        # These fixture-level comparators replay the same labelled lifecycle
+        # operations; they are aggregate diagnostics, not production retrievers.
+        "comparative_baselines": comparative_baselines,
         "thresholds": {
             "min_case_pass_rate": min_case_pass_rate,
             "min_expected_recall": min_expected_recall,
