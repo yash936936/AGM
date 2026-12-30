@@ -8,6 +8,7 @@ from __future__ import annotations
 import logging
 import math
 import time
+import uuid
 from contextlib import asynccontextmanager
 from pathlib import Path
 from dataclasses import asdict
@@ -22,7 +23,7 @@ from .active_memory_turn import begin_active_memory_turn, review_active_memory_p
 from .config import KeyIdentity, KeyRegistry, ReloadingKeyRegistry, database_path, ensure_loopback_host, load_key_registry
 from .models import Ctx, Readback, RetrieveResult, TaskState, WriteItem, WriteResult
 from .store import MemoryStore
-from .hub_state import (close_session, create_connection, create_session, delete_connection, list_admin_audit, list_connections, list_sessions, test_connection)
+from .hub_state import (append_memory_audit, close_session, create_connection, create_session, delete_connection, ensure_hub_schema, list_admin_audit, list_connections, list_sessions, test_connection)
 
 _LOG = logging.getLogger(__name__)
 
@@ -140,6 +141,7 @@ def create_app(
     async def lifespan(app: FastAPI):
         if app.state.store is None:
             app.state.store = store_factory() if store_factory is not None else MemoryStore(db_target)
+        ensure_hub_schema(app.state.store.conn)
         try:
             yield
         finally:
@@ -252,6 +254,48 @@ def create_app(
             raise HTTPException(status_code=503, detail="Memory store is not initialized.")
         return current
 
+    def record_memory_read(
+        store_obj: MemoryStore, identity: KeyIdentity, *, action: str,
+        target_id: str = "collection", metadata: dict[str, object] | None = None,
+    ) -> None:
+        append_memory_audit(
+            store_obj.conn, identity.ctx, action=action, target_id=target_id, metadata=metadata,
+        )
+        store_obj.conn.commit()
+
+    def run_audited_mutation(
+        store_obj: MemoryStore, identity: KeyIdentity, *, action: str,
+        operation: Callable[[], Any], target_id: Callable[[Any], str],
+        metadata: Callable[[Any], dict[str, object]] | None = None,
+    ) -> Any:
+        conn = store_obj.conn
+        nested = conn.in_transaction
+        savepoint = "agm_api_audit_" + uuid.uuid4().hex
+        if nested:
+            conn.execute(f"SAVEPOINT {savepoint}")
+        else:
+            conn.execute("BEGIN IMMEDIATE")
+        try:
+            result = operation()
+            append_memory_audit(
+                conn, identity.ctx, action=action, target_id=target_id(result),
+                metadata=metadata(result) if metadata is not None else None,
+            )
+            if nested:
+                conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            else:
+                conn.commit()
+            return result
+        except BaseException:
+            if nested:
+                try:
+                    conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                finally:
+                    conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            else:
+                conn.rollback()
+            raise
+
     def api_error(exc: Exception) -> HTTPException:
         if isinstance(exc, KeyError):
             return HTTPException(status_code=404, detail="Memory item not found or not active.")
@@ -275,7 +319,13 @@ def create_app(
         identity: KeyIdentity = Depends(require_scope("memory:write")),
     ) -> WriteResult:
         try:
-            return request_store(request).write(identity.ctx, item)
+            store_obj = request_store(request)
+            return run_audited_mutation(
+                store_obj, identity, action="memory.written",
+                operation=lambda: store_obj.write(identity.ctx, item),
+                target_id=lambda result: result.item_id or "collection",
+                metadata=lambda result: {"status": result.status},
+            )
         except (ValueError, KeyError, NotImplementedError, PermissionError) as exc:
             raise api_error(exc) from exc
 
@@ -286,11 +336,17 @@ def create_app(
         identity: KeyIdentity = Depends(require_scope("memory:read")),
     ) -> RetrieveResult:
         try:
-            return request_store(request).retrieve(
+            store_obj = request_store(request)
+            result = store_obj.retrieve(
                 identity.ctx, payload.query, entity=payload.entity, as_of=payload.as_of,
                 k=payload.k, expand=payload.expand, include_superseded=payload.include_superseded,
                 high_stakes=payload.high_stakes, include_contested=payload.include_contested,
             )
+            record_memory_read(
+                store_obj, identity, action="memory.retrieved",
+                metadata={"result_count": len(result.items), "abstained": result.abstain},
+            )
+            return result
         except (ValueError, KeyError, NotImplementedError) as exc:
             raise api_error(exc) from exc
 
@@ -302,7 +358,13 @@ def create_app(
         identity: KeyIdentity = Depends(require_scope("memory:write")),
     ) -> WriteResult:
         try:
-            return request_store(request).supersede(identity.ctx, item_id, payload.item, payload.reason)
+            store_obj = request_store(request)
+            return run_audited_mutation(
+                store_obj, identity, action="memory.superseded",
+                operation=lambda: store_obj.supersede(identity.ctx, item_id, payload.item, payload.reason),
+                target_id=lambda result: result.item_id or "collection",
+                metadata=lambda result: {"status": result.status},
+            )
         except (ValueError, KeyError, NotImplementedError, PermissionError) as exc:
             raise api_error(exc) from exc
 
@@ -326,6 +388,10 @@ def create_app(
                 ).fetchone()
                 if row is not None and row["status"] != "quarantined":
                     visible.append(item.model_dump(mode="json"))
+            record_memory_read(
+                store_obj, identity, action="memory.history_read",
+                metadata={"result_count": len(visible)},
+            )
             return visible
         except (ValueError, KeyError, NotImplementedError) as exc:
             raise api_error(exc) from exc
@@ -337,7 +403,13 @@ def create_app(
         identity: KeyIdentity = Depends(require_scope("memory:delete")),
     ) -> dict[str, Any]:
         try:
-            result = request_store(request).delete(identity.ctx, item_id)
+            store_obj = request_store(request)
+            result = run_audited_mutation(
+                store_obj, identity, action="memory.deleted",
+                operation=lambda: store_obj.delete(identity.ctx, item_id),
+                target_id=lambda value: item_id if value.deleted else "collection",
+                metadata=lambda value: {"status": "deleted" if value.deleted else "not_deleted"},
+            )
         except (ValueError, KeyError, NotImplementedError) as exc:
             raise api_error(exc) from exc
         if not result.deleted:
@@ -352,8 +424,9 @@ def create_app(
     ) -> dict[str, Any]:
         """Read-only: bounded, conflict-aware context pack to place before the model call (untrusted data)."""
         try:
+            store_obj = request_store(request)
             turn = begin_active_memory_turn(
-                request_store(request), identity.ctx, payload.query,
+                store_obj, identity.ctx, payload.query,
                 profile_queries=payload.profile_queries, goal_queries=payload.goal_queries,
                 entity=payload.entity, as_of=payload.as_of, k=payload.k,
                 token_budget=payload.token_budget, expand=payload.expand, high_stakes=payload.high_stakes,
@@ -362,6 +435,10 @@ def create_app(
         except (ValueError, KeyError, NotImplementedError) as exc:
             raise api_error(exc) from exc
         context = turn.context
+        record_memory_read(
+            store_obj, identity, action="memory.context_read",
+            metadata={"result_count": len(context.items)},
+        )
         return {
             "prompt_context": context.prompt_context,
             "estimated_tokens": context.estimated_tokens,
@@ -398,7 +475,12 @@ def create_app(
         identity: KeyIdentity = Depends(require_scope("memory:write")),
     ) -> dict[str, Any]:
         try:
-            value = request_store(request).handoff_save(identity.ctx, payload.session_id, payload.task_state)
+            store_obj = request_store(request)
+            value = run_audited_mutation(
+                store_obj, identity, action="handoff.saved",
+                operation=lambda: store_obj.handoff_save(identity.ctx, payload.session_id, payload.task_state),
+                target_id=lambda result: result.id,
+            )
             return value.model_dump(mode="json")
         except (ValueError, KeyError, NotImplementedError) as exc:
             raise api_error(exc) from exc
@@ -411,7 +493,9 @@ def create_app(
         identity: KeyIdentity = Depends(require_scope("memory:read")),
     ) -> dict[str, Any]:
         try:
-            value = request_store(request).handoff_resume(identity.ctx, packet_id, payload.target_model, payload.token_budget)
+            store_obj = request_store(request)
+            value = store_obj.handoff_resume(identity.ctx, packet_id, payload.target_model, payload.token_budget)
+            record_memory_read(store_obj, identity, action="handoff.resumed", target_id=packet_id)
             return value.model_dump(mode="json")
         except (ValueError, KeyError, NotImplementedError) as exc:
             raise api_error(exc) from exc
@@ -424,7 +508,12 @@ def create_app(
         identity: KeyIdentity = Depends(require_scope("memory:write")),
     ) -> dict[str, Any]:
         try:
-            value = request_store(request).handoff_readback(identity.ctx, packet_id, payload.readback)
+            store_obj = request_store(request)
+            value = store_obj.handoff_readback(identity.ctx, packet_id, payload.readback)
+            record_memory_read(
+                store_obj, identity, action="handoff.readback", target_id=packet_id,
+                metadata={"passed": value.passed},
+            )
             return value.model_dump(mode="json")
         except (ValueError, KeyError, NotImplementedError) as exc:
             raise api_error(exc) from exc
@@ -447,7 +536,13 @@ def create_app(
         identity: KeyIdentity = Depends(require_scope("admin")),
     ) -> dict[str, Any]:
         try:
-            value = request_store(request).revoke_writer(identity.ctx, payload.writer_id, payload.since)
+            store_obj = request_store(request)
+            value = run_audited_mutation(
+                store_obj, identity, action="memory.writer_revoked",
+                operation=lambda: store_obj.revoke_writer(identity.ctx, payload.writer_id, payload.since),
+                target_id=lambda result: "writer",
+                metadata=lambda result: {"removed_count": result.removed},
+            )
             return value.model_dump(mode="json")
         except (ValueError, KeyError, NotImplementedError) as exc:
             raise api_error(exc) from exc
