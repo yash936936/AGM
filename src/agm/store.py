@@ -1717,7 +1717,7 @@ class MemoryStore:
 
     def handoff_readback(self, ctx: Ctx, packet_id: str, readback: Readback) -> ReadbackReport:
         packet = self.conn.execute(
-            "SELECT * FROM packets WHERE id = ? AND tenant = ?", (packet_id, ctx.tenant_id)
+            "SELECT * FROM packets WHERE id = ? AND tenant = ? AND project = ?", (packet_id, ctx.tenant_id, ctx.project)
         ).fetchone()
         if packet is None:
             raise KeyError(packet_id)
