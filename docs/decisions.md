@@ -1,3 +1,16 @@
+## D-074 — Audit memory and handoff API operations with metadata only — 2026-12-30
+
+**Decision:** Extend the existing append-only, tenant/project-scoped `agm_admin_audit` stream with successful memory and handoff API operations. Record only a fixed action name, server-generated memory/packet ID (or the literal `collection` for collection reads), actor writer ID, tenant/project, timestamp, and a strict allowlist of non-content metadata: operation status, result count, abstention flag, removed count, and readback pass flag. Do not record queries, entity/attribute names, memory text or values, task state, readback content, prompt context, request bodies, endpoint URLs, credentials, or exception payloads. Keep the existing admin-scoped `GET /v1/admin/audit` route and response contract.
+
+For memory mutations, wrap the core operation and audit append in one outer SQLite transaction; the core store's existing mutation savepoints must remain nested within it. If the audit append fails, roll back the mutation and return the existing generic server error. For read operations, append the audit row before returning data; an audit append failure must fail the request rather than silently return unaudited data. The audit table remains append-only and tenant/project scoped.
+
+**Why:** Connection administration already has a metadata-only audit stream (D-067/D-068), but memory and handoff access was not represented there. A narrow allowlist makes access traceable without copying sensitive memory content into a second store.
+
+**Limits:** This is API-operation audit, not a complete OS/process audit or an independent security review. The existing table has no retention policy; retention and storage-growth controls remain open operator requirements. This does not add a route, change response schemas, or authorize remote exposure. G2 remains closed and the service remains loopback-only.
+
+**Affects:** `src/agm/api.py`, `src/agm/hub_state.py`, REST audit tests, architecture/security documentation. No new dependency.
+
+---
 ## D-072 — Keep an expanded deterministic synthetic regression corpus separate from G1 — 2026-12-30
 
 **Decision:** Add a deterministic, generated 64-case JSONL regression corpus with eight cases each for cross-session recall, relevance, abstention, correction/stale suppression, deletion, writer revocation, expiry/pinned retention, and tenant/project isolation. Keep the generator and frozen output in the repository. Run it through the existing paired flat/graph runner and fixture-only keyword, BM25, hash-vector and whole-log comparators. Reports remain aggregate-only by default.
