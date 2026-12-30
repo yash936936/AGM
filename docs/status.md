@@ -6,7 +6,7 @@
 - Runtime and UI implementation: **not started / not authorized**. D-070 remains binding; G2 remains closed.
 - PR #86: remains open and unmerged. No merge was attempted. CI for the new documentation commits must be checked at the exact latest head.
 
-**Files changed:** `docs/acceptance/mcp_transport_design_proposal.md`, `docs/BUILD-PLAN.md`, `docs/STATE.md`, `docs/status.md`.
+**Files changed:** `docs/acceptance/mcp_transport_design_proposal.md`, `docs/BUILD-PLAN.md`, `docs/STATE.md`, `docs/status.md`, `docs/components/mcp.md`, `docs/architecture.md`.
 
 **Verification:** documentation and current source contracts reviewed through GitHub. Local pytest NOT RUN. Exact-head CI for the new documentation commits is pending/not yet verified.
 
