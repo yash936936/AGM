@@ -57,6 +57,13 @@ def test_evaluator_reports_success_for_recalled_value(tmp_path):
     assert report["all_cases_pass"] is True
     assert report["expected_value_recall"] == 1.0
     assert report["release_gate_pass"] is True
+    baselines = report["comparative_baselines"]
+    assert set(baselines) == {"bm25", "vector_only", "whole_log_in_context"}
+    assert all(row["cases"] == 1 for row in baselines.values())
+    rendered = json.dumps(report)
+    assert "service-a" not in rendered
+    assert "team-blue" not in rendered
+    assert "benchmark.jsonl" not in rendered
     assert report["release_blocking_violations"] == 0
 
 
@@ -196,6 +203,10 @@ def test_evaluator_executes_hard_delete_then_rebuilds_views(tmp_path):
     assert report["forbidden_value_leaks"] == 0
     assert report["zero_tolerance_failures"] == 0
     assert report["release_gate_pass"] is True
+    assert all(
+        row["forbidden_value_leaks"] == 0
+        for row in report["comparative_baselines"].values()
+    )
 
 
 def test_evaluator_executes_writer_revocation_then_rebuilds_views(tmp_path):
