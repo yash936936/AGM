@@ -28,9 +28,9 @@ Last updated 2026-12-30. Entry point: context.md.
 - Existing controls include SHA-256 key hashes, hot-reloading key registry, loopback-only binding, per-process rate limiting, generic unhandled 500 responses, common API security headers, and metadata-only audit for connection create/test/delete.
 - Remaining R3.1: key expiry, rotation, and managed credential store are not implemented. A credential-store/lifecycle contract is required before changing the existing key-file compatibility.
 - Remaining R3.2: memory read/write/delete audit coverage and complete log/secret leakage tests are not done. Connection-admin audit is not a substitute.
-- R3.3: selected session/connection isolation tests exist, but the complete route × cross-tenant × cross-project × ID-guessing × wrong-scope matrix is not yet demonstrated in CI.
+- R3.3: new tests now exercise insufficient-scope denial on every authenticated route and cross-tenant/project guessed IDs for memory, handoff, session and connection resources. Exact-head CI is pending. Full cross-dimension coverage for every route remains incomplete.
 - R3.4: builder-prepared draft at `docs/acceptance/threat_model.md`; checklist records source-inspected controls and gaps. This is not an independent review and does not close R3.4.
-- Current work branch: `batch4/security-threat-model`. No runtime code changed in this task; local tests NOT RUN. Exact branch CI must verify documentation/hygiene before this draft is accepted.
+- Current work branch: `batch4/security-threat-model`. Runtime code and public contracts are unchanged; a new security regression test file was added. Local pytest NOT RUN. Exact-head CI must verify the new tests before R3.3 coverage is accepted.
 
 ## MCP and deployment
 
