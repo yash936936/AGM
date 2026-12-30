@@ -1,3 +1,15 @@
+## DBG-034 — Fix tablet footer negative-margin overflow — 2026-12-30
+
+**Evidence:** GitHub Actions run #1226 on head `2e371c4bb321e12872448057aa1d82f6583d0348`. Diagnostic output identified the only overflowing element as `.footer`: left 199px, right 784px, width 585px at a 768px viewport.
+
+**Root cause:** The footer retained a 32px negative horizontal margin while the tablet content padding was 16px. The footer therefore extended 16px beyond the viewport on the right (and 16px left of its content container).
+
+**Fix:** In the 761–900px tablet range, set the footer's negative side margins to match the 16px content gutter. The 760px-and-below mobile margins already match their 14px/12px content gutters.
+
+**Verification:** Exact-head Chromium rerun pending. Do not mark responsive acceptance passed until it succeeds.
+
+---
+
 ## DBG-033 — Tablet overflow persists after first responsive fix — 2026-12-30
 
 **Evidence:** GitHub Actions run #1224 on head `e6076c09dc81e228e554c249dc74e95df1f8b77f`. The same 768px viewport test still failed; document scroll width increased to 784px against a 768px viewport. Three other Playwright tests passed. The attempted tablet padding/wrapping fix in `33e7bc0` did not resolve the overflow.
