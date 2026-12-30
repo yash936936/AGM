@@ -3,7 +3,7 @@
 **Task ledger (run docs/script.md):**
 - B2-R2.3: **implemented on branch batch2/real-baseline-integration**. The real-history aggregate report now includes BM25, HashEmbedder vector-only and whole-log-in-context metrics from the same labelled cases and lifecycle operations.
 - B2-R2.4: **partially implemented**. The standalone keyword baseline remains a separate command; the runbook now explains how to compare its report with AGM and the three integrated comparators.
-- B2-R2.5: **analyzer only**. The paired A/B report tool summarizes already-run with/without-AGM outcomes; it does not launch agents. No agent A/B runs have been performed.
+- B2-R2.5: **operator-run capture template and analyzer**. `examples/agent_ab_runs.template.jsonl` documents the aggregate-safe input schema; the paired A/B report tool validates complete pairs and summarizes already-run with/without-AGM outcomes. It does not launch agents. No agent A/B runs have been performed.
 - B2-G1: **blocked**. No private real-history cases supplied, frozen or evaluated. Synthetic fixture results do not close G1.
 - Exact-head CI for this integration is pending. Local pytest NOT RUN.
 
