@@ -25,7 +25,7 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Batch 4 — security hardening / G2 preparation
 
-- Existing controls include SHA-256 key hashes, hot-reloading key registry, loopback-only binding, per-process rate limiting, generic unhandled 500 responses, common API security headers, and metadata-only audit for connection create/test/delete.
+- Existing controls include SHA-256 key hashes, hot-reloading key registry, loopback-only binding, per-process rate limiting, generic unhandled 500 responses, common API security headers, and append-only metadata-only audit for connection administration plus memory/handoff API operations (D-074).
 - Remaining R3.1: key expiry, rotation, and managed credential store are not implemented. A credential-store/lifecycle contract is required before changing the existing key-file compatibility.
 - R3.2: D-074 adds metadata-only audit rows for memory write/retrieve/history/supersede/delete, active context, writer revocation and handoff save/resume/readback. Memory mutations and audit appends share one transaction. New API tests cover content exclusion and rollback when audit append fails; exact-head CI pending. Audit retention and independent review of all exception/log paths remain open.
 - R3.3: new tests exercise insufficient-scope denial on every authenticated route, cross-tenant/project guessed IDs for memory/session/connection resources, and cross-tenant handoff IDs. Memory delete/supersede now include project predicates. Handoff packets lack project identity in both schema and source events; cross-project isolation requires a numbered migration decision and legacy-packet policy. Exact-head CI is pending.
@@ -41,7 +41,7 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Next
 
-1. Complete and review the threat-model draft, then implement R3.3 route isolation tests and R3.2 safe-error/log tests.
-2. Approve the local credential-store, expiry, rotation and migration design before R3.1 implementation.
+1. Finish R3.3 by deciding and implementing fail-closed project identity for new handoff packets and legacy packets; keep exact-head CI green for D-074.
+2. Approve the local credential-store, expiry, rotation and migration design before R3.1 implementation; define audit retention and review exception/log paths.
 3. Owner freezes 20–40 private real-history cases; then finish E1 comparators, run Batch 2 and decide G1.
 4. Only after G1, start Batch 3 measurements. Keep G2 closed until independent R3.5 sign-off.
