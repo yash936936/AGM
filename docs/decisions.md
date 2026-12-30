@@ -1,3 +1,17 @@
+## D-075 — Enforce project isolation for handoff packets with a fail-closed migration — 2026-12-30
+
+**Decision:** Add a nullable `project` column to `packets` and an index on `(tenant, project, id)`. The migration must be additive and idempotent for existing SQLite files. New `handoff_save` source events record the caller's project, and replay materializes it into the packet row. Both handoff resume and readback must filter by packet ID, tenant and project in the core store.
+
+Legacy packet rows and historical `handoff_save` events without a project remain `NULL`. Do not infer or backfill their project from the current key, the default project, or other mutable configuration. Such packets remain stored but are inaccessible through resume/readback; callers must recreate the handoff in their current project if they still need it. This is the fail-closed policy.
+
+**Why:** The old packet schema and source event stored tenant but not project, so a caller in another project of the same tenant could resume or read back a guessed packet ID. The project predicate cannot be added safely without a schema migration. A nullable field preserves legacy data without assigning it an unverified owner.
+
+**Limits:** This changes availability of legacy handoff packets: they are preserved on disk but no project can access them after migration. No REST route, request/response schema, or MCP tool schema changes. Event replay must preserve project identity for new packets and keep old packets inaccessible. No credential, transport or remote-binding behavior changes. G2 remains closed.
+
+**Affects:** `src/agm/db.py`, `src/agm/store.py`, handoff and REST isolation tests, architecture/security documentation. No new dependency.
+
+---
+
 ## D-074 — Audit memory and handoff API operations with metadata only — 2026-12-30
 
 **Decision:** Extend the existing append-only, tenant/project-scoped `agm_admin_audit` stream with authorized memory and handoff API operations that reach their handler, including explicit no-op or missing-target outcomes. Record only a fixed action name, server-generated memory/packet ID (or the literal `collection` for collection reads), actor writer ID, tenant/project, timestamp, and a strict allowlist of non-content metadata: operation status, result count, abstention flag, removed count, and readback pass flag. Do not record queries, entity/attribute names, memory text or values, task state, readback content, prompt context, request bodies, endpoint URLs, credentials, or exception payloads. Keep the existing admin-scoped `GET /v1/admin/audit` route and response contract.
