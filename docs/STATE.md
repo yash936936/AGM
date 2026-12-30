@@ -2,43 +2,41 @@
 
 Last updated 2026-12-30. Entry point: context.md.
 
-## Baseline
-- Default branch `main`: `d632bef4c7ce3d50c8903cbc9c109b36258863e2`.
-- PR #86 targets main from `integration/comparative-baselines-main`; open, mergeable and unmerged.
-- Exact code-head run #1206 on `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a` passed UI build, frontend component/browser tests, repository hygiene, all eight Ubuntu/Windows Python 3.11–3.14 jobs, REST smoke and package inspection. Retrieval benchmark workflow skipped.
-- No independent PR review exists. The `@codex review` request failed because review usage limits were reached. Explicit owner authorization is still required before merge.
+## Baseline and merged work
+- Default branch: `main` at `3977ab2c305f9b042425ec32f754989ea923370a`.
+- PR #86 comparative fixture baselines and D-072 synthetic 64-case suite are merged. Exact-head run #1206 passed UI, browser/component tests, hygiene, Ubuntu/Windows Python 3.11–3.14, REST smoke and package checks; paired synthetic flat/graph benchmark passed. These are synthetic diagnostics only.
+- PR #87 NVIDIA dashboard design and D-073 MCP transport decision are merged. STDIO remains default; Streamable HTTP remains separately gated; no OAuth issuer, token lifecycle, HTTP listener or dashboard credential manager is implemented.
+- PR #82 and PR #83 were merged earlier. Main remains loopback-only. No production remote backend is deployed.
+- Current Batch 4 work is on `batch4/security-hardening-current`; PR #89 is pending exact-head CI. PR #88 was left on its obsolete pre-#86/#87 base and is superseded by #89; no PR was merged by this task.
 - Local pytest and host development commands are NOT RUN under `docs/script.md`.
 
-## Comparative retrieval baselines
-- PR #86 integrates fixture-only in-memory BM25, AGM HashEmbedder cosine (`hash-256-v1`) and whole-log-in-context upper bound into the paired runner.
-- These are not production SQLite FTS, semantic sentence embeddings or production retrieval. Lifecycle labels are replayed independently from fixture data.
+## Batch 2 — real-data evidence / G1
+- PR #82's paired agent A/B metrics analyzer is merged. It consumes operator-run outcomes; it does not execute agents or judge task success.
+- PR #86 adds fixture-level BM25, HashEmbedder-vector and whole-log comparators plus D-072's deterministic synthetic corpus. These do not constitute real-history evidence.
+- The real-history workflow still does not integrate every required comparator. No real-data run or live agent A/B run has been performed.
+- Blocked until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw histories must not be uploaded or committed. No G1 decision may be inferred from synthetic results.
 
-## Synthetic regression corpus
-- D-072 defines a deterministic 64-case corpus, eight cases each for cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention and tenant/project isolation.
-- Generator: `scripts/build_synthetic_eval_cases.py`; frozen fixture: `examples/benchmark_acceptance.synthetic.v2.jsonl`.
-- Exact-head CI run #1206 passed. On Ubuntu/Python 3.14, flat and graph each passed 64/64 cases with 1.000 expected-value recall, 1.000 abstention accuracy and zero forbidden-value leaks. Flat retrieval p95 was 1.2268 ms; graph p95 was 2.1120 ms. Synthetic diagnostic only.
-- Keyword, BM25, HashEmbedder vector-only and whole-log fixture baselines each passed 48/64, with 1.000 recall, 0.75 abstention accuracy and zero forbidden-value leaks. The report is aggregate-only.
-- Aggregate report artifact ID `18193228413` from run #1206; expires 2027-01-12.
-- DBG-031 fixed evaluator timestamp updates for multiple timestamped memories; regression coverage and exact-head CI passed.
+## Batch 3 — scale and storage
+- Blocked on G1. No 10k/100k/1M measurements, embedder migration, event-log versioning or R5 implementation has started.
+- Do not begin graph-specific scale work until the owner records G1 ON/OFF.
 
-## Retrieval and evidence gates
-- Prior paired synthetic Batch 1 result on PR #79 and D-072 remain synthetic-only evidence under D-007; they do not establish H1–H7 or close G1.
-- G1 real-history evaluation is blocked until the owner freezes 20–40 de-identified, consented cases locally under private `eval/real/`. Raw histories must not be uploaded or committed.
-- Independent MCP host acceptance remains NOT VERIFIED. Use a named host, disposable synthetic data and sanitized evidence.
+## Batch 4 — security hardening / G2 preparation
+- R3.1: key expiry, rotation and managed credential store remain unimplemented pending a numbered local credential lifecycle/migration decision. D-073 does not approve static bearer fallback for remote MCP.
+- R3.2: D-074 adds metadata-only audit for memory write/retrieve/history/supersede/delete, active context, writer revocation and handoff save/resume/readback. Actions, generated target IDs, status values and metadata keys are allowlisted. Queries, entity/attribute names, values, memory text, task state, prompt context, request bodies, endpoints and credentials are excluded.
+- Memory mutations and their audit append share one SQLite transaction. Read operations append before returning data. Tests cover content-canary exclusion, allowlist rejection and rollback when audit append fails. Exact-head CI pending; audit retention and independent exception/log review remain open.
+- R3.3: insufficient-scope tests cover every authenticated REST route. Cross-tenant/project guessed-ID tests cover memory, session and connection resources; handoff has cross-tenant coverage. Memory delete and supersede now enforce project scope. Cross-project handoff remains blocked because packets/events lack project identity; requires an additive migration and fail-closed legacy-packet policy.
+- R3.4: builder-prepared threat model at `docs/acceptance/threat_model.md`; checklist includes source-inspected evidence but remains NOT PERFORMED. This is not independent review.
+- R3.5/G2: no independent reviewer sign-off. G2 remains CLOSED; no non-loopback bind or remote MCP listener.
 
-## Security and deployment
-- API-key scopes, tenant/project scoping, parameterized SQL, core redaction/quarantine and loopback-only binding remain invariants.
-- Independent security/privacy review, complete route × tenant/project/ID-guessing matrix, remaining key lifecycle work and G2 remain open.
-- No remote binding or public backend deployment before independent review and owner approval.
-
-
-## MCP-first integration
-- MCP-A transport/credential proposal drafted at `docs/acceptance/mcp_transport_design_proposal.md`. It recommends retaining the REST-backed AgmClient path, local STDIO, and a separately gated Streamable HTTP option.
-- Proposal is NOT ACCEPTED. D-070 remains binding; no runtime transport, token issuer, key-schema change, or dashboard credential manager is authorized.
-- Existing key registry has hashed credentials and scopes, but no first-class expiry/revoke/rotate/client metadata. Existing agent-key defaults include memory:delete and are not suitable unchanged for MCP credentials.
-- MCP-B onward not started. G2 remains closed; independent MCP host acceptance remains NOT VERIFIED.
+## MCP and deployment
+- MCP remains optional STDIO over AgmClient with five tools. Independent real-host acceptance is NOT VERIFIED.
+- D-070 remains binding: dashboard MCP guide is read-only; it must not start processes, store credentials or proxy MCP.
+- D-073 is merged: STDIO default; optional Streamable HTTP only after separate design/security gates; OAuth 2.1 preferred; no static bearer fallback approved. G2 and explicit production approval are required before non-loopback exposure.
+- Vercel deployment is a static frontend. Do not treat it as a reachable local API or claim a fresh deployment for the Batch 4 branch.
 
 ## Next
-1. Obtain an independent review of PR #86 and explicit owner merge authorization.
-2. Complete independent MCP host acceptance using disposable synthetic data; keep AGM loopback-only.
-3. Obtain 20–40 owner-frozen real-history cases for Batch 2 and decide G1. Keep G2 closed until independent security review passes.
+1. Verify PR #89 at its exact head; fix any test or security-audit failures.
+2. Finish R3.3 with a numbered handoff schema migration and fail-closed legacy-packet behavior.
+3. Obtain approval for the local key expiry/rotation/store design; do not implement an unapproved credential format.
+4. Owner freezes 20–40 private real-history cases; finish E1 comparator integration, run Batch 2 and record G1.
+5. Obtain independent security/privacy review before G2 or any remote exposure.
