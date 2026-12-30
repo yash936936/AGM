@@ -1,3 +1,16 @@
+## 2026-12-30 — Fix cross-project ID access found by Batch 4 matrix
+
+**Task ledger (run docs/script.md):**
+- B4-R3.3-FINDING: **reproduced by source inspection and encoded in regression tests**. Memory delete/supersede and handoff resume/readback selected IDs by tenant but omitted project.
+- B4-R3.3-FIX: **implemented, CI pending**. Add project to all four MemoryStore lookup predicates. Keep the authorization check in the core store.
+- B4-R3.3-TESTS: **implemented, CI pending**. Test insufficient scope across all authenticated REST routes and cross-project/cross-tenant guessed IDs across memory, handoff, session and connection routes.
+- B4-R3.4: **in progress**. DBG-030 records the defect and fix; threat-model draft and reviewer worksheet remain unreviewed.
+- B2-REAL / B3-SCALE / B4-R3.1 / B4-R3.2 / G2: remain blocked or incomplete as recorded in docs/STATE.md.
+
+**Changed:** src/agm/store.py, tests/test_api_isolation_matrix.py, docs/debug.md, docs/BUILD-PLAN.md, docs/STATE.md. Local pytest NOT RUN. Exact-head CI is required before marking this fix passed.
+
+---
+
 ## 2026-12-30 — Add Batch 4 route authorization and isolation regressions
 
 **Task ledger (run docs/script.md):**
