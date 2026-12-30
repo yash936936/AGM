@@ -1,3 +1,5 @@
+> **D-073 policy:** This guide applies to synthetic data and synthetic conversations only. Real chats, production memory records and de-identified real-chat samples are prohibited for every evaluation run. The former synthetic-evaluation G1 gate is retired. Use `docs/acceptance/synthetic_evaluation_protocol.md`.
+
 # AGM Core Benchmark and Comparison Plan
 
 **Status:** benchmark protocol proposal, not a completed benchmark report  
@@ -112,11 +114,11 @@ Copy this table into a dated report for each benchmark run. Replace every NOT RU
 - Keep synthetic smoke results, held-out retrieval results, performance measurements, and security review findings in separate sections.
 - Record confidence intervals for quality metrics when the held-out sample is large enough; include raw counts and dataset limitations regardless.
 - Do not use these results as evidence for H1–H7 unless the relevant hypothesis, protocol, dataset, and analysis were explicitly designed for that test.
-- Held-out real-history evaluation and independent security/privacy review remain **NOT RUN / NOT ESTABLISHED** until evidence is available.
+- Held-out synthetic-evaluation evaluation and independent security/privacy review remain **NOT RUN / NOT ESTABLISHED** until evidence is available.
 
 ## Current next step
 
-The paired runner reports operation-level timing, best-effort peak process RSS, and opt-in concurrent retrieval load. The original 10-case synthetic acceptance suite remains a compact smoke fixture. D-072 adds a deterministic 64-case suite covering cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention, and tenant/project isolation. A transparent token-overlap keyword baseline is available both inside the paired report and as a standalone CLI. Keep this synthetic suite labelled as a regression fixture, not a held-out real-history benchmark.
+The paired runner reports operation-level timing, best-effort peak process RSS, and opt-in concurrent retrieval load. The original 10-case synthetic acceptance suite remains a compact smoke fixture. D-072 adds a deterministic 64-case suite covering cross-session recall, relevance, abstention, correction, deletion, revocation, expiry/pinned retention, and tenant/project isolation. A transparent token-overlap keyword baseline is available both inside the paired report and as a standalone CLI. Keep this synthetic suite labelled as a regression fixture, not a held-out synthetic-evaluation benchmark.
 
 ## Paired runner usage
 
@@ -147,7 +149,7 @@ This produces 5 independent runs per AGM mode; with 10 cases and 100 requests pe
 
 The runner is a local measurement harness, not evidence of production performance. Use synthetic cases in CI and only explicitly consented, de-identified histories for held-out evaluation. Record commit SHA, OS, Python version, CPU/RAM, dataset hash, case count, configuration and repetition count with any result.
 
-The 10-case synthetic acceptance suite is committed as `examples/benchmark_acceptance.synthetic.jsonl`. Its results remain synthetic smoke evidence. Real-history acceptance still requires an authorized held-out dataset; independent security/privacy review requires an actual reviewer and signed findings. Do not treat synthetic CI as closing either gate.
+The 10-case synthetic acceptance suite is committed as `examples/benchmark_acceptance.synthetic.jsonl`. Its results remain synthetic smoke evidence. synthetic-evaluation acceptance still requires an authorized held-out dataset; independent security/privacy review requires an actual reviewer and signed findings. Do not treat synthetic CI as closing either gate.
 
 
 
@@ -161,7 +163,7 @@ The paired runner's `comparative_baselines` section adds three fixture-level com
 
 These comparators replay declared fixture lifecycle operations independently of `MemoryStore`. They do not test production retrieval, and missing creation timestamps during writer revocation are conservatively excluded. This can over-exclude unknown-time memories and should be considered when interpreting results. The reports emit aggregate counts, rates and timing only; they omit case IDs, prompts, memory text and retrieved values.
 
-The comparison is implemented for synthetic fixture regression and future frozen real-history runs. It does not itself run a benchmark or provide a result. Real-history use remains blocked until the owner freezes 20–40 consented, de-identified cases locally. Do not use synthetic CI as G1 evidence.
+The comparison is implemented for synthetic fixture regression and future frozen synthetic-evaluation runs. It does not itself run a benchmark or provide a result. synthetic-evaluation use remains blocked until the owner freezes 20–40 consented, de-identified cases locally. Do not use synthetic CI as G1 evidence.
 
 
 ## Expanded deterministic synthetic regression suite (D-072)
@@ -180,7 +182,7 @@ python -m eval.benchmark_runner examples/benchmark_acceptance.synthetic.v2.jsonl
 
 The generator emits eight cases per family and validates output with the evaluator's existing JSONL schema. The tests compare generated output byte-for-byte with the committed fixture, check scenario balance, run flat and graph retrieval through lifecycle operations and replay, and check that reports omit case IDs and memory values. Comparator reports remain aggregate-only. Whole-log-in-context is an upper bound and is expected to expose unrelated active values in some cases.
 
-This is invented regression data only. It does not establish H1–H7, real-history retrieval quality, or G1. Keep real-history cases private and separate.
+This is invented regression data only. It does not establish H1–H7, synthetic-evaluation retrieval quality, or G1. Keep synthetic-evaluation cases private and separate.
 
 
 ## Recorded synthetic regression run — 2026-12-30
@@ -198,7 +200,7 @@ GitHub Actions run #1206 on code head `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a`
 | Retrieval p99 | 3.5273 ms | 2.8386 ms |
 | End-to-end case p95 | 25.5797 ms | 27.0425 ms |
 
-Graph minus flat: recall difference 0.000; retrieval p95 difference +0.8852 ms. On this corpus graph added latency without improving the labelled recall or abstention result. This is not a decision to disable graph retrieval; G1 still requires the prescribed real-history evaluation.
+Graph minus flat: recall difference 0.000; retrieval p95 difference +0.8852 ms. On this corpus graph added latency without improving the labelled recall or abstention result. This is not a decision to disable graph retrieval; G1 still requires the prescribed synthetic-evaluation evaluation.
 
 Each fixture comparator (keyword overlap, in-memory BM25, HashEmbedder cosine and whole-log-in-context) scored 48/64 case passes (0.75), expected-value recall 1.000, abstention accuracy 0.75 and zero forbidden-value leaks. Their weaker abstention score is expected because these fixture comparators do not implement AGM's abstention policy; whole-log-in-context also intentionally bypasses top-k truncation.
 

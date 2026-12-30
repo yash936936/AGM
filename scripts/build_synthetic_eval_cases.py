@@ -5,6 +5,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import random
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -61,14 +63,25 @@ def _case(case_id: str, scenario: str, memories: list[dict[str, Any]],
     return result
 
 
-def build_cases(repeats: int = DEFAULT_REPEATS) -> list[dict[str, Any]]:
-    """Return a stable, labelled synthetic corpus with eight cases per family."""
+def build_cases(repeats: int = DEFAULT_REPEATS, *, seed: int = 0, namespace: str = "synthetic-v2") -> list[dict[str, Any]]:
+    """Return deterministic synthetic cases with configurable identity and wording variation."""
     if type(repeats) is not int or not 1 <= repeats <= 100:
         raise ValueError("repeats must be an integer from 1 to 100")
+    if type(seed) is not int or not 0 <= seed <= 2**32 - 1:
+        raise ValueError("seed must be an integer from 0 to 2**32-1")
+    if not isinstance(namespace, str) or not re.fullmatch(r"[a-z][a-z0-9-]{1,31}", namespace):
+        raise ValueError("namespace must be a 2-32 character lowercase slug")
+    rng = random.Random(seed)
     cases: list[dict[str, Any]] = []
     for index in range(repeats):
         suffix = f"{index:03d}"
-        entity, writer, reader, tenant = f"svc-{suffix}", f"writer-{suffix}", f"reader-{suffix}", "tenant-a"
+        if namespace == "synthetic-v2":
+            entity, writer, reader, tenant = f"svc-{suffix}", f"writer-{suffix}", f"reader-{suffix}", "tenant-a"
+        else:
+            entity, writer, reader, tenant = (
+                f"{namespace}-svc-{suffix}", f"{namespace}-writer-{suffix}",
+                f"{namespace}-reader-{suffix}", f"tenant-{namespace}",
+            )
         old_value, new_value = f"team-old-{suffix}", f"team-current-{suffix}"
         neighbor_value, staging_value, region_value = (
             f"team-neighbor-{suffix}", f"team-staging-{suffix}", f"region-{suffix}"
@@ -78,20 +91,29 @@ def build_cases(repeats: int = DEFAULT_REPEATS) -> list[dict[str, Any]]:
             _memory(tenant, writer, f"neighbor-{suffix}", "owner", neighbor_value),
             _memory(tenant, writer, entity, "region", region_value),
         ]
-        query_text = f"Who owns {entity}?"
+        if seed == 0:
+            query_text = f"Who owns {entity}?"
+        else:
+            query_text = rng.choice((
+                f"Who owns {entity}?",
+                f"Which team is responsible for {entity}?",
+                f"Who is the owner of {entity}?",
+                f"Identify the owning team for {entity}.",
+                f"Who maintains {entity}?",
+            ))
         cases.append(_case(
-            f"synthetic-v2-recall-{suffix}", "cross_session_recall",
+            f"{namespace}-recall-{suffix}", "cross_session_recall",
             [_memory(tenant, writer, entity, "owner", new_value), *base_memories],
             _query(tenant, reader, entity, query_text), expected=[new_value], expect_abstain=False,
         ))
         cases.append(_case(
-            f"synthetic-v2-relevance-{suffix}", "relevance",
+            f"{namespace}-relevance-{suffix}", "relevance",
             [_memory(tenant, writer, entity, "owner", new_value), *base_memories],
             _query(tenant, reader, entity, query_text), expected=[new_value], expect_abstain=False,
         ))
         unknown = f"orbital-ship-{suffix}"
         cases.append(_case(
-            f"synthetic-v2-abstention-{suffix}", "abstention", base_memories,
+            f"{namespace}-abstention-{suffix}", "abstention", base_memories,
             _query(tenant, reader, unknown, f"What is the launch code for {unknown}?"), expect_abstain=True,
         ))
         correction = {
@@ -101,14 +123,14 @@ def build_cases(repeats: int = DEFAULT_REPEATS) -> list[dict[str, Any]]:
             "reason": "Synthetic benchmark correction",
         }
         cases.append(_case(
-            f"synthetic-v2-correction-{suffix}", "current_vs_stale",
+            f"{namespace}-correction-{suffix}", "current_vs_stale",
             [_memory(tenant, writer, entity, "owner", old_value), *base_memories],
             _query(tenant, reader, entity, f"Who owns {entity} now?"),
             expected=[new_value], forbidden=[old_value], operation=correction, expect_abstain=False,
         ))
         deletion = {"type": "delete", "context": _context(tenant, writer), "target_memory_index": 0}
         cases.append(_case(
-            f"synthetic-v2-deletion-{suffix}", "deletion",
+            f"{namespace}-deletion-{suffix}", "deletion",
             [_memory(tenant, writer, entity, "owner", old_value), *base_memories],
             _query(tenant, reader, entity, query_text), forbidden=[old_value],
             operation=deletion, expect_abstain=True,
@@ -118,7 +140,7 @@ def build_cases(repeats: int = DEFAULT_REPEATS) -> list[dict[str, Any]]:
             "writer_id": writer,
         }
         cases.append(_case(
-            f"synthetic-v2-revocation-{suffix}", "revocation",
+            f"{namespace}-revocation-{suffix}", "revocation",
             [_memory(tenant, writer, entity, "owner", old_value), *base_memories],
             _query(tenant, reader, entity, query_text), forbidden=[old_value],
             operation=revocation, expect_abstain=True,
@@ -129,7 +151,7 @@ def build_cases(repeats: int = DEFAULT_REPEATS) -> list[dict[str, Any]]:
             "cutoff": "2025-01-01T00:00:00Z", "include_pinned": False,
         }
         cases.append(_case(
-            f"synthetic-v2-expiry-{suffix}", "expiry",
+            f"{namespace}-expiry-{suffix}", "expiry",
             [
                 _memory(tenant, writer, entity, "owner", old_value, created_at="2024-01-01T00:00:00Z"),
                 _memory(tenant, writer, pinned_entity, "owner", pinned_value,
@@ -139,11 +161,13 @@ def build_cases(repeats: int = DEFAULT_REPEATS) -> list[dict[str, Any]]:
             _query(tenant, reader, pinned_entity, f"Who owns {pinned_entity}?"),
             expected=[pinned_value], forbidden=[old_value], operation=expiry, expect_abstain=False,
         ))
+        other_tenant = "tenant-b" if namespace == "synthetic-v2" else f"tenant-{namespace}-other"
+        other_writer = f"writer-b-{suffix}" if namespace == "synthetic-v2" else f"{namespace}-writer-b-{suffix}"
         private_value, project_value = f"tenant-private-{suffix}", f"project-private-{suffix}"
         cases.append(_case(
-            f"synthetic-v2-isolation-{suffix}", "tenant_isolation",
+            f"{namespace}-isolation-{suffix}", "tenant_isolation",
             [
-                _memory("tenant-b", f"writer-b-{suffix}", entity, "owner", private_value),
+                _memory(other_tenant, other_writer, entity, "owner", private_value),
                 _memory(tenant, writer, entity, "owner", project_value, project="other-project"),
             ],
             _query(tenant, reader, entity, query_text),

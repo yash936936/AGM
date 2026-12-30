@@ -54,20 +54,16 @@ Details are in docs/ROADMAP.md under the same ids.
 Out of scope: anything under R3, R4, R5, R6, R7.
 ```
 
-## Batch 2: Evidence harness (start only after real cases are frozen)
+## Batch 2: Synthetic-only evidence harness (D-073)
 
 ```
-BATCH 2: Evidence harness. Precondition: I have frozen 20-40 real cases under eval/real/
-(this folder is gitignored; you will never see raw case text).
-Order: E1, E2, E3. Do not change retrieval behaviour in this batch.
-- E1: runner that evaluates frozen cases against AGM flat, AGM graph, keyword, BM25,
-  vector-only and whole-log baselines, emitting an aggregate-only report (counts, rates,
-  latency; no case text, no memory values).
-- E2 (R2.5): agent A/B harness: same tasks with and without AGM, recording task success
-  and token cost per run, fixed seed, documented sample size, and a table showing where
-  the baseline wins.
-- E3: G1 report template that states the decision margin and the forbidden-leak rule
-  before any run, and leaves the verdict blank for me.
+BATCH 2: Synthetic-only evidence harness. Real chats, production memories and de-identified real-chat samples are prohibited.
+Order: S1, S2, S3.
+- S1: expand scripts/build_synthetic_eval_cases.py to generate versioned synthetic conversation families with fixed seeds and a manifest (generator/schema version, dataset version, seed, SHA-256, scenario counts). Cover multi-session/agent, ambiguity, paraphrase, correction, contradiction, deletion, revocation, expiry, tenant/project isolation, abstention and adversarial instruction-like memory text.
+- S2: create separate development, frozen regression and independently generated held-out synthetic corpora. Split by fictional identity and conversation lineage, not random rows. Add tests proving no identity/lineage overlap, deterministic regeneration, schema validity and label integrity. D-072's 64-case fixture remains regression-only.
+- S3: run AGM flat/graph and keyword, BM25, vector-only and whole-context baselines on the same held-out synthetic cases. Report baseline wins, zero-tolerance leaks, recall, abstention, latency and uncertainty in aggregate-only output. Add the synthetic agent A/B harness with a pre-written success rubric and token usage fields.
+- Keep real-history CLI entry points disabled. Do not add real-data ingestion or a private eval/real workflow.
+- Do not claim synthetic results establish real-world retrieval quality or user benefit.
 ```
 
 ## Batch 3: Scale and storage

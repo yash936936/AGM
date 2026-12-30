@@ -1,41 +1,17 @@
-## D-075 — Enforce project isolation for handoff packets with a fail-closed migration — 2026-12-30
+## D-073 — Synthetic-only evaluation and retirement of real-chat evidence gates — 2026-12-31
 
-**Decision:** Add a nullable `project` column to `packets` and an index on `(tenant, project, id)`. The migration must be additive and idempotent for existing SQLite files. New `handoff_save` source events record the caller's project, and replay materializes it into the packet row. Both handoff resume and readback must filter by packet ID, tenant and project in the core store.
+**Decision:** All AGM evaluation, benchmark, agent A/B, MCP host, security, performance, regression, and release testing must use synthetic data and synthetic conversations exclusively. Real chats, production memories, personal conversation histories, and de-identified real-chat samples must not be collected, imported, uploaded, committed, frozen, or evaluated. Retire the prior requirement for 20–40 real-history cases and the real-history G1 gate. Replace it with the synthetic-only protocol in `docs/acceptance/synthetic_evaluation_protocol.md`, using separate development, frozen regression, and held-out synthetic corpora.
 
-Legacy packet rows and historical `handoff_save` events without a project remain `NULL`. Do not infer or backfill their project from the current key, the default project, or other mutable configuration. Such packets remain stored but are inaccessible through resume/readback; callers must recreate the handoff in their current project if they still need it. This is the fail-closed policy.
+**Why:** The owner has explicitly ruled out real conversation/data use for evaluation due to privacy concerns. Evaluation must be reproducible without collecting private user histories.
 
-**Why:** The old packet schema and source event stored tenant but not project, so a caller in another project of the same tenant could resume or read back a guessed packet ID. The project predicate cannot be added safely without a schema migration. A nullable field preserves legacy data without assigning it an unverified owner.
+**Controls:** Synthetic identities, conversations, facts and labels must be fictional and generated from documented, versioned configurations. Development and held-out corpora must be separated by generated identity/conversation lineage. Record seeds, generator/schema versions, dataset hashes, code SHA and environment. Report baseline wins and limitations. Do not claim synthetic results establish real-world retrieval superiority, user benefit, or production workload performance. Keep reports aggregate and secret-safe.
 
-**Limits:** This changes availability of legacy handoff packets: they are preserved on disk but no project can access them after migration. No REST route, request/response schema, or MCP tool schema changes. Event replay must preserve project identity for new packets and keep old packets inaccessible. No credential, transport or remote-binding behavior changes. G2 remains closed.
+**Affects:** Batch 2, G1, benchmark/evaluation scripts and tests, MCP host acceptance fixtures, security/performance/release evaluation, and all evaluation documentation. Existing real-history scripts are legacy artifacts and must not be used with real or de-identified data. PRs and docs that require real histories must be revised before merge.
 
-**Affects:** `src/agm/db.py`, `src/agm/store.py`, handoff and REST isolation tests, architecture/security documentation. No new dependency.
-
----
-
-## D-074 — Audit memory and handoff API operations with metadata only — 2026-12-30
-
-**Decision:** Extend the existing append-only, tenant/project-scoped `agm_admin_audit` stream with authorized memory and handoff API operations that reach their handler, including explicit no-op or missing-target outcomes. Record only a fixed action name, server-generated memory/packet ID (or the literal `collection` for collection reads), actor writer ID, tenant/project, timestamp, and a strict allowlist of non-content metadata: operation status, result count, abstention flag, removed count, and readback pass flag. Do not record queries, entity/attribute names, memory text or values, task state, readback content, prompt context, request bodies, endpoint URLs, credentials, or exception payloads. Keep the existing admin-scoped `GET /v1/admin/audit` route and response contract.
-
-For memory mutations, wrap the core operation and audit append in one outer SQLite transaction; the core store's existing mutation savepoints must remain nested within it. After the outer commit, hard-delete and writer-revocation paths must retain their existing WAL checkpoint behavior. If the audit append fails, roll back the mutation and return the existing generic server error. For read operations, append the audit row before returning data; an audit append failure must fail the request rather than silently return unaudited data. The audit table remains append-only and tenant/project scoped.
-
-**Why:** Connection administration already has a metadata-only audit stream (D-067/D-068), but memory and handoff access was not represented there. A narrow allowlist makes access traceable without copying sensitive memory content into a second store.
-
-**Limits:** This is API-operation audit, not a complete OS/process audit or an independent security review. The existing table has no retention policy; retention and storage-growth controls remain open operator requirements. This does not add a route, change response schemas, or authorize remote exposure. G2 remains closed and the service remains loopback-only.
-
-**Affects:** `src/agm/api.py`, `src/agm/hub_state.py`, REST audit tests, architecture/security documentation. No new dependency.
+**Does not change:** G2, independent security/privacy review, remote-binding restrictions, owner approval requirements, MCP transport decisions, authorization contracts, or the requirement for live independent MCP host interoperability. Those gates must use synthetic data where test data is needed.
 
 ---
-## D-073 — Retain STDIO and gate remote MCP behind OAuth 2.1 and G2 — 2026-12-30
 
-**Decision:** Owner approves the MCP transport direction: STDIO remains the default and compatibility transport for local hosts. Streamable HTTP is the only planned optional remote transport. OAuth 2.1 is the preferred authentication design for Streamable HTTP; a static bearer/API-key fallback is not approved by this decision. All five existing tools continue to delegate through AgmClient and the REST authorization path. Transport selection and endpoint settings must be transport-neutral, with STDIO as the default. Non-loopback binding remains denied until the independent G2 security/privacy review passes and the owner separately approves a production deployment.
-
-**Why:** Keep the working local integration stable while defining one standards-based remote path without introducing a second policy or storage implementation. The current SDK contract and key registry do not yet support the proposed HTTP and credential lifecycle safely.
-
-**Limits:** This approves the architecture direction and transport-neutral configuration only. It does not approve an OAuth issuer/provider, token schema or issuer, token lifecycle API, new REST routes, Streamable HTTP listener, static bearer mode, dashboard credential manager, or remote deployment. Those require a detailed follow-up design and verification. The current implementation remains STDIO-only; selecting Streamable HTTP must fail closed. G2 remains closed. D-070's read-only browser boundary remains binding. No dependency range is changed.
-
-**Affects:** `src/agm/mcp_config.py`, `src/agm/mcp_server.py`, MCP acceptance documentation and future transport/authentication work. Existing STDIO tools, scopes, REST contracts and loopback-only service boundary remain unchanged.
-
----
 ## D-072 — Keep an expanded deterministic synthetic regression corpus separate from G1 — 2026-12-30
 
 **Decision:** Add a deterministic, generated 64-case JSONL regression corpus with eight cases each for cross-session recall, relevance, abstention, correction/stale suppression, deletion, writer revocation, expiry/pinned retention, and tenant/project isolation. Keep the generator and frozen output in the repository. Run it through the existing paired flat/graph runner and fixture-only keyword, BM25, hash-vector and whole-log comparators. Reports remain aggregate-only by default.

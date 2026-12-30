@@ -1,20 +1,60 @@
-## 2026-12-31 — Batch 5–7 gate assessment and release preflight
+## 2026-12-31 — Final exact-head CI queued for synthetic-only work
 
-**Task ledger (run `docs/script.md`):**
-- B5-G2-1 independent security/privacy review (R3.5): **blocked**. The reviewer worksheet remains unsigned; no independent reviewer or sign-off evidence is recorded.
-- B5-R3.6 controlled deployment: **blocked** by G2 and owner deployment/provider decisions. No remote listener, reverse proxy, persistent volume, backup job or key-rotation drill was created or run.
-- B5-R4 host acceptance: **blocked** until an approved deployment and named real hosts are available. The host matrix remains NOT VERIFIED; no host test was claimed.
-- B6-R7 release preflight: **blocked** by release gates 2–4. No wheel/sdist publication, Docker artifact, v1.0.0 tag or GitHub release was created.
-- B7-R6 optional integrations: **deferred**. No documented team-customer or multi-instance scale trigger exists. MCP remains the already implemented D-069 STDIO adapter, with independent host acceptance tracked separately.
-- B4/B2 integration: PR #89 exact-head run #1281 and security audit #104 passed; PR #90 exact-head run #1284 passed. Both PRs remain open and unmerged. These CI results do not replace independent review, G1 or host acceptance.
+**Task ledger:**
+- P0 D-073 policy and CLI fail-closed implementation: **implemented; CI pending**.
+- P0 PR #90/#91 reconciliation: **blocked**. PR #90 and #91 remain open; D-073 blocker comments are recorded on both. Do not merge either stale branch until revised.
+- P1 synthetic suite: **implemented in PR #92; CI pending**. Seeded generator, development/regression/held-out outputs, SHA-256 manifest, pairwise identity split checks, and held-out benchmark CI step are committed. Held-out generation shares the same generator family and must not be treated as independent-generator evidence.
+- P1 independent security review: **blocked** pending qualified independent reviewer and signed pinned-SHA disposition.
+- P2 scale measurements, two-host MCP acceptance and credential lifecycle: **pending/blocked**. No 10k/100k/1M scale report or live independent-host evidence is available. Credential changes remain gated by owner architecture decision and security review.
+- P3 G2/deployment: **blocked**. No remote binding or deployment.
+- P4 v1.0 release: **blocked** on release gates.
 
-**Files changed:** `context.md`, `docs/STATE.md`, `docs/BUILD-PLAN.md`, `docs/status.md`, `docs/acceptance/batch5_7_readiness.md`.
+**Verification:** Exact-head GitHub Actions run #52844933355 on `53a6e48b8ee2c84fc0e64a8f4a67a4e49018e726` was queued at last check; all Python matrix and UI jobs were queued, and the separate retrieval-benchmark job was skipped. Earlier branch runs were cancelled by newer commits. Local pytest/package build NOT RUN under docs/script.md.
 
-**Verification:** GitHub Actions exact-head evidence for PR #89/#90 checked. Local pytest, local package build, deployment, backup/restore, key rotation drill and real-host tests NOT RUN. No private data or credentials used.
+**Safety:** No real or de-identified conversation data used. No public API, REST/MCP contract, credentials, listener, deployment or release artifacts changed.
 
-**Safety:** Documentation and release-readiness tracking only. No runtime code, dependency, REST/MCP contract, credential, listener, network binding, deployment or release artifact changed. G2 remains closed.
+---
 
-**Next:** obtain an independent reviewer for R3.5, then record the signed disposition before starting Batch 5 deployment work.
+## 2026-12-31 — Add seeded synthetic evaluation suite and retire legacy real-data CLIs
+
+**Task ledger:**
+- P0-1 D-073 policy: **implemented in PR #92; CI pending**. Synthetic-only policy and protocol are committed.
+- P0-2 real-history CLI retirement: **implemented in PR #92; CI pending**. Both legacy command-line entry points now fail closed; direct regression tests were added. The old evaluator's internal functions remain shared by synthetic fixtures and are not an approved real-data CLI.
+- P1-1 synthetic corpus suite: **in progress**. Generator accepts deterministic seed and isolated identity namespace while preserving the default D-072 fixture. New suite builder writes development, regression and held-out corpora plus a SHA-256 manifest and checks pairwise case/tenant/writer identity separation. Tests added; not yet CI-verified.
+- Held-out limitation: development and held-out corpora use the same generator family with different seeds/namespaces. This is a reproducible seeded holdout, not independent-generator generalization.
+- PR #90 and #91: comments added; #90 must be revised to synthetic-only and #91 must reconcile stale G1 requirements. Neither was merged.
+- P1 security review, P2 live host acceptance, P3 G2/deployment and P4 release remain blocked on external review/owner actions or missing evidence.
+
+**Files changed:** `scripts/build_synthetic_eval_cases.py`, new `scripts/build_synthetic_eval_suite.py`, `tests/test_synthetic_eval_cases.py`, new `tests/test_synthetic_eval_suite.py`, legacy real-history CLI entry points and related tests, D-073 protocol and project documentation.
+
+**Verification:** GitHub Actions runs #52844531693 and #52844513388 were queued at last inspection; earlier runs were cancelled when newer commits superseded them. Local pytest/package commands NOT RUN under docs/script.md.
+
+**Safety:** No real or de-identified data used. No runtime retrieval policy, dependency, REST/MCP contract, credentials, listener or deployment changes.
+
+**Next:** await exact-head CI; fix any failures; expand independent synthetic scenario generation and held-out reporting.
+
+---
+
+## 2026-12-31 — Execute P0–P4 priorities under D-073 synthetic-only policy
+
+**Task ledger (run docs/script.md):**
+- P0-1 synthetic-only owner policy: **in progress**. D-073 and authoritative synthetic-only protocol drafted; active documentation and legacy evaluator entry points require exact-head review and CI.
+- P0-2 PR reconciliation: **in progress**. PR #90's real-history framing is incompatible and must be revised before merge; PR #91's state/build-plan text needs D-073 reconciliation. No PR merged.
+- P1-1 expanded synthetic generator and held-out corpus: **pending**. D-072's 64 cases remain regression-only. Need generated scenario families, lineage-safe split, manifests, fixed seeds, label/schema validation and aggregate reporting.
+- P1-2 Batch 4 security: **blocked** for independent review. PR #89 automated tests/security audit passed; qualified independent reviewer and signed pinned-SHA disposition are unavailable in this session.
+- P2-1 scale/retrieval benchmark: **pending**. Synthetic 10k/100k/1M workloads and reproducible baseline measurements not yet run.
+- P2-2 MCP interoperability: **blocked** pending two independent host sessions, host versions and sanitized evidence. Use synthetic data only.
+- P2-3 credential lifecycle: **blocked** pending owner-approved architecture and independent review; no runtime credential/transport change made.
+- P3 G2/deployment: **blocked** pending signed independent security review, owner topology/provider decisions and explicit G2 approval. No remote binding/deployment performed.
+- P4 v1.0: **blocked**. Release-commit CI, release artifacts, security sign-off and two-host acceptance not complete.
+
+**Files changed in this policy loop:** `context.md`, `docs/STATE.md`, `docs/BUILD-PLAN.md`, `docs/ROADMAP.md`, `docs/decisions.md`, `docs/core_benchmarking.md`, `docs/components/evaluation.md`, `docs/acceptance/agent_ab_evaluation.md`, `docs/acceptance/real_history_evaluation_protocol.md`, new `docs/acceptance/synthetic_evaluation_protocol.md`.
+
+**Verification:** Main run #52767746005 passed the main test workflow; retrieval-benchmark job was skipped. This run predates the current branch changes. Local pytest/package build NOT RUN under docs/script.md. Exact-head CI for this branch is pending.
+
+**Safety:** Documentation/policy loop only. No runtime code, dependencies, REST/MCP contracts, credentials, listeners, network binding, deployment or release artifacts changed. No real or de-identified conversation data used.
+
+**Next:** finish active docs and evaluator-entrypoint policy enforcement, then run exact-head CI. Keep P1 security review, P2 host validation, G2 and release gates blocked until their independent evidence exists.
 
 ---
 

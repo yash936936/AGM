@@ -4,7 +4,7 @@ import json
 
 import pytest
 
-from scripts.evaluate_real_history import evaluate, load_cases
+from scripts.evaluate_real_history import evaluate, load_cases, main as retired_evaluator_main
 
 
 def _ctx(tenant="tenant-a", writer="writer-a"):
@@ -350,3 +350,22 @@ def test_keyword_baseline_cli_writes_valid_json_report(tmp_path, monkeypatch):
     report = json.loads(output.read_text(encoding="utf-8"))
     assert report["cases"] == 1
     assert report["protocol"] == "agm_fixture_keyword_baseline_v1"
+
+
+
+def test_retired_real_history_evaluator_cli_fails_closed(monkeypatch, capsys):
+    import sys
+
+    monkeypatch.setattr(sys, "argv", ["evaluate_real_history", "private.jsonl"])
+    assert retired_evaluator_main() == 2
+    assert "retired by D-073" in capsys.readouterr().err
+
+
+def test_retired_real_history_builder_cli_fails_closed(monkeypatch, capsys):
+    import sys
+
+    from scripts.build_real_history_cases import main as retired_builder_main
+
+    monkeypatch.setattr(sys, "argv", ["build_real_history_cases", "private.json", "out.jsonl"])
+    assert retired_builder_main() == 2
+    assert "retired by D-073" in capsys.readouterr().err

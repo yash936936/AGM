@@ -2,32 +2,50 @@
 
 Last updated 2026-12-31. Entry point: context.md.
 
-## Baseline and PRs
+## Baseline
 - Default branch `main`: `3977ab2c305f9b042425ec32f754989ea923370a`.
-- PR #89 (Batch 4 security hardening) is open and unmerged at `b73389d5b820252af76153a5354b28a31a0fa79e`. Exact-head tests run #1281 passed; security audit #104 passed. No independent review is recorded.
-- PR #90 (Batch 2 evaluator integration) is open and unmerged at `17edf5f48fa0194da0f62aed5720fe6ac49a44cf`. Exact-head tests run #1284 passed.
-- Both exact-head test runs passed UI build, component/browser tests, repository hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs. The separate retrieval-benchmark workflow was skipped. Local pytest NOT RUN under docs/script.md.
+- Main tests run #52767746005 passed. The retrieval-benchmark job was skipped, not passed.
+- PR #89 (Batch 4 security), #90 (legacy real-history evaluator integration), and #91 (Batch 5–7 readiness) are open. PR #90 is incompatible with D-073 until revised to synthetic-only.
+- PR #86 is merged; prior status text describing it as open is stale.
+- Local pytest, package build and deployment commands were NOT RUN under docs/script.md.
 
-## Retrieval evidence
-- D-072 synthetic 64-case fixture is diagnostic only. It does not establish H1–H7 or close G1.
-- G1 remains blocked until 20–40 de-identified, consented real-history cases are owner-frozen locally under private `eval/real/`. No raw histories may be uploaded or committed.
-- Batch 3 scale/storage work remains blocked on G1 evidence.
+## Accepted evaluation policy — D-073
+- All evaluation uses synthetic data and synthetic conversations exclusively.
+- Real chats, production memories, personal histories and de-identified real-chat samples are prohibited in local, CI, benchmark, MCP, security, performance, agent A/B and release evaluation.
+- The former 20–40 real-history requirement and real-history G1 gate are retired.
+- Protocol: docs/acceptance/synthetic_evaluation_protocol.md.
+- D-072's 64-case corpus is a frozen regression baseline, not a held-out corpus and not evidence of real-world retrieval superiority.
+- Seeded development/held-out generation, a three-corpus SHA-256 manifest builder and identity-disjoint split checks are implemented on PR #92; exact-head CI is pending. Independent generator-family validation, broader scenario diversity and aggregate held-out benchmarking remain.
 
-## Security and MCP
-- PR #89 contains Batch 4 hardening, D-074 metadata-only memory/handoff audit and D-075 handoff project isolation. It also contains a design-only local API key lifecycle proposal.
-- R3.5 independent security/privacy review has NOT been performed. The reviewer checklist is unsigned; G2 remains closed.
-- Key expiry/rotation and managed credential decisions remain pending. Audit retention policy remains open.
-- STDIO MCP under D-069 remains implemented; independent real-host acceptance is NOT VERIFIED. The MCP transport/credential proposal is not accepted.
-- No remote binding, public backend deployment, Streamable HTTP transport or dashboard credential manager is authorized.
+## Current work ledger
+| Priority | Loop | Status | Acceptance / blocker |
+|---|---|---|---|
+| P0 | D-073 synthetic-only policy and docs reconciliation | in progress | Policy, protocol and active docs implemented; legacy real-history CLI entry points fail closed; exact-head CI required |
+| P0 | PR #90/#91 reconciliation | blocked | Comments posted. PR #90 requires branch/code revision; PR #91 requires state/docs reconciliation before either can merge |
+| P1 | Expanded synthetic generator and held-out evaluation | in progress | Versioned scenarios, fixed seeds, lineage-safe split, schema/manifest tests, aggregate report |
+| P1 | Batch 4 security review and isolation matrix | blocked | PR #89 CI is not independent review; qualified external reviewer and signed pinned-SHA disposition required |
+| P2 | Retrieval/scale benchmark | pending | Synthetic scale workloads at 10k/100k/1M, baseline comparison and measured results |
+| P2 | MCP host interoperability | blocked | Two actual independent hosts, named versions, disposable synthetic data and sanitized evidence |
+| P2 | Credential lifecycle | blocked | Owner-approved design and independent review required; no credential architecture change authorized |
+| P3 | G2 and controlled deployment | blocked | Independent review, owner topology/provider decisions and explicit G2 approval |
+| P4 | v1.0 release | blocked | Release-commit CI, security sign-off, two-host evidence, package/artifact checks and explicit gate dispositions |
 
-## Batch 5–7
-- Batch 5 R3.6/R4 is blocked by G2, reviewer sign-off, owner deployment decisions and real-host availability. No remote deployment or host acceptance has been performed.
-- Batch 6 R7 is blocked: release gates 2–4 are not satisfied. No v1.0.0 tag, GitHub release, PyPI publication or Docker artifact exists.
-- Batch 7 R6 optional teams/roles and PostgreSQL work is deferred; no documented team-customer or multi-instance scale trigger exists.
+## Security and architecture
+- Core redaction/quarantine, tenant/project scoping, parameterized SQL and loopback-only binding remain mandatory.
+- D-070 remains binding for MCP transport; proposed Streamable HTTP and credential changes are not authorized.
+- No remote listener, tunnel, public backend, credential manager, package publication or release tag before applicable gates pass.
+- Independent security review is NOT PERFORMED. Two-host MCP acceptance is NOT VERIFIED.
+
+## Verification evidence
+- Main CI #52767746005: tests passed; retrieval-benchmark skipped.
+- D-072 run #1206: 64/64 flat and graph on its defined synthetic regression corpus; comparators 48/64. Diagnostic only; do not present as held-out or production evidence.
+- PR #89 exact-head tests #1281 and security audit #104 passed, but independent review remains outstanding.
+- PR #90 exact-head tests #1284 passed, but benchmark skipped and its real-history workflow is superseded by D-073.
+- PR #91 exact-head tests passed; documentation requires D-073 reconciliation.
 
 ## Next
-1. Obtain an independent security/privacy reviewer and signed R3.5 disposition.
-2. Resolve key lifecycle and audit-retention owner decisions.
-3. After G2 passes, select deployment provider/topology and execute R3.6 backup/restore and rotation drills.
-4. Validate two named independent hosts with disposable synthetic data.
-5. Reassess release gates before any v1.0.0 tag or publication.
+1. Finish D-073 documentation and evaluator policy enforcement on this task branch.
+2. Build a separate held-out synthetic suite and test all generated data lineage/schema constraints.
+3. Continue safe Batch 4 code checks; obtain independent reviewer before G2.
+4. Run two independent MCP hosts with synthetic data; do not expose remote services.
+5. Reassess release gates only after the above evidence exists.

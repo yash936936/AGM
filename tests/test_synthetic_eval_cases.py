@@ -31,3 +31,33 @@ def test_synthetic_corpus_generator_scales_deterministically_and_rejects_invalid
     for value in (0, -1, 101, True, 1.5):
         with pytest.raises(ValueError):
             build_cases(value)
+
+
+
+def test_seeded_synthetic_corpora_are_reproducible_and_identity_disjoint():
+    development = build_cases(3, seed=17, namespace="development")
+    held_out = build_cases(3, seed=29, namespace="heldout")
+    assert development == build_cases(3, seed=17, namespace="development")
+    assert held_out == build_cases(3, seed=29, namespace="heldout")
+    assert {row["case_id"] for row in development}.isdisjoint(
+        {row["case_id"] for row in held_out}
+    )
+    development_tenants = {
+        memory["tenant_id"] for case in development for memory in case["memories"]
+    }
+    held_out_tenants = {
+        memory["tenant_id"] for case in held_out for memory in case["memories"]
+    }
+    assert development_tenants.isdisjoint(held_out_tenants)
+    assert encode_cases(development) != encode_cases(held_out)
+
+
+def test_seed_and_namespace_validation_is_strict():
+    import pytest
+
+    for seed in (-1, 2**32, True, 1.5):
+        with pytest.raises(ValueError, match="seed"):
+            build_cases(1, seed=seed)
+    for namespace in ("x", "UPPER", "../unsafe", "has space", ""):
+        with pytest.raises(ValueError, match="namespace"):
+            build_cases(1, namespace=namespace)

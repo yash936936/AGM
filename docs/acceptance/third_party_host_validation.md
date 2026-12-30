@@ -15,10 +15,10 @@ Status: **NOT VERIFIED.** Repository REST smoke clients passing in CI prove only
 
 ## Safe test setup
 
-1. Use a disposable test environment and synthetic, non-sensitive memory records only.
+1. Use a disposable test environment and generated synthetic conversations/memory records only. D-073 prohibits real chats, production records and de-identified real-chat samples.
 2. Keep AGM bound to loopback unless the security review explicitly approves another topology.
 3. Use a dedicated test credential with minimum permissions. Never put credentials in the repository, command output, test fixtures, or report.
-4. Record host and adapter versions and the exact configuration. Do not connect a production account or import real user histories for this smoke test.
+4. Record host and adapter versions and the exact configuration. Do not connect production accounts or import real, de-identified or production memory data.
 5. Confirm logs and screenshots do not expose tokens or memory content before sharing artifacts.
 
 ## Minimum interoperability matrix

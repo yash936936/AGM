@@ -20,7 +20,7 @@ Levels: **Implemented** (code exists) · **Tests** (automated tests, CI on Ubunt
 | Windows | yes | Main CI run #685 green on PR #63 merge commit `88044a1` for Python 3.11–3.14 (Ubuntu and Windows). | n/a | no |
 
 ## Not verified or not supported
-- Real-history evaluation: NOT RUN (needs your frozen cases, R2.2).
+- Held-out synthetic evaluation: in progress under D-073; no real or de-identified chats are permitted.
 - Independent security and privacy review: NOT PERFORMED.
 - Third-party host integration (Claude Code, ChatGPT Action): NOT VERIFIED; CI smoke tests do not count.
 - Remote access: not supported. The server refuses non-loopback hosts.
