@@ -41,12 +41,23 @@ def build_suite(output_dir: Path, repeats: int = 8) -> dict[str, Any]:
     held_out_info = _write_dataset(output_dir / "heldout.jsonl", held_out)
     dev_cases = load_cases(output_dir / "development.jsonl")
     hold_cases = load_cases(output_dir / "heldout.jsonl")
-    dev_ids = {case["case_id"] for case in dev_cases}
-    hold_ids = {case["case_id"] for case in hold_cases}
-    dev_tenants = {m["tenant_id"] for case in dev_cases for m in case["memories"]}
-    hold_tenants = {m["tenant_id"] for case in hold_cases for m in case["memories"]}
-    if not dev_ids.isdisjoint(hold_ids) or not dev_tenants.isdisjoint(hold_tenants):
-        raise ValueError("development and held-out synthetic identities overlap")
+    regression_cases = load_cases(output_dir / "regression.jsonl")
+    datasets = {"development": dev_cases, "regression": regression_cases, "held_out": hold_cases}
+    identity_sets = {
+        name: {
+            "case_ids": {case["case_id"] for case in cases},
+            "tenant_ids": {m["tenant_id"] for case in cases for m in case["memories"]},
+            "writer_ids": {m["writer_id"] for case in cases for m in case["memories"]},
+        }
+        for name, cases in datasets.items()
+    }
+    for left_name, left in identity_sets.items():
+        for right_name, right in identity_sets.items():
+            if left_name >= right_name:
+                continue
+            for field in ("case_ids", "tenant_ids", "writer_ids"):
+                if not left[field].isdisjoint(right[field]):
+                    raise ValueError(f"{left_name} and {right_name} synthetic {field} overlap")
     manifest = {
         "protocol": "agm_synthetic_evaluation_suite_v1",
         "generator_version": GENERATOR_VERSION,
@@ -57,6 +68,8 @@ def build_suite(output_dir: Path, repeats: int = 8) -> dict[str, Any]:
         "split_checks": {
             "case_ids_disjoint": True,
             "tenant_ids_disjoint": True,
+            "writer_ids_disjoint": True,
+            "all_three_splits_disjoint": True,
             "split_strategy": "separate generated fictional identity namespaces and deterministic seeds",
         },
         "limitations": [
