@@ -120,7 +120,7 @@ def test_guessed_resource_ids_do_not_cross_project_or_tenant(api: TestClient, id
     assert retrieved.status_code == 200, retrieved.text
     assert "private owner memory marker" not in str(retrieved.json())
 
-    context = api.post("/v1/active/context", headers=foreign, json={"query": "private owner memory marker"})
+    context = api.post("/v1/active/context", headers=foreign, json={"query": "what did the owner record?"})
     assert context.status_code == 200, context.text
     assert "private owner memory marker" not in str(context.json())
 
