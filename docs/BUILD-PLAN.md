@@ -178,16 +178,16 @@ Owner request: improve retrieval latency, accuracy, efficiency and relevant-memo
 | RET-C | Exact-vs-ANN vector retrieval | deferred | Exact baseline at 10k/100k/1M; accepted dependency/architecture decision; ANN recall and latency comparison |
 | RET-D | Importance, consolidation and lifecycle-aware persistence | deferred | Event-first/replay-safe design, conflict/provenance preservation, retention and cross-session tests |
 | RET-E | Feedback-driven ranking and retention | deferred | Accepted feedback event contract, tenant-scoped data model, privacy and replay tests |
-| RET-F | Full acceptance | pending | Exact-head CI and retrieval benchmark passed in run #1076; query-plan/scale report and real-history evaluation remain open |
+| RET-F | Full acceptance | pending | Exact-head CI and retrieval benchmark passed in run #1076; query-plan/scale report and held-out synthetic evaluation remain open |
 
-**Current boundary:** D-059 adds only derived-view indexes and narrows alias reads. Exact vector search, ranking coefficients, abstention thresholds and persistence mutation semantics are unchanged. No ANN dependency or new event type is approved. Real-history evaluation requires 20–40 owner-frozen, de-identified, consented cases under private `eval/real/`; raw histories must not be uploaded or committed.
+**Current boundary:** D-059 adds only derived-view indexes and narrows alias reads. Exact vector search, ranking coefficients, abstention thresholds and persistence mutation semantics are unchanged. No ANN dependency or new event type is approved. D-073 prohibits real or de-identified chats. The held-out synthetic protocol is authoritative; no private `eval/real/` dataset is requested or permitted.
 
 ## Batch scopes
 
 **Batch 1: Retrieval correctness.** R2.6f (wording-independent answer-slot), R2.6c (abstention, before/after on v3), R2.6d (near-duplicate names), R2.1 (optional sentence-embedder extra, lazy import), R2.3 (BM25, vector-only, whole-log baselines), R0.3 (add 3.14 to CI), R0.4 (CHANGELOG, release procedure), identify and resolve the 2 xfails.
 Done when: each item meets its "done when" in ROADMAP; no new leaks; before/after numbers in `docs/benchmarks/`; one decision entry per contract change.
 
-**Batch 2: Real-data evidence.** You first write 20–40 real cases (R2.2) and freeze them. ChatGPT builds: runner for the frozen cases against all baselines, R2.5 agent A/B harness (same tasks with and without AGM, success and token cost), report generator that emits aggregates only.
+**Batch 2: Synthetic-only evidence (D-073).** Build separate development, frozen regression and lineage-separated held-out synthetic corpora. Run all baselines and the agent A/B harness on generated tasks only. Report aggregates and baseline wins; do not claim real-world superiority.
 Gate G1 (R2.7): you decide using the margin fixed in advance. If graph fails, `expand` defaults off and later batches drop graph work.
 
 **Batch 3: Scale and storage.** R5.1 (measure at 10k/100k/1M, then fix the full vector scan), R5.2 (embedder id per vector, re-embed migration), R5.3 (event-log versioning, replay across versions in CI), R5.4 (redacted logs, metrics, `doctor`).
@@ -230,7 +230,7 @@ Update the **Status** line when a batch closes (after review), together with `ST
 ### Phase 2 — Synthetic-only evidence (batch 2)
 **Goal:** find out whether graph retrieval beats the best flat baseline on real usage, and decide.
 **Items:** R2.2 (yours), R2.4, R2.5, R2.7. Builder writes the harness only; no retrieval changes.
-**Files touched:** `scripts/build_real_history_cases.py`, `scripts/evaluate_real_history.py`, new runner under `eval/`, new A/B harness under `eval/`, `docs/benchmarks/`, `.gitignore` (`eval/real/`)
+**Files touched:** `scripts/build_synthetic_eval_cases.py`, synthetic suite/manifest builder, paired baseline runner, synthetic agent A/B harness, tests and `docs/benchmarks/`.
 **Done when:** frozen held-out synthetic cases generated from a versioned manifest before tuning; aggregate-only reports for every baseline; agent A/B results with a stated sample size; G1 verdict recorded as a decision (graph ON by default, or OFF and optional).
 **Status:** Not started. Blocked on your frozen cases.
 
