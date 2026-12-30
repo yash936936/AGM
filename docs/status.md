@@ -1,3 +1,18 @@
+## 2026-12-30 — Tighten metadata audit allowlists and transaction coverage
+
+**Task ledger (run docs/script.md):**
+- B4-R3.2-AUDIT: **implemented, CI pending**. API writes, supersedes, deletes, retrieval, history, active context, writer revocation and handoff save/resume/readback now append metadata-only audit rows.
+- B4-R3.2-ALLOWLIST: **implemented, CI pending**. Audit targets accept only generated memory/packet IDs or fixed labels; metadata keys and status values are allowlisted. No queries, entity/attribute names, values, text, task state or prompt context are recorded.
+- B4-R3.2-ATOMIC: **implemented, CI pending**. MemoryStore.write now composes through the existing nested savepoint transaction model; mutation and audit append roll back together.
+- B4-R3.2-TESTS: **implemented, CI pending**. Added REST canary-exclusion, audit failure rollback and direct metadata allowlist tests.
+- R3.3 cross-project handoff remains blocked on a schema migration and legacy-packet policy. R3.1 remains blocked on credential lifecycle design. G2 remains closed.
+
+**Changed:** src/agm/api.py, src/agm/hub_state.py, src/agm/store.py, tests/test_e2e_rest.py, tests/test_hub_state.py, docs/decisions.md (D-074), docs/architecture.md, docs/acceptance/threat_model.md, docs/acceptance/security_privacy_review_checklist.md, docs/BUILD-PLAN.md, docs/STATE.md, docs/debug.md.
+
+**Verification:** Local pytest NOT RUN. Exact-head GitHub Actions pending.
+
+---
+
 ## 2026-12-30 — Add metadata-only memory and handoff operation auditing
 
 **Task ledger (run docs/script.md):**
