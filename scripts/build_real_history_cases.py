@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Legacy case-conversion helpers; the real-history CLI is retired by D-073.
+"""Legacy real-history conversion helpers; command-line use is retired by D-073.
 
-Run this on the machine that holds the data. Output stays local; only the aggregate report is ever shared.
-Supports four case types: recall, stale (correction), deletion, abstention. Anything else (tenant isolation,
-revocation, expiry) can be authored directly in the evaluator's JSONL schema.
+Do not use with real or de-identified conversation data. New evaluation work
+must use scripts/build_synthetic_eval_cases.py and the synthetic-only protocol.
 """
 from __future__ import annotations
 
