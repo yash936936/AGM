@@ -29,3 +29,6 @@ logs/
 _archive/
 reports/
 eval/real/
+
+# Generated synthetic evaluation corpora and manifests
+eval/generated-synthetic-suite/
