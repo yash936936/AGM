@@ -7,12 +7,15 @@ import hashlib
 import json
 from collections import Counter
 from pathlib import Path
+import sys
 from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from scripts.build_synthetic_eval_cases import build_cases, encode_cases
 from scripts.evaluate_real_history import load_cases
-
-ROOT = Path(__file__).resolve().parents[1]
 REGRESSION_FIXTURE = ROOT / "examples" / "benchmark_acceptance.synthetic.v2.jsonl"
 GENERATOR_VERSION = "agm-synthetic-suite-v1"
 DEFAULT_OUTPUT_DIR = ROOT / "eval" / "generated-synthetic-suite"
