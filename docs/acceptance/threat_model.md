@@ -35,7 +35,7 @@ The service is loopback-only. The health route is intentionally public. A static
 3. Authenticated request reaches a route-specific scope dependency. Route handlers delegate to MemoryStore or scoped session/connection helpers.
 4. Memory writes are sanitized/quarantined in the core before persistence. Mutations append source events and update derived views. Reads use tenant/project identity from the authenticated key, not caller-supplied tenant identifiers.
 5. Dashboard requests use the same REST API. The dashboard holds the key in component memory and clears API-backed state when its configured API identity changes.
-6. Admin connection create/test/delete operations append a metadata-only audit row. The current audit is not a complete audit of memory reads/writes/deletes.
+6. Admin connection operations and successful memory/handoff API operations append metadata-only audit rows. Memory/handoff audit excludes content and user queries; mutation plus audit append share a SQLite transaction. Audit retention is not yet defined.
 7. Operator backups and local diagnostics are outside the request authorization layer and require filesystem access controls and documented retention.
 
 ## 4. Threat scenarios and current controls
@@ -47,7 +47,7 @@ The service is loopback-only. The health route is intentionally public. A static
 | Cross-tenant or cross-project access | Identity-derived context and scoped store/helper calls | Full route × tenant/project/ID-guessing/wrong-scope matrix is not yet in CI | Maintainer |
 | ID guessing | Scoped lookups and generic not-found behavior exist on several routes | Verify every resource route returns no cross-scope existence signal, including handoff, sessions, connections and admin endpoints | Maintainer |
 | Over-privileged key | Route dependencies enforce read/write/delete/admin scopes | Complete route-to-scope inventory and negative tests are outstanding | Maintainer |
-| Memory content in audit/logs | Connection audit omits endpoint and credentials; generic unhandled 500 body | Audit covers connection administration only; memory read/write/delete audit requirement remains open. Inspect all exception/log paths | Maintainer |
+| Memory content in audit/logs | Connection audit omits endpoint and credentials; new memory/handoff audit uses a strict metadata allowlist | API tests assert memory canaries and task state never appear in audit rows; exception/log paths and retention still need independent review | Maintainer + reviewer |
 | Secret written as memory | Core redaction and instruction quarantine | Redaction coverage and false-negative review remain reviewer tasks | Maintainer + reviewer |
 | Instruction injection via retrieved memory | Retrieval notice marks memory as untrusted; quarantine in core | Verify all client surfaces preserve the untrusted-data boundary | Maintainer + reviewer |
 | Request flooding | Per-process fixed-window limit, 120 requests / 60 seconds by default; health exempt | Not distributed across workers/restarts; client address is often shared on loopback; reverse-proxy controls not deployed | Maintainer |
