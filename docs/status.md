@@ -1,9 +1,9 @@
 ## 2026-12-30 — Add fail-closed project isolation to handoff packets
 
 **Task ledger (run docs/script.md):**
-- B4-R3.3-HANDOFF: **implemented, CI pending**. D-075 adds a nullable project column through an idempotent migration, stores project in new handoff source events, and filters resume/readback by packet ID, tenant and project.
-- B4-R3.3-LEGACY: **fail-closed policy implemented, CI pending**. Historical packets/events without project remain NULL and inaccessible. No default-project backfill is attempted; legacy data remains preserved on disk.
-- B4-R3.3-TESTS: **implemented, CI pending**. Added old-schema migration, replay, legacy denial, direct cross-project and REST cross-project/cross-tenant handoff tests.
+- B4-R3.3-HANDOFF: **implemented, CI passed**. D-075 adds a nullable project column through an idempotent migration, stores project in new handoff source events, and filters resume/readback by packet ID, tenant and project.
+- B4-R3.3-LEGACY: **fail-closed policy implemented, CI passed**. Historical packets/events without project remain NULL and inaccessible. No default-project backfill is attempted; legacy data remains preserved on disk.
+- B4-R3.3-TESTS: **implemented, CI passed**. Exact-head run #1270 passed all eight Ubuntu/Windows Python 3.11–3.14 jobs and UI build; security audit #98 passed. Added old-schema migration, replay, legacy denial, direct cross-project and REST cross-project/cross-tenant handoff tests.
 - Batch 4 R3.2 metadata audit passed exact-head CI run #1259 and security audit #87 on prior code head 287255a2384468731e30e721ff8fd8548436ed5a. D-075 adds a new code head and requires a fresh full run.
 - R3.1 credential lifecycle, audit retention and R3.5 independent review remain open. G2 remains closed.
 
