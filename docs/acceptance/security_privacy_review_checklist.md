@@ -59,11 +59,11 @@ This section records source inspection only. It is not independent review eviden
 - Key registry hot reload is present. A malformed replacement retains the last known-good registry; a missing key file loads an empty registry. Emergency revocation behavior and operator alerts need explicit tests and documentation.
 - Rate limiting is present at 120 requests per client address per 60 seconds by default, in-process only. Health is exempt. It is not a distributed limit.
 - Generic unhandled 500 responses and common security headers are present. Route-specific validation errors still need review for data/secret leakage.
-- The admin audit currently covers connection create/test/delete metadata. It does not yet provide the requested memory read/write/delete audit trail.
+- D-074 adds metadata-only audit rows for memory write/retrieve/history/supersede/delete, active context, writer revocation and handoff save/resume/readback. The allowlist excludes queries, entity/attribute names, memory values/text, task state, prompt context, request bodies, endpoints and credentials. Mutation/audit atomicity and content exclusion have regression tests; exact-head CI is pending. Audit retention remains undefined.
 - Cross-tenant/project checks exist for selected routes, but the full route × cross-tenant × cross-project × ID-guessing × wrong-scope matrix is not yet demonstrated in CI.
 - Draft data-flow inventory: docs/acceptance/threat_model.md. Owners and residual risks are identified there. The checklist remains NOT PERFORMED pending independent reviewer.
 
-**Outstanding before R3.4 can be called complete:** full route isolation matrix, approved credential lifecycle design and implementation, memory-operation audit decision/tests, log secrecy tests, pinned-commit checklist findings and independent reviewer sign-off.
+**Outstanding before R3.4 can be called complete:** full route isolation matrix including cross-project handoff after its schema migration, approved credential lifecycle design and implementation, exact-head CI for D-074 audit tests, independent review of exception/log paths and audit retention, pinned-commit checklist findings and independent reviewer sign-off.
 
 ## Sign-off
 
