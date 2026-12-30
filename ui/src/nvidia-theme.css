@@ -129,3 +129,14 @@ a { color: #0046a4; text-decoration: underline; }
   .content { width: 100%; min-width: 0; padding: 20px 14px; }
   .footer { flex-wrap: wrap; gap: 8px 14px; line-height: 1.5; }
 }
+
+.status-tag { border: 1px solid #ccc; border-radius: 2px; background: #f7f7f7; color: #1a1a1a; font-size: 11px; padding: 4px 8px; letter-spacing: .04em; }
+.status-tag.good { border-color: #3f8500; background: #fff; color: #3f8500; }
+.status-tag.warn { border-color: #df6500; background: #fff; color: #df6500; }
+.status-tag.neutral { border-color: #ccc; background: #f7f7f7; color: #757575; }
+.metric-icon, .metric-icon.purple, .metric-icon.blue, .metric-icon.amber, .metric-icon.green { border: 1px solid #ccc; border-radius: 2px; background: #f7f7f7; color: #5a8d00; box-shadow: none; }
+.scope-picker input { accent-color: #76b900; }
+.connection-result.ok { color: #3f8500; }
+.connection-result.fail { color: #df6500; }
+.module-section-list strong { color: #1a1a1a; }
+.empty-symbol { color: #5a8d00; }
