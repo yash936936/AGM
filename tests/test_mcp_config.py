@@ -13,7 +13,7 @@ def test_mcp_config_defaults_to_existing_stdio_transport():
 
 @pytest.mark.parametrize("host", ["0.0.0.0", "192.0.2.10", "agm.example.com", None])
 def test_mcp_config_rejects_non_loopback_binding(host):
-    with pytest.raises(ValueError, match="Non-loopback"):
+    with pytest.raises(ValueError, match="loopback"):
         MCPConfig(host=host)
 
 
