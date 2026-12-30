@@ -148,19 +148,19 @@ Remote binding stays off until a reviewer other than the builder signs the check
 ### Phase 5 — Remote deploy and host acceptance (batch 5) → v0.9
 **Goal:** two real hosts sharing one workspace over HTTPS.
 **Items:** R3.6, R4.
-**Files touched:** `docs/cloud-deployment.md`, new deployment files, checked-in OpenAPI file plus CI drift check, `examples/chatgpt_actions.md`, `docs/acceptance/third_party_host_validation.md`, `src/agm/api.py` (bind guard change only after G2)
-**Done when:** backup and restore tested; key rotation drill done; host validation marked PASS, FAIL or NOT RUN for two real hosts.
-**Status:** Not started
+**Files touched:** `docs/cloud-deployment.md`, deployment configuration, checked-in OpenAPI file plus CI drift check, per-host setup guides, `docs/acceptance/third_party_host_validation.md`, and `src/agm/api.py` only if a separately approved G2 decision permits a bind-guard change.
+**Done when:** independent R3.5 review is signed; owner-approved topology and credential decisions exist; backup and restore are tested; key rotation drill is completed; two real-host validation matrices are reviewed.
+**Status:** **blocked**. R3.5 is not signed, G2 remains closed, no deployment provider/topology is approved, and no independent host evidence exists. No R3.6 or R4 runtime/deployment work may start before the gate.
 
 ### Phase 6 — Release (batch 6) → v1.0
 **Goal:** installable, documented, gated.
-**Items:** R7.
-**Files touched:** `pyproject.toml`, Docker image files, `CHANGELOG.md`, `README.md`, `docs/` (trim to README, QUICKSTART, architecture, decisions, acceptance)
-**Done when:** the four release gates in `ROADMAP.md` section 8 are each PASS, FAIL or WAIVED with a named risk owner.
-**Status:** Not started
+**Items:** R7. No new features.
+**Files touched:** `pyproject.toml`, Docker image files, `CHANGELOG.md`, `README.md`, and release-scope documentation.
+**Done when:** exact release-commit CI and package inspection pass; each of the four gates in `docs/ROADMAP.md` section 8 is PASS or WAIVED with a named risk owner; PyPI and Docker artifacts are built and inspected; version/changelog/tag/release agree.
+**Status:** **blocked**. Release gates 2–4 are not satisfied. The project remains version 0.7.0; no v1.0.0 tag, GitHub release, PyPI publication or Docker artifact exists. Do not cut or publish a release.
 
 ### Phase 7 — Optional extensions only if demanded
-MCP is implemented under D-069 as an optional STDIO wrapper over AgmClient; it is no longer pending Batch 7 work. Its real-host acceptance is tracked separately and remains NOT VERIFIED because this repository has no evidence from a named independent MCP host. Remaining R6 options are teams and roles, PostgreSQL, and any further web UI scope. They remain deferred until their triggers in `ROADMAP.md` are met.
+MCP is implemented under D-069 as an optional STDIO wrapper over AgmClient; it is not a pending Batch 7 implementation item. Its real-host acceptance is tracked separately and remains NOT VERIFIED. Remaining R6 options are teams/roles and PostgreSQL/pgvector. **Status: deferred** because no documented team-customer or multi-instance scale trigger exists. Reopen only when a trigger and owner-approved scope are recorded.
 
 ## Retrieval latency, accuracy and persistence follow-up
 

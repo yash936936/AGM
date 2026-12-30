@@ -30,14 +30,14 @@ These are invariants, not optional adapter behavior. Follow [AGENTS.md](AGENTS.m
 
 ## Current implementation status
 
-Use [docs/STATE.md](docs/STATE.md) for the live blockers and [docs/readme.md](docs/readme.md) for the capability-by-capability evidence matrix. The current documented baseline is:
+Use [docs/STATE.md](docs/STATE.md) for the live blockers and [docs/readme.md](docs/readme.md) for the capability-by-capability evidence matrix. Current main is `3977ab2c305f9b042425ec32f754989ea923370a`. PR #89 and #90 are open and unmerged; their exact-head CI runs #1281/#1284 passed, while the separate retrieval-benchmark jobs were skipped. Batch 4 independent review and G2 remain blocked. The current documented baseline is:
 
 - Implemented and covered by automated tests: event log/replay, core redaction and quarantine, flat and graph retrieval, contested handling, lifecycle operations, REST, Python client and CLI, and read-only active-memory routes.
 - Main now includes PR #86 (comparative fixture baselines and D-072 64-case synthetic suite) and PR #87 (NVIDIA dashboard design and D-073 MCP transport decision), both merged on 2026-12-30. PR #86 exact-head run #1206 passed UI/component/browser checks, hygiene, all eight Ubuntu/Windows Python 3.11–3.14 jobs, REST smoke and package inspection; its synthetic benchmark passed but does not close G1. PR #87 exact-head run #1229 and security audit #64 passed. PR #89 carries current Batch 4 security work; its exact-head CI is pending.
 - **Owner-prioritized UI (D-054/D-055):** the separate React + TypeScript dashboard in `ui/` implements Active Memory, Sessions/Handoff, entity-history Timeline, Connections/permissions and retrieval-derived Graph Explorer. PR #68 was squash-merged as `d1dbf58`. Exact-head run #902 passed the UI build, component tests, Chromium responsive test and all eight Python matrix jobs. The Vercel production deployment is READY and SSO-protected; it is a static frontend and cannot reach the local loopback AGM API. See `docs/components/ui.md` and `docs/STATE.md`.
 - Batch 1 paired synthetic benchmark on PR #79 head `f1a9e8d` passed its stated thresholds: no-hint graph unanswerable correctness 1.000, single-fact recall 0.997 (baseline 0.820), and zero forbidden-value leaks; hint regime scored 1.000 on both. This remains synthetic-corpus evidence only, not real-history validation.
 - Implemented but not host-accepted: the optional MCP STDIO adapter (D-069). Not verified: real-history evaluation, independent security/privacy review, third-party host integration, production remote deployment and vector-search scale.
-- PR #82 and PR #83 are merged. PR #86 and dependent PR #87 are also merged into `main`; their synthetic evidence remains distinct from real-history acceptance. PR #89 is the current Batch 4 branch, based on current main SHA `3977ab2c305f9b042425ec32f754989ea923370a`. Batch 2 G1 remains blocked on private owner-frozen cases; Batch 3 remains blocked on G1; G2 remains closed pending independent security review.
+- PR #82 merged into `main` as `32ce360` and PR #83 merged into `main` as `d632bef`. PR #84 passed exact-head run #1187 on `112a64486c35d7cd885c8f3993213ca9e8898436` (UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs); its retrieval benchmark was skipped. PR #84 was merged into the already-merged PR #82 branch, not `main`, so the comparator code is being carried to `main` in PR #86. PR #86 was merged into main as `3977ab2c305f9b042425ec32f754989ea923370a`. PR #89 and PR #90 are the current open Batch 4/Batch 2 follow-ups; see `docs/STATE.md` for exact heads and CI evidence. Independent security review, independent MCP host acceptance and real-history G1 remain blocked.
 
 Treat these as the last recorded baseline, not proof of the current checkout. Recheck the latest commit, CI and [docs/STATE.md](docs/STATE.md) before acting.
 
@@ -57,7 +57,7 @@ See [docs/decisions.md](docs/decisions.md), [docs/ROADMAP.md](docs/ROADMAP.md), 
 - Supply the deploy account and approve a controlled deployment only after the security gate.
 - Complete real-host validation against at least two actual agent hosts; CI smoke tests alone do not count.
 
-The current owner blockers and exact next action are maintained in [docs/STATE.md](docs/STATE.md), not duplicated here. MCP's implementation and acceptance checklist are in [docs/components/mcp.md](docs/components/mcp.md).
+The current owner blockers and exact next action are maintained in [docs/STATE.md](docs/STATE.md), not duplicated here. Batch 5 is blocked by unsigned R3.5/G2; Batch 6 is blocked by release gates 2–4; Batch 7 optional integrations remain deferred without a documented demand trigger. MCP's implementation and acceptance checklist are in [docs/components/mcp.md](docs/components/mcp.md).
 
 ## Source of truth
 
