@@ -1,3 +1,16 @@
+## 2026-12-30 — Integrate comparative baselines into the real-history report
+
+**Task ledger (run docs/script.md):**
+- B2-R2.3: **implemented on branch batch2/real-baseline-integration**. The real-history aggregate report now includes BM25, HashEmbedder vector-only and whole-log-in-context metrics from the same labelled cases and lifecycle operations.
+- B2-R2.4: **partially implemented**. The standalone keyword baseline remains a separate command; the runbook now explains how to compare its report with AGM and the three integrated comparators.
+- B2-R2.5: **analyzer only**. The paired A/B report tool summarizes already-run with/without-AGM outcomes; it does not launch agents. No agent A/B runs have been performed.
+- B2-G1: **blocked**. No private real-history cases supplied, frozen or evaluated. Synthetic fixture results do not close G1.
+- Exact-head CI for this integration is pending. Local pytest NOT RUN.
+
+**Changed:** scripts/evaluate_real_history.py, tests/test_real_history_eval.py, docs/acceptance/real_history_evaluation_protocol.md, docs/acceptance/real_history_local_runbook.md, docs/BUILD-PLAN.md, docs/STATE.md.
+
+---
+
 ## 2026-12-30 — Tighten MCP-A scope and SDK compatibility design
 
 **Task ledger:**
