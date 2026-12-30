@@ -338,9 +338,6 @@ def test_admin_audit_route_requires_admin_and_records_connection_actions(tmp_pat
         assert tested.status_code == 200, tested.text
         deleted = client.delete(f"/v1/connections/{connection_id}", headers=_headers())
         assert deleted.json() == {"deleted": True}
-        revoked = client.post("/v1/admin/revoke", headers=_headers(), json={"writer_id": "absent-writer"})
-        assert revoked.status_code == 200, revoked.text
-
         audit = client.get("/v1/admin/audit", headers=_headers())
         assert audit.status_code == 200, audit.text
         assert [row["action"] for row in audit.json()] == [
@@ -434,6 +431,9 @@ def test_memory_and_handoff_audit_is_metadata_only_and_scoped(tmp_path: Path) ->
             "readback": {"goal": f"Private handoff {canary}", "decisions": [], "open_items": []},
         })
         assert readback.status_code == 200, readback.text
+
+        revoked = client.post("/v1/admin/revoke", headers=_headers(), json={"writer_id": "absent-writer"})
+        assert revoked.status_code == 200, revoked.text
 
         audit = client.get("/v1/admin/audit", headers=_headers())
         assert audit.status_code == 200, audit.text
