@@ -116,7 +116,7 @@ Endpoint descriptions in the OpenAPI schema must say plainly what each is for, s
 - `edges` V (src, dst, type[mentions|supersedes|contests|derived_from|relates], event_id)
 - `nodes_fts` V (FTS5 over text, entity, attribute, value)
 - `embeddings` V (node_id, model_id, dim, vector BLOB)
-- `packets` (id, tenant, session_id, task_state JSON, key_episode_ids JSON, snapshot_event_id, created_at)
+- `packets` (id, tenant, project nullable for legacy packets, session_id, task_state JSON, key_episode_ids JSON, snapshot_event_id, created_at). New handoff events record project; resume/readback require tenant+project. Legacy rows with NULL project remain preserved but inaccessible.
 
 ## Data flow
 Write: auth → redact secrets → screen instruction-like text (quarantine if hit) → assign tier →
