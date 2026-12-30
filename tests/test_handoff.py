@@ -100,10 +100,16 @@ def test_readback_passes_when_goal_decisions_and_open_items_match(store, ctx):
 def test_packets_survive_rebuild_by_replaying_handoff_event(store, ctx):
     packet = store.handoff_save(ctx, "session-replay", TaskState(goal="Continue this project"))
     assert store.conn.execute("SELECT COUNT(*) FROM packets WHERE id = ?", (packet.id,)).fetchone()[0] == 1
+    assert store.conn.execute(
+        "SELECT project FROM packets WHERE id = ?", (packet.id,),
+    ).fetchone()["project"] == ctx.project
     store.rebuild_views()
     restored = store.handoff_resume(ctx, packet.id, "model-c", token_budget=100)
     assert restored.goal == "Continue this project"
     assert restored.packet_id == packet.id
+    assert store.conn.execute(
+        "SELECT project FROM packets WHERE id = ?", (packet.id,),
+    ).fetchone()["project"] == ctx.project
 
 
 def test_packet_is_tenant_isolated(store, ctx):
@@ -181,3 +187,7 @@ def test_existing_packet_schema_gets_nullable_project_column_and_fails_closed(tm
         assert row["project"] is None
         with pytest.raises(KeyError):
             migrated.handoff_resume(ctx, "p_legacy_packet", "model-legacy", token_budget=100)
+        with pytest.raises(KeyError):
+            migrated.handoff_readback(ctx, "p_legacy_packet", Readback(
+                goal="legacy", decisions=[], open_items=[],
+            ))
