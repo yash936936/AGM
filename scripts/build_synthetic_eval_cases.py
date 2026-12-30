@@ -161,11 +161,12 @@ def build_cases(repeats: int = DEFAULT_REPEATS, *, seed: int = 0, namespace: str
             _query(tenant, reader, pinned_entity, f"Who owns {pinned_entity}?"),
             expected=[pinned_value], forbidden=[old_value], operation=expiry, expect_abstain=False,
         ))
+        other_tenant = "tenant-b" if namespace == "synthetic-v2" else f"tenant-{namespace}-other"
         private_value, project_value = f"tenant-private-{suffix}", f"project-private-{suffix}"
         cases.append(_case(
             f"{namespace}-isolation-{suffix}", "tenant_isolation",
             [
-                _memory("tenant-b", f"writer-b-{suffix}", entity, "owner", private_value),
+                _memory(other_tenant, f"{namespace}-writer-b-{suffix}", entity, "owner", private_value),
                 _memory(tenant, writer, entity, "owner", project_value, project="other-project"),
             ],
             _query(tenant, reader, entity, query_text),
