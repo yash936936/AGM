@@ -8,7 +8,7 @@ import pytest
 from agm import Ctx, MemoryStore
 from agm.hub_state import (
     append_memory_audit, close_session, create_connection, create_session, delete_connection,
-    list_admin_audit, list_connections, list_sessions, test_connection as probe_connection,
+    ensure_hub_schema, list_admin_audit, list_connections, list_sessions, test_connection as probe_connection,
 )
 
 
@@ -233,6 +233,7 @@ def test_delete_rolls_back_when_audit_append_fails(tmp_path):
 
 def test_memory_audit_accepts_only_generated_ids_and_allowlisted_metadata(tmp_path):
     with MemoryStore(str(tmp_path / "hub-memory-audit.db")) as store:
+        ensure_hub_schema(store.conn)
         owner = _ctx()
         foreign = _ctx(project="project-b")
         append_memory_audit(
