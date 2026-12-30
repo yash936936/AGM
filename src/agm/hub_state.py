@@ -94,6 +94,40 @@ def _append_admin_audit(
     )
 
 
+_MEMORY_AUDIT_ACTIONS = {
+    "memory.written", "memory.retrieved", "memory.history_read",
+    "memory.superseded", "memory.deleted", "memory.context_read",
+    "memory.writer_revoked", "handoff.saved", "handoff.resumed", "handoff.readback",
+}
+_MEMORY_AUDIT_METADATA_KEYS = {
+    "status", "result_count", "abstained", "removed_count", "passed",
+}
+
+
+def append_memory_audit(
+    conn, ctx: Ctx, *, action: str, target_id: str = "collection",
+    metadata: dict[str, object] | None = None,
+) -> None:
+    """Append allowlisted operation metadata; never accept memory text or queries."""
+    if action not in _MEMORY_AUDIT_ACTIONS:
+        raise ValueError("unsupported memory audit action")
+    if not isinstance(target_id, str) or not target_id or len(target_id) > 128:
+        raise ValueError("memory audit target_id must contain 1 to 128 characters")
+    safe_metadata = metadata or {}
+    if not isinstance(safe_metadata, dict) or not set(safe_metadata).issubset(_MEMORY_AUDIT_METADATA_KEYS):
+        raise ValueError("memory audit metadata contains unsupported fields")
+    for key, value in safe_metadata.items():
+        if key in {"status"}:
+            if not isinstance(value, str) or len(value) > 32:
+                raise ValueError("memory audit status must be a short string")
+        elif key in {"result_count", "removed_count"}:
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"memory audit {key} must be a non-negative integer")
+        elif not isinstance(value, bool):
+            raise ValueError(f"memory audit {key} must be boolean")
+    _append_admin_audit(conn, ctx, action=action, target_id=target_id, metadata=safe_metadata)
+
+
 def list_admin_audit(conn, ctx: Ctx, *, limit: int = 50) -> list[dict[str, object]]:
     """List tenant/project administrative events; caller authorization is enforced by REST."""
     ensure_hub_schema(conn)
