@@ -50,6 +50,21 @@ For every finding, record a unique ID, affected component/commit, reproducible s
 
 The reviewer should inspect implementation and test evidence directly. Passing repository CI is useful input, not a substitute for this review.
 
+## Builder-prepared evidence, 2026-12-30
+
+This section records source inspection only. It is not independent review evidence and does not change any unchecked reviewer item.
+
+- Main baseline inspected: d632bef4c7ce3d50c8903cbc9c109b36258863e2. Exact push CI run #1190 passed; security audit run #50 passed.
+- API key records support SHA-256 hashes. The local key file is atomically replaced by the key helper and mode 0600 is attempted. Expiry metadata and a managed credential store are not implemented.
+- Key registry hot reload is present. A malformed replacement retains the last known-good registry; a missing key file loads an empty registry. Emergency revocation behavior and operator alerts need explicit tests and documentation.
+- Rate limiting is present at 120 requests per client address per 60 seconds by default, in-process only. Health is exempt. It is not a distributed limit.
+- Generic unhandled 500 responses and common security headers are present. Route-specific validation errors still need review for data/secret leakage.
+- The admin audit currently covers connection create/test/delete metadata. It does not yet provide the requested memory read/write/delete audit trail.
+- Cross-tenant/project checks exist for selected routes, but the full route × cross-tenant × cross-project × ID-guessing × wrong-scope matrix is not yet demonstrated in CI.
+- Draft data-flow inventory: docs/acceptance/threat_model.md. Owners and residual risks are identified there. The checklist remains NOT PERFORMED pending independent reviewer.
+
+**Outstanding before R3.4 can be called complete:** full route isolation matrix, approved credential lifecycle design and implementation, memory-operation audit decision/tests, log secrecy tests, pinned-commit checklist findings and independent reviewer sign-off.
+
 ## Sign-off
 
 - [ ] Findings have been triaged and assigned.
