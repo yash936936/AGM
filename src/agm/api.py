@@ -285,6 +285,11 @@ def create_app(
                 conn.execute(f"RELEASE SAVEPOINT {savepoint}")
             else:
                 conn.commit()
+                if action in {"memory.deleted", "memory.writer_revoked"}:
+                    # These core operations normally checkpoint after their own
+                    # top-level transaction. The API audit wrapper owns that
+                    # transaction, so preserve the checkpoint after its commit.
+                    store_obj._checkpoint()
             return result
         except BaseException:
             if nested:
