@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import sqlite3
 
 import pytest
@@ -441,7 +442,7 @@ def test_memory_and_handoff_audit_is_metadata_only_and_scoped(tmp_path: Path) ->
         "memory.context_read", "memory.superseded", "memory.deleted",
         "handoff.saved", "handoff.resumed", "handoff.readback",
     }.issubset(actions)
-    serialized = __import__("json").dumps(records, sort_keys=True)
+    serialized = json.dumps(records, sort_keys=True)
     assert canary not in serialized
     assert "Private text" not in serialized
     assert all(set(row["metadata"]).issubset({
