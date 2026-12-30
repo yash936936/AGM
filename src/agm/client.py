@@ -149,8 +149,16 @@ class AgmClient:
         return self._request("POST", path, {"readback": _model_to_dict(readback)})
 
     # sessions ---------------------------------------------------------------
-    def create_session(self, label: str = "") -> dict[str, Any]:
-        return self._request("POST", "/v1/sessions", {"label": label})
+    def create_session(self, label: str = "", *, scopes: list[str] | None = None,
+                       ttl_hours: int | None = None) -> dict[str, Any]:
+        body = {"label": label, "scopes": scopes, "ttl_hours": ttl_hours}
+        return self._request("POST", "/v1/sessions", {k: v for k, v in body.items() if v is not None})
+
+    def close_session(self, session_id: str) -> dict[str, Any]:
+        return self._request("POST", f"/v1/sessions/{urllib.parse.quote(session_id, safe='')}/close", {})
+
+    def whoami(self) -> dict[str, Any]:
+        return self._request("GET", "/v1/whoami")
 
     def list_sessions(self, limit: int = 50) -> Any:
         return self._request("GET", "/v1/sessions", params={"limit": limit})

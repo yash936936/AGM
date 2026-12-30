@@ -24,6 +24,7 @@ import {
   type MemoryHistoryItem,
   type ReadbackReport,
   type RetrievedMemory,
+  type NewSession,
   type SessionRecord,
   type TaskState
 } from "./api";
@@ -42,6 +43,10 @@ function messageOf(error: unknown): string {
 
 function lines(value: string): string[] {
   return value.split("\n").map(item => item.trim()).filter(Boolean);
+}
+
+function mcpConfig(baseUrl: string, token: string) {
+  return JSON.stringify({ mcpServers: { agm: { command: "agm", args: ["serve-mcp"], env: { AGM_BASE_URL: baseUrl.replace(/\/$/, ""), AGM_API_KEY: token } } } }, null, 2);
 }
 
 function ErrorText({ children }: { children: string }) {
@@ -186,6 +191,9 @@ function ActiveMemory({ baseUrl, apiKey }: Omit<Props, "page">) {
 function Sessions({ baseUrl, apiKey }: Omit<Props, "page">) {
   const [sessions, setSessions] = useState<SessionRecord[]>([]);
   const [label, setLabel] = useState("");
+  const [readOnly, setReadOnly] = useState(false);
+  const [issued, setIssued] = useState<NewSession | null>(null);
+  const [copied, setCopied] = useState("");
   const [selectedSession, setSelectedSession] = useState("");
   const [sessionError, setSessionError] = useState("");
   const [loading, setLoading] = useState(false);
@@ -225,7 +233,10 @@ function Sessions({ baseUrl, apiKey }: Omit<Props, "page">) {
   const create = async () => {
     setSessionError("");
     try {
-      const row = await createSession(baseUrl, apiKey, label);
+      setIssued(null);
+      setCopied("");
+      const row = await createSession(baseUrl, apiKey, label, readOnly);
+      if (row.token) setIssued(row);
       setLabel("");
       await refresh();
       setSelectedSession(row.id);
@@ -297,6 +308,17 @@ function Sessions({ baseUrl, apiKey }: Omit<Props, "page">) {
       <section className="panel module-card">
         <div className="panel-heading"><div><h2>Sessions</h2><p>Sessions are scoped to the authenticated tenant, project and writer.</p></div><button className="secondary-button" onClick={() => void refresh()} disabled={loading}>{loading ? "Refreshing…" : "Refresh"}</button></div>
         <div className="module-inline-form"><input aria-label="Session label" value={label} onChange={event => setLabel(event.target.value)} placeholder="New session label" /><button className="primary-button" onClick={() => void create()}>Create session <span>↗</span></button></div>
+        <label className="check-row"><input type="checkbox" checked={readOnly} onChange={event => setReadOnly(event.target.checked)} /> Read-only token</label>
+        {issued && <div className="token-card" role="status">
+          <strong>Token for “{issued.label || issued.id}” is shown only now</strong>
+          <p>Expires {issued.expires_at}. Add this to your MCP host configuration. If <code>agm</code> is not on the host’s PATH, use the full path to it.</p>
+          <pre className="mcp-config"><code>{mcpConfig(baseUrl, issued.token)}</code></pre>
+          <div className="connection-controls">
+            <button className="primary-button" onClick={() => void navigator.clipboard.writeText(mcpConfig(baseUrl, issued.token)).then(() => setCopied("Copied."), () => setCopied("Copy failed. Select the text and copy it manually."))}>Copy configuration</button>
+            <button className="secondary-button" onClick={() => setIssued(null)}>Dismiss</button>
+            <span>{copied}</span>
+          </div>
+        </div>}
         <ErrorText>{sessionError}</ErrorText>
         <div className="session-list">{sessions.map(session => <article className={selectedSession === session.id ? "session-row selected" : "session-row"} key={session.id}>
           <button className="session-select" onClick={() => setSelectedSession(session.id)}><strong>{session.label || "Untitled session"}</strong><span>{session.id}</span><small>{session.status} · updated {session.updated_at}</small></button>

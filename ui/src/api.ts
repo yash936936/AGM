@@ -81,9 +81,12 @@ export async function request<T>(
       401: "API key is missing or invalid.",
       403: "This API key does not have permission for this operation.",
       404: "The requested AGM resource was not found.",
-      422: "AGM rejected the request. Check the query and try again."
+      422: "AGM rejected the request."
     };
-    throw new ApiError(messages[response.status] ?? `AGM returned HTTP ${response.status}.`, response.status);
+    const body: unknown = await response.json().catch(() => null);
+    const detail = body && typeof body === "object" && "detail" in body && typeof body.detail === "string" ? body.detail : "";
+    const base = messages[response.status] ?? `AGM returned HTTP ${response.status}.`;
+    throw new ApiError(detail ? `${base} ${detail}` : base, response.status);
   }
   return response.json() as Promise<T>;
 }
@@ -246,10 +249,12 @@ export async function listSessions(baseUrl: string, apiKey: string): Promise<Ses
   return request<SessionRecord[]>(baseUrl, apiKey, "/v1/sessions?limit=100");
 }
 
-export async function createSession(baseUrl: string, apiKey: string, label: string): Promise<SessionRecord> {
-  return request<SessionRecord>(baseUrl, apiKey, "/v1/sessions", {
+export type NewSession = SessionRecord & { token: string; scopes: string[]; expires_at: string };
+
+export async function createSession(baseUrl: string, apiKey: string, label: string, readOnly = false): Promise<NewSession> {
+  return request<NewSession>(baseUrl, apiKey, "/v1/sessions", {
     method: "POST",
-    body: JSON.stringify({ label })
+    body: JSON.stringify(readOnly ? { label, scopes: ["memory:read"] } : { label })
   });
 }
 

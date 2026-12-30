@@ -16,7 +16,7 @@ import numpy as np
 from .db import connect
 from .embed import Embedder, HashEmbedder
 from .events import HybridLogicalClock, append_event, decode_payload, utc_now
-from .guard import inspect_write_item, sanitize_task_state, sanitize_value
+from .guard import inspect_write_item, has_instruction_text, sanitize_task_state, sanitize_value
 from .trust import is_probationary, tier_weight
 from .models import (
     Ctx, DeleteResult, ExpiryResult, Node, Readback, ReadbackReport, RevokeResult, TaskState,
@@ -1100,8 +1100,9 @@ class MemoryStore:
             )
         }
         if mentioned_entity_ids:
+            from .retrieve import named_attribute
             rows = [row for row in rows if str(row["entity_id"]) in mentioned_entity_ids]
-            answer_slot = _flat_attribute_intent(query)
+            answer_slot = named_attribute(query, rows, mentioned_entity_ids) or _flat_attribute_intent(query)
             # Flat retrieval returns only the anchored entity's own facts. A relational
             # question does not authorize following edges; the direct answer remains
             # useful and the hard entity filter prevents linked entities from leaking in.
@@ -1131,9 +1132,11 @@ class MemoryStore:
             if fts_q:
                 try:
                     fts_rows = self.conn.execute(
-                        """SELECT node_id, bm25(nodes_fts) AS bm25_score
-                           FROM nodes_fts WHERE nodes_fts MATCH ? ORDER BY bm25_score LIMIT 50""",
-                        (fts_q,),
+                        """SELECT nodes_fts.node_id AS node_id, bm25(nodes_fts) AS bm25_score
+                           FROM nodes_fts JOIN nodes n ON n.id = nodes_fts.node_id
+                           WHERE nodes_fts MATCH ? AND n.tenant = ? AND n.project = ?
+                           ORDER BY bm25_score LIMIT 50""",
+                        (fts_q, ctx.tenant_id, ctx.project),
                     ).fetchall()
                     fts_ids = [str(r["node_id"]) for r in fts_rows if str(r["node_id"]) in eligible_ids]
                     for frow in fts_rows:
@@ -1264,6 +1267,12 @@ class MemoryStore:
         # The predecessor's original event remains available for deterministic replay.
         source_event_id = int(row["event_id"])
         self.conn.execute("UPDATE events SET payload = ? WHERE id = ?", ('{"scrubbed":true}', source_event_id))
+        # Corroboration and no-op events hold their own copy of the deleted text.
+        self.conn.execute(
+            """UPDATE events SET payload = ? WHERE tenant = ? AND type IN ('corroborate', 'idempotency_noop')
+               AND instr(payload, ?) > 0""",
+            ('{"scrubbed":true}', ctx.tenant_id, item_id),
+        )
         payload = {"item_id": item_id}
         if restore_node_id is not None:
             payload["restore_node_id"] = restore_node_id
@@ -1617,6 +1626,8 @@ class MemoryStore:
         if not session_id.strip():
             raise ValueError("session_id must be non-empty")
         task_state, _ = sanitize_task_state(task_state)
+        if has_instruction_text(task_state.model_dump(mode="json")):
+            raise ValueError("Handoff rejected: it contains instruction-like text. Rephrase it and save again.")
         session_id, _ = sanitize_value(session_id)
         snapshot_row = self.conn.execute("SELECT COALESCE(MAX(id), 0) FROM events").fetchone()
         snapshot_event_id = int(snapshot_row[0]) if snapshot_row else 0

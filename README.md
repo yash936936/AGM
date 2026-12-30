@@ -11,7 +11,27 @@ A Python memory layer for AI agents. Event-sourced SQLite core; graph, keyword a
 - **Python client:** `from agm import AgmClient` (standard library only)
 - **CLI:** `python -m agm …`, including `mem` / `handoff` wrappers for shell-based agents (Claude Code, Codex) `connect` to issue a scoped agent key, and `active` read-only context helpers
 
-MCP was removed in v0.6.0 (decision D-042). See [`docs/QUICKSTART.md`](docs/QUICKSTART.md) to connect an agent in 5 minutes.
+MCP is available again as a thin stdio adapter (D-069). See [`docs/QUICKSTART.md`](docs/QUICKSTART.md) to connect an agent in 5 minutes.
+
+## Run it with MCP (prototype)
+
+```bash
+python -m pip install -e ".[mcp]"
+cd ui && npm install && npm run build && cd ..   # optional dashboard
+agm start                                        # prints your owner key on first run
+```
+
+In a second terminal, open one session per agent (bash shown; PowerShell: `$env:AGM_API_KEY="..."`):
+
+```bash
+export AGM_API_KEY="<owner key>"
+agm session new "claude"      # prints an MCP config block with this session's token
+agm session new "cursor" --read-only
+agm session list
+agm session revoke <session id>
+```
+
+Paste each block into that agent's MCP configuration. Tokens expire after 7 days (`--ttl-hours`), are stored only as hashes, and stop working when the session is revoked or the issuing key is removed. Sessions of one key share that key's memory; they separate access, not data. Local machine only.
 
 ## Quick start
 

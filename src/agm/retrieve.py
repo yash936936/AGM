@@ -95,9 +95,11 @@ def _query_features(store: Any, ctx: Ctx, query: str, rows: list[sqlite3.Row]) -
     if fts_query:
         try:
             fts_rows = store.conn.execute(
-                """SELECT node_id, bm25(nodes_fts) AS bm25_score
-                   FROM nodes_fts WHERE nodes_fts MATCH ? ORDER BY bm25_score LIMIT ?""",
-                (fts_query, SEED_LIMIT),
+                """SELECT nodes_fts.node_id AS node_id, bm25(nodes_fts) AS bm25_score
+                   FROM nodes_fts JOIN nodes n ON n.id = nodes_fts.node_id
+                   WHERE nodes_fts MATCH ? AND n.tenant = ? AND n.project = ?
+                   ORDER BY bm25_score LIMIT ?""",
+                (fts_query, ctx.tenant_id, ctx.project, SEED_LIMIT),
             ).fetchall()
             for row in fts_rows:
                 node_id = str(row["node_id"])
@@ -275,6 +277,17 @@ def _query_attribute_intent(query: str) -> str | None:
     for attribute, pattern in patterns:
         if re.search(pattern, text):
             return attribute
+    return None
+
+
+def named_attribute(query: str, rows, entity_ids) -> str | None:
+    """An attribute the query names outright beats a slot guessed from synonyms."""
+    text = query.casefold()
+    for row in rows:
+        attribute = row["attribute"]
+        if attribute and str(row["entity_id"]) in entity_ids and re.search(
+                rf"(?<!\w){re.escape(str(attribute).casefold().replace('_', ' '))}(?!\w)", text):
+            return str(attribute)
     return None
 
 
@@ -635,6 +648,8 @@ def graph_retrieve(
     candidate_ids = seed_pool_ids | expansion_ids | selected_seed_ids
     attribute_intent = _query_attribute_intent(query)
     hop_intent = _query_hop_intent(query)
+    if not directed_relation_query:
+        attribute_intent = named_attribute(query, rows, target_entity_ids) or attribute_intent
     # Candidate-specific features for all rows, including graph neighbours outside the initial top 50.
     for node_id in candidate_ids:
         if node_id not in relevance:

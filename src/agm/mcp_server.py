@@ -54,6 +54,14 @@ def build_server(client: AgmClient) -> MCPServer:
 
     @server.tool()
     @_explain
+    def memory_whoami() -> str:
+        """Show which workspace, session and permissions this connection has."""
+        me = client.whoami()
+        return (f"tenant={me['tenant_id']} project={me['project']} session={me.get('session_id') or 'none'} "
+                f"scopes={','.join(me['scopes'])}")
+
+    @server.tool()
+    @_explain
     def memory_recall(query: str, entity: str | None = None, k: int = 5) -> str:
         """Search stored project memory. Pass entity when you know its exact name."""
         result = client.retrieve(query, entity=entity, k=max(1, min(k, _MAX_K)))

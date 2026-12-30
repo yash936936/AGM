@@ -5,6 +5,7 @@ run through the CLI to bind a host with an explicit loopback check.
 """
 from __future__ import annotations
 
+import asyncio
 import logging
 import math
 import time
@@ -23,7 +24,8 @@ from .active_memory_turn import begin_active_memory_turn, review_active_memory_p
 from .config import KeyIdentity, KeyRegistry, ReloadingKeyRegistry, database_path, ensure_loopback_host, load_key_registry
 from .models import Ctx, Readback, RetrieveResult, TaskState, WriteItem, WriteResult
 from .store import MemoryStore
-from .hub_state import (append_memory_audit, close_session, create_connection, create_session, delete_connection, ensure_hub_schema, list_admin_audit, list_connections, list_sessions, test_connection)
+from .session_tokens import DEFAULT_TTL_HOURS, check_token_request, ensure_token_schema, issue_token, resolve_token
+from .hub_state import (probe_endpoint, connection_endpoint, append_memory_audit, close_session, create_connection, create_session, delete_connection, ensure_hub_schema, list_admin_audit, list_connections, list_sessions, test_connection)
 
 _LOG = logging.getLogger(__name__)
 
@@ -100,6 +102,8 @@ MAX_BODY_BYTES = 1_000_000
 
 class SessionCreateRequest(RequestModel):
     label: str = Field(default="", max_length=120)
+    scopes: list[str] | None = None
+    ttl_hours: int = DEFAULT_TTL_HOURS
 
 
 class ConnectionCreateRequest(RequestModel):
@@ -125,6 +129,7 @@ def create_app(
     store_factory: Callable[[], MemoryStore] | None = None,
     rate_limit_requests: int = 120,
     rate_limit_window_seconds: float = 60.0,
+    ui_dir: str | Path | None = None,
 ) -> FastAPI:
     """App factory used by the CLI and isolated API tests."""
     if isinstance(rate_limit_requests, bool) or not isinstance(rate_limit_requests, int) or rate_limit_requests < 1:
@@ -142,6 +147,7 @@ def create_app(
         if app.state.store is None:
             app.state.store = store_factory() if store_factory is not None else MemoryStore(db_target)
         ensure_hub_schema(app.state.store.conn)
+        ensure_token_schema(app.state.store.conn)
         try:
             yield
         finally:
@@ -160,6 +166,18 @@ def create_app(
     )
     app.state.store = store
     app.state.key_registry = registry
+
+    allowed_hosts = {"127.0.0.1", "localhost", "[::1]", "testserver"}
+
+    @app.middleware("http")
+    async def reject_foreign_host(request: Request, call_next):
+        # Blocks DNS rebinding: a web page resolving its own name to 127.0.0.1.
+        host = request.headers.get("host", "").lower()
+        name = host[: host.find("]") + 1] if host.startswith("[") else host.split(":")[0]
+        if name not in allowed_hosts:
+            from fastapi.responses import JSONResponse
+            return JSONResponse({"detail": "Host header is not a loopback name."}, status_code=421)
+        return await call_next(request)
 
     @app.middleware("http")
     async def limit_body_size(request: Request, call_next):
@@ -180,7 +198,7 @@ def create_app(
     @app.middleware("http")
     async def api_security_headers_and_rate_limit(request: Request, call_next):
         response = None
-        if request.url.path != "/healthz":
+        if request.url.path == "/v1" or request.url.path.startswith("/v1/"):
             client_host = request.client.host if request.client is not None else "unknown"
             now = time.monotonic()
             started, count = rate_buckets.get(client_host, (now, 0))
@@ -218,6 +236,10 @@ def create_app(
         response.headers["Permissions-Policy"] = "camera=(), microphone=(), geolocation=()"
         response.headers["Cross-Origin-Opener-Policy"] = "same-origin"
         response.headers["Cache-Control"] = "no-store"
+        if request.url.path not in {"/docs", "/redoc"}:
+            response.headers["Content-Security-Policy"] = (
+                "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; "
+                "object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
         response.headers["Pragma"] = "no-cache"
         if request.url.scheme == "https":
             response.headers["Strict-Transport-Security"] = "max-age=63072000; includeSubDomains"
@@ -232,6 +254,11 @@ def create_app(
     ) -> KeyIdentity:
         candidate = _extract_key(x_api_key, authorization)
         identity = request.app.state.key_registry.authenticate(candidate)
+        request.state.session_id = None
+        if identity is None and candidate and request.app.state.store is not None:
+            found = resolve_token(request.app.state.store.conn, request.app.state.key_registry, candidate)
+            if found is not None:
+                identity, request.state.session_id = found
         if identity is None:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
@@ -553,15 +580,29 @@ def create_app(
             raise api_error(exc) from exc
 
 
+    def require_key_holder(request: Request) -> None:
+        if request.state.session_id is not None:
+            raise HTTPException(status_code=403, detail="Session tokens cannot manage sessions; use an API key.")
+
+    @app.get("/v1/whoami", tags=["sessions"])
+    async def whoami(request: Request, identity: KeyIdentity = Depends(current_identity)) -> dict[str, Any]:
+        return {"tenant_id": identity.ctx.tenant_id, "project": identity.ctx.project,
+                "writer_id": identity.ctx.writer_id, "trust_tier": identity.ctx.tier,
+                "scopes": sorted(identity.scopes), "session_id": request.state.session_id}
+
     @app.post("/v1/sessions", tags=["sessions"])
     async def session_create(
         payload: SessionCreateRequest,
         request: Request,
         identity: KeyIdentity = Depends(require_scope("memory:write")),
     ) -> dict[str, Any]:
+        require_key_holder(request)
         try:
-            return create_session(request_store(request).conn, identity.ctx, payload.label)
-        except (ValueError, KeyError) as exc:
+            conn = request_store(request).conn
+            scopes = check_token_request(identity, payload.scopes, payload.ttl_hours)
+            session = create_session(conn, identity.ctx, payload.label)
+            return {**session, **issue_token(conn, identity, session["id"], scopes, payload.ttl_hours)}
+        except (ValueError, KeyError, PermissionError) as exc:
             raise api_error(exc) from exc
 
     @app.get("/v1/sessions", tags=["sessions"])
@@ -570,6 +611,7 @@ def create_app(
         limit: int = 50,
         identity: KeyIdentity = Depends(require_scope("memory:read")),
     ) -> list[dict[str, Any]]:
+        require_key_holder(request)
         try:
             return list_sessions(request_store(request).conn, identity.ctx, limit=limit)
         except (ValueError, KeyError) as exc:
@@ -581,6 +623,7 @@ def create_app(
         request: Request,
         identity: KeyIdentity = Depends(require_scope("memory:write")),
     ) -> dict[str, bool]:
+        require_key_holder(request)
         try:
             return {"closed": close_session(request_store(request).conn, identity.ctx, session_id)}
         except (ValueError, KeyError) as exc:
@@ -617,7 +660,11 @@ def create_app(
         identity: KeyIdentity = Depends(require_scope("admin")),
     ) -> dict[str, Any]:
         try:
-            return test_connection(request_store(request).conn, identity.ctx, connection_id)
+            conn = request_store(request).conn
+            # Probe in a thread: probing this same server on the event loop would deadlock.
+            endpoint = connection_endpoint(conn, identity.ctx, connection_id)
+            outcome = await asyncio.to_thread(probe_endpoint, endpoint)
+            return test_connection(conn, identity.ctx, connection_id, outcome=outcome)
         except (ValueError, KeyError) as exc:
             raise api_error(exc) from exc
 
@@ -631,6 +678,11 @@ def create_app(
             return {"deleted": delete_connection(request_store(request).conn, identity.ctx, connection_id)}
         except (ValueError, KeyError) as exc:
             raise api_error(exc) from exc
+
+    if ui_dir is not None and (Path(ui_dir) / "index.html").is_file():
+        from fastapi.staticfiles import StaticFiles
+        # Mounted last so API routes always win; same origin, so no CORS is needed.
+        app.mount("/", StaticFiles(directory=str(ui_dir), html=True), name="dashboard")
 
     return app
 

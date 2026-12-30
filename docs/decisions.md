@@ -628,3 +628,7 @@
 **Why:** Writer revocation removes materialized nodes while retaining source events for audit. The retention scrub path must not accidentally bypass the pinned-memory policy merely because the node is no longer present.
 
 **Affects:** `src/agm/store.py`, retention regression tests and lifecycle documentation. No new dependency or public API change.
+
+## D-074 — Per-session tokens and local-hardening changes
+
+Sessions issue hashed, expiring `agms_` tokens that cannot exceed the issuing key (trust capped at `trusted_agent`, same writer_id). New agent keys no longer get `memory:delete` unless `--allow-delete` is used; existing keys are unchanged. The API rejects non-loopback Host headers. Handoffs with instruction-like text are refused. An attribute named in a query overrides the synonym-guessed slot.

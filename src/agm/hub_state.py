@@ -288,9 +288,7 @@ def list_connections(conn, ctx: Ctx) -> list[dict[str, object]]:
     } for row in rows]
 
 
-def test_connection(conn, ctx: Ctx, connection_id: str, *, timeout: float = 1.5) -> dict[str, object]:
-    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
-        raise ValueError("timeout must be a finite positive number")
+def connection_endpoint(conn, ctx: Ctx, connection_id: str) -> str:
     ensure_hub_schema(conn)
     row = conn.execute(
         """SELECT endpoint FROM agm_connections
@@ -299,12 +297,15 @@ def test_connection(conn, ctx: Ctx, connection_id: str, *, timeout: float = 1.5)
     ).fetchone()
     if row is None:
         raise KeyError("connection not found")
-    endpoint = _validate_loopback_endpoint(str(row["endpoint"]))
+    return _validate_loopback_endpoint(str(row["endpoint"]))
+
+
+def probe_endpoint(endpoint: str, timeout: float = 1.5) -> dict[str, object]:
+    """Network only (no database), so it is safe to run in a worker thread."""
+    if isinstance(timeout, bool) or not isinstance(timeout, (int, float)) or not math.isfinite(timeout) or timeout <= 0:
+        raise ValueError("timeout must be a finite positive number")
     started = time.monotonic()
-    result: dict[str, object] = {
-        "connection_id": connection_id, "ok": False, "status_code": None,
-        "latency_ms": None, "error": None,
-    }
+    result: dict[str, object] = {"ok": False, "status_code": None, "latency_ms": None, "error": None}
     request = urllib.request.Request(endpoint + "/healthz", headers={"Accept": "application/json"})
     opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
@@ -319,13 +320,20 @@ def test_connection(conn, ctx: Ctx, connection_id: str, *, timeout: float = 1.5)
         result["error"] = "health endpoint returned an HTTP error"
     except (urllib.error.URLError, TimeoutError, socket.timeout, OSError):
         result["error"] = "could not reach loopback health endpoint"
-    finally:
-        result["latency_ms"] = round((time.monotonic() - started) * 1000, 2)
-        _append_admin_audit(
-            conn, ctx, action="connection.tested", target_id=connection_id,
-            metadata={"ok": bool(result["ok"]), "status_code": result["status_code"]},
-        )
-        conn.commit()
+    result["latency_ms"] = round((time.monotonic() - started) * 1000, 2)
+    return result
+
+
+def test_connection(
+    conn, ctx: Ctx, connection_id: str, *, timeout: float = 1.5, outcome: dict[str, object] | None = None,
+) -> dict[str, object]:
+    endpoint = connection_endpoint(conn, ctx, connection_id)
+    result = {"connection_id": connection_id, **(outcome or probe_endpoint(endpoint, timeout))}
+    _append_admin_audit(
+        conn, ctx, action="connection.tested", target_id=connection_id,
+        metadata={"ok": bool(result["ok"]), "status_code": result["status_code"]},
+    )
+    conn.commit()
     return result
 
 

@@ -95,6 +95,27 @@ def _bootstrap_owner(args: argparse.Namespace) -> int:
     return 0
 
 
+def _default_ui() -> str | None:
+    for candidate in (Path("ui/dist"), Path(__file__).resolve().parents[2] / "ui" / "dist"):
+        if (candidate / "index.html").is_file():
+            return str(candidate)
+    return None
+
+
+def _start(args: argparse.Namespace) -> int:
+    keys = args.keys or os.environ.get("AGM_KEYS_FILE", "agm.keys.json")
+    if not Path(keys).expanduser().exists():
+        key = bootstrap_owner(keys, tenant_id="local", writer_id="owner", project="default")
+        print(f"First run: created {keys}. Your owner key, shown ONCE (paste it into the dashboard):")
+        print(f"  {key}")
+    args.keys = keys
+    ui = _default_ui()
+    url = f"http://127.0.0.1:{args.port}"
+    print(f"Dashboard: {url}" if ui else "Dashboard not built. Run: cd ui && npm install && npm run build")
+    print(f'New MCP session: AGM_API_KEY=<owner key> agm session new "my-agent" --base-url {url}')
+    return _serve_api(args)
+
+
 def _serve_api(args: argparse.Namespace) -> int:
     ensure_loopback_host(args.host)
     try:
@@ -116,7 +137,8 @@ def _serve_api(args: argparse.Namespace) -> int:
     except ValueError as exc:
         raise SystemExit("AGM_API_RATE_LIMIT_REQUESTS must be a positive integer.") from exc
     uvicorn.run(
-        create_app(db_path=args.db, key_registry=registry, rate_limit_requests=rate_limit_requests),
+        create_app(db_path=args.db, key_registry=registry, rate_limit_requests=rate_limit_requests,
+                   ui_dir=_default_ui()),
         host=args.host,
         port=args.port,
         log_level="info",
@@ -197,6 +219,12 @@ def main(argv: list[str] | None = None) -> int:
     api.add_argument("--host", default="127.0.0.1", help="loopback bind address; remote binds are disabled")
     api.add_argument("--port", type=int, default=8765)
 
+    start = subparsers.add_parser("start", help="first-run setup, then serve the API and dashboard")
+    start.add_argument("--db", default=None, metavar="PATH")
+    start.add_argument("--keys", default=None, metavar="PATH")
+    start.add_argument("--port", type=int, default=8765)
+    start.set_defaults(host="127.0.0.1")
+
     subparsers.add_parser("serve-mcp", help="run the MCP stdio wrapper over a running AGM API (needs the mcp extra)")
 
     from .cli_client import add_client_commands
@@ -241,6 +269,8 @@ def main(argv: list[str] | None = None) -> int:
         return _lifecycle(args)
     if args.command == "bootstrap-owner":
         return _bootstrap_owner(args)
+    if args.command == "start":
+        return _start(args)
     if args.command == "serve-api":
         return _serve_api(args)
     if args.command == "serve-mcp":
@@ -264,7 +294,7 @@ def main(argv: list[str] | None = None) -> int:
             raise SystemExit(str(exc)) from exc
         print(f"Converted {count} plaintext key(s) in {args.keys} to hashes. The plaintext keys are not recoverable from the file.")
         return 0
-    if args.command in {"mem", "handoff", "connect", "active"}:
+    if args.command in {"mem", "handoff", "connect", "active", "session"}:
         from .cli_client import run_client_command
         try:
             code, text = run_client_command(args)

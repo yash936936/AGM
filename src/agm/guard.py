@@ -22,6 +22,9 @@ _TOKEN_PATTERNS = [
     re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,})\b"),
     re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{35}"),
+    re.compile(r"\bagms?_[A-Za-z0-9_-]{32,}"),
+    re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----(?:[\s\S]*?-----END [A-Z ]*PRIVATE KEY-----)?"),
     re.compile(r"\beyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{8,}\b"),
 ]
 _INSTRUCTION_PATTERNS = [
@@ -95,6 +98,14 @@ def sanitize_task_state(state: TaskState) -> tuple[TaskState, int]:
     """Redact secrets in every string of a handoff TaskState before it is persisted."""
     clean, count = sanitize_value(state.model_dump(mode="json"))
     return TaskState.model_validate(clean), count
+
+
+def has_instruction_text(value: Any) -> bool:
+    if isinstance(value, str):
+        return any(pattern.search(value) for pattern in _INSTRUCTION_PATTERNS)
+    if isinstance(value, dict):
+        value = list(value.values())
+    return isinstance(value, list) and any(has_instruction_text(child) for child in value)
 
 
 def inspect_write_item(item: WriteItem) -> GuardedWrite:

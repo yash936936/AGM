@@ -53,7 +53,7 @@ class Server:
 def env(tmp_path):
     keys = tmp_path / "keys.json"
     bootstrap_owner(keys, tenant_id="t1")
-    rw = add_agent_key(keys, name="agent-rw")
+    rw = add_agent_key(keys, name="agent-rw", scopes=("memory:read", "memory:write", "memory:delete"))
     ro = add_agent_key(keys, name="agent-ro", scopes=("memory:read",))
     with Server(keys, tmp_path / "m.db") as server:
         yield {"url": server.url, "rw": rw, "ro": ro, "keys": keys}

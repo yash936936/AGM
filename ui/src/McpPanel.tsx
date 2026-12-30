@@ -6,6 +6,7 @@ type Props = {
 };
 
 const tools = [
+  ["memory_whoami", "Show the workspace, session and permissions of this connection."],
   ["memory_recall", "Search tenant-scoped memory and return relevant, untrusted records."],
   ["memory_remember", "Store a fact, episode or procedure through the normal guarded write path."],
   ["memory_history", "Read current and previous values for an entity."],
@@ -52,8 +53,8 @@ export default function McpPanel({ baseUrl, apiReachable }: Props) {
             <code className="mcp-command">agm serve-api</code>
             <p>Keep the API bound to loopback. The default MCP client endpoint is http://127.0.0.1:8765.</p>
           </Step>
-          <Step number="03" title="Create a scoped API key">
-            <p>Use a key with only the memory read/write scopes needed by the agent. Do not use an owner or admin key.</p>
+          <Step number="03" title="Create a session token">
+            <p>Open Sessions and create one session per agent. Its token can be revoked on its own by closing the session.</p>
           </Step>
           <Step number="04" title="Add the host configuration">
             <p>Use the JSON example for a Claude Desktop-style MCP configuration. Replace the key placeholder locally.</p>
@@ -68,7 +69,7 @@ export default function McpPanel({ baseUrl, apiReachable }: Props) {
       </div>
 
       <section className="panel mcp-card">
-        <div className="panel-heading"><div><h3>Available MCP tools</h3><p>Five tools exposed by the current adapter; no delete or explicit supersede operation.</p></div><span className="status-tag neutral">D-069</span></div>
+        <div className="panel-heading"><div><h3>Available MCP tools</h3><p>Six tools exposed by the current adapter; no delete or explicit supersede operation.</p></div><span className="status-tag neutral">D-069</span></div>
         <div className="mcp-tool-list">
           {tools.map(([name, description]) => <article key={name}><code>{name}</code><p>{description}</p></article>)}
         </div>

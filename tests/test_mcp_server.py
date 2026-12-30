@@ -50,7 +50,7 @@ def test_exposes_no_destructive_tools(api):
         async with Client(build_server(api)) as mcp:
             return {t.name for t in (await mcp.list_tools()).tools}
     assert asyncio.run(run()) == {
-        "memory_recall", "memory_remember", "memory_history", "handoff_save", "handoff_resume"}
+        "memory_recall", "memory_remember", "memory_history", "handoff_save", "handoff_resume", "memory_whoami"}
 
 
 def test_remember_correct_recall_history(api):
@@ -91,4 +91,4 @@ def test_stdio_server_starts_from_cli(api):
             env={**os.environ, "AGM_API_KEY": api._api_key, "AGM_BASE_URL": api.base_url})
         async with Client(stdio_client(params)) as mcp:
             return len((await mcp.list_tools()).tools)
-    assert asyncio.run(run()) == 5
+    assert asyncio.run(run()) == 6
