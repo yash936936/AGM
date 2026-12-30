@@ -138,18 +138,14 @@ def test_guessed_resource_ids_do_not_cross_project_or_tenant(api: TestClient, id
     assert api.post(f"/v1/connections/{connection_id}/test", headers=foreign).status_code == 404
     assert api.delete(f"/v1/connections/{connection_id}", headers=foreign).json() == {"deleted": False}
 
-    if identity == "other-tenant":
-        resume = api.post(f"/v1/handoff/{packet_id}/resume", headers=foreign, json={
-            "target_model": "test-model", "token_budget": 50,
-        })
-        assert resume.status_code == 404
-        readback = api.post(f"/v1/handoff/{packet_id}/readback", headers=foreign, json={
-            "readback": {"goal": "owner-only handoff marker", "decisions": [], "open_items": []},
-        })
-        assert readback.status_code == 404
-    # Cross-project handoff isolation is intentionally not asserted here:
-    # the packets table currently has no project column. It needs a reviewed
-    # additive migration and a fail-closed policy for legacy packets first.
+    resume = api.post(f"/v1/handoff/{packet_id}/resume", headers=foreign, json={
+        "target_model": "test-model", "token_budget": 50,
+    })
+    assert resume.status_code == 404
+    readback = api.post(f"/v1/handoff/{packet_id}/readback", headers=foreign, json={
+        "readback": {"goal": "owner-only handoff marker", "decisions": [], "open_items": []},
+    })
+    assert readback.status_code == 404
     foreign_audit = api.get("/v1/admin/audit", headers=foreign)
     assert foreign_audit.status_code == 200, foreign_audit.text
     foreign_rows = foreign_audit.json()
