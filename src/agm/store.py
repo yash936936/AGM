@@ -916,8 +916,8 @@ class MemoryStore:
 
     def _supersede_unguarded(self, ctx: Ctx, fact_id: str, item: WriteItem, reason: str) -> WriteResult:
         old = self.conn.execute(
-            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND status = 'active'",
-            (fact_id, ctx.tenant_id),
+            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND project = ? AND status = 'active'",
+            (fact_id, ctx.tenant_id, ctx.project),
         ).fetchone()
         if old is None:
             raise KeyError(fact_id)
