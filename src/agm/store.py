@@ -863,8 +863,8 @@ class MemoryStore:
         self, ctx: Ctx, item: WriteItem, fact_id: str, reason: str
     ) -> WriteResult:
         old = self.conn.execute(
-            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND status = 'active'",
-            (fact_id, ctx.tenant_id),
+            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND project = ? AND status = 'active'",
+            (fact_id, ctx.tenant_id, ctx.project),
         ).fetchone()
         if old is None:
             raise KeyError(fact_id)
@@ -1217,7 +1217,7 @@ class MemoryStore:
     @_atomic_mutation(checkpoint=True)
     def delete(self, ctx: Ctx, item_id: str) -> DeleteResult:
         row = self.conn.execute(
-            "SELECT * FROM nodes WHERE id = ? AND tenant = ?", (item_id, ctx.tenant_id)
+            "SELECT * FROM nodes WHERE id = ? AND tenant = ? AND project = ?", (item_id, ctx.tenant_id, ctx.project)
         ).fetchone()
         if row is None:
             return DeleteResult(deleted=False, removed={"nodes": 0, "nodes_fts": 0, "embeddings": 0, "edges": 0})
@@ -1649,7 +1649,7 @@ class MemoryStore:
         if not target_model.strip():
             raise ValueError("target_model must be non-empty")
         packet = self.conn.execute(
-            "SELECT * FROM packets WHERE id = ? AND tenant = ?", (packet_id, ctx.tenant_id)
+            "SELECT * FROM packets WHERE id = ? AND tenant = ? AND project = ?", (packet_id, ctx.tenant_id, ctx.project)
         ).fetchone()
         if packet is None:
             raise KeyError(packet_id)
