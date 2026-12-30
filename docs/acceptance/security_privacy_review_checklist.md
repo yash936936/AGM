@@ -65,6 +65,10 @@ This section records source inspection and automated test design only. It is not
 
 **Outstanding before R3.4 can be called complete:** exact-head CI for the isolation and audit tests, cross-project handoff migration, approved credential lifecycle design and implementation, audit retention requirements, pinned-commit findings, and independent reviewer sign-off.
 
+## Additional builder proposal
+
+- Local API key lifecycle proposal: `docs/acceptance/local_api_key_lifecycle_proposal.md`. It is design-only. Owner approval is required before expiry, rotation, revocation or key-file migration code is changed. This proposal does not authorize remote MCP bearer credentials.
+
 ## Sign-off
 
 - [ ] Findings have been triaged and assigned.
