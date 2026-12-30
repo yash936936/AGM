@@ -106,7 +106,7 @@ class Readback:   goal: str; decisions: list[str]; open_items: list[str]
 | `handoff_resume` | POST /v1/handoff/{id}/resume | `handoff_resume` |
 | `handoff_readback` | POST /v1/handoff/{id}/readback | `handoff_readback` |
 | `memory_revoke_writer` | POST /v1/admin/revoke | `revoke_writer` (admin scope) |
-| `admin_audit` | GET /v1/admin/audit | tenant/project-scoped connection administration audit (admin scope) |
+| `admin_audit` | GET /v1/admin/audit | tenant/project-scoped metadata-only connection, memory and handoff operation audit (admin scope) |
 Endpoint descriptions in the OpenAPI schema must say plainly what each is for, so an agent picks the right one. (MCP removed in D-042.)
 
 ## SQLite schema (views marked V are rebuildable from `events`)
