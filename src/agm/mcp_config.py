@@ -12,6 +12,8 @@ from dataclasses import dataclass
 from typing import Literal
 from urllib.parse import urlparse
 
+from .config import ensure_loopback_host
+
 MCPTransport = Literal["stdio", "streamable-http"]
 
 
@@ -28,8 +30,12 @@ class MCPConfig:
             raise ValueError("AGM_MCP_TRANSPORT must be 'stdio' or 'streamable-http'.")
         if not isinstance(self.port, int) or isinstance(self.port, bool) or not 1 <= self.port <= 65535:
             raise ValueError("AGM_MCP_PORT must be an integer from 1 to 65535.")
-        if not isinstance(self.host, str) or self.host.strip().lower() not in {"127.0.0.1", "localhost", "::1"}:
-            raise ValueError("Non-loopback MCP binding is disabled until G2 security approval.")
+        if not isinstance(self.host, str) or not self.host.strip():
+            raise ValueError("MCP host must be a non-empty loopback address.")
+        try:
+            ensure_loopback_host(self.host)
+        except RuntimeError as exc:
+            raise ValueError("Non-loopback MCP binding is disabled until G2 security approval.") from exc
         if not isinstance(self.oauth_audience, str) or not self.oauth_audience.strip():
             raise ValueError("MCP OAuth audience must not be empty.")
         if self.transport == "streamable-http":
