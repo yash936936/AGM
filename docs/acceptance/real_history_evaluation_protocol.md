@@ -38,7 +38,7 @@ Do not infer or manufacture labels for facts that cannot be judged reliably.
 
 ## 4. Baselines and metrics
 
-Run the same held-out cases against AGM and at least a simple keyword baseline. If a flat-memory baseline is available, include it as a paired comparator. Use identical inputs, expected/forbidden labels, and runtime conditions where comparable.
+Run the same held-out cases against AGM and the simple keyword baseline. The real-history evaluator now also emits aggregate BM25, HashEmbedder vector-only and whole-log-in-context comparators from the same labelled JSONL cases. Use identical inputs, lifecycle operations, expected/forbidden labels and tenant/project filters. Treat these fixture comparators as diagnostic baselines, not production retrievers.
 
 Report, at minimum:
 
