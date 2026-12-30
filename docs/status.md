@@ -1,3 +1,23 @@
+## 2026-12-30 — Apply NVIDIA dashboard design and execute MCP Batch 1
+
+**Task ledger (run `docs/script.md`):**
+- UI-NVIDIA-1 design reference and token export: **in progress**. Replaced root `DESIGN.md`, exported NVIDIA Green/black/white/gray tokens, documented Inter/Arial fallback for proprietary NVIDIA-EMEA, and added `ui/src/nvidia-theme.css` to the React entry point. Existing AGM navigation, copy, API calls and privacy behavior are unchanged.
+- MCP-B1-1 architecture decision: **passed**. Owner-approved D-073 retains STDIO as default, selects Streamable HTTP as the only planned optional remote transport, prefers OAuth 2.1, rejects static bearer fallback for now, and keeps G2 mandatory for non-loopback binding.
+- MCP-B1-2 transport-neutral config: **in progress**. Added `MCPConfig` with STDIO default, host/port/audience/issuer settings, loopback-only validation and HTTPS issuer validation. CLI still starts only STDIO; Streamable HTTP selection fails closed.
+- MCP-B1-3 STDIO compatibility and config tests: **in progress**. Added configuration regression tests. Exact-head CI has not yet completed.
+- MCP-B1-4 HTTP protocol/security design: **in progress**. Direction is approved; authorization-server ownership, claims mapping, token lifecycle and deployment controls remain for a follow-up numbered decision. No HTTP listener or OAuth integration was added.
+- MCP-B2 through B6: **blocked/pending**. Token lifecycle waits for detailed credential decision; tool expansion waits for authorization mapping; dashboard credential management remains prohibited by D-070; real-host evidence requires named hosts; remote deployment requires G2.
+
+**Files changed:** `DESIGN.md`, `ui/src/design-tokens.css`, `ui/src/nvidia-theme.css`, `ui/src/main.tsx`, `src/agm/mcp_config.py`, `src/agm/mcp_server.py`, `tests/test_mcp_config.py`, `docs/decisions.md`, `docs/acceptance/mcp_transport_design_proposal.md`, `docs/BUILD-PLAN.md`, `docs/STATE.md`, `docs/components/mcp.md`, `docs/components/ui.md`, `docs/architecture.md`, `context.md`.
+
+**Verification:** No local development commands run under `docs/script.md`. GitHub Actions for the new branch are pending. UI build, component tests, responsive browser tests, Python matrix and focused MCP tests are NOT RUN in this session.
+
+**Safety:** STDIO remains the only implemented transport. Non-loopback binding is rejected. No dependency, REST contract, token store, credential API, browser credential behavior or remote listener was added. G2 remains closed.
+
+**Next:** verify exact-head CI and fix any failures; complete the detailed OAuth/credential decision before Batch 2.
+
+---
+
 ## 2026-12-30 — Tighten MCP-A scope and SDK compatibility design
 
 **Task ledger:**
