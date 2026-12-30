@@ -126,21 +126,21 @@ Update the **Status** line when a batch closes (after review), together with `ST
 **Items:** R2.2 (yours), R2.4, R2.5, R2.7. Builder writes the harness only; no retrieval changes.
 **Files touched:** `scripts/build_real_history_cases.py`, `scripts/evaluate_real_history.py`, new runner under `eval/`, new A/B harness under `eval/`, `docs/benchmarks/`, `.gitignore` (`eval/real/`)
 **Done when:** 20–40 real cases frozen before any run; aggregate-only reports for every baseline; agent A/B results with a stated sample size; G1 verdict recorded as a decision (graph ON by default, or OFF and optional).
-**Status:** Not started. Blocked on your frozen cases.
+**Status:** Partially implemented, acceptance blocked. PR #82's paired A/B analyzer is merged. PR #86's comparative fixture baselines and D-072 64-case synthetic suite are merged; run #1206 passed. Real-history comparators are not all integrated, no real-data run exists, and G1 remains blocked on 20–40 owner-frozen de-identified, consented cases under private `eval/real/`.
 
 ### Phase 3 — Scale and storage (batch 3) → v0.8
 **Goal:** usable on large stores, safe across upgrades.
 **Items:** R5.1, R5.2, R5.3, R5.4. Graph-specific work only if G1 kept graph on.
 **Files touched:** `src/agm/retrieve.py`, `src/agm/embed.py`, `src/agm/db.py`, `src/agm/events.py`, `src/agm/diagnostics.py`, `tests/test_replay.py`, `docs/architecture.md`
 **Done when:** p95 retrieval target met at 100k nodes with the measurements recorded; switching embedders cannot mix vectors; old event logs replay on new code in CI.
-**Status:** Not started
+**Status:** Blocked on G1. No 10k/100k/1M measurements, vector migration, event-log versioning or R5 implementation is started. Do not begin before the owner records the G1 decision.
 
 ### Phase 4 — Security hardening (batch 4)
 **Goal:** everything needed for an independent review.
 **Items:** R3.1 (remaining), R3.2 (remaining), R3.3, R3.4.
 **Files touched:** `src/agm/agent_keys.py`, `src/agm/api.py`, `src/agm/trust.py`, `src/agm/guard.py`, `tests/` (isolation matrix), `docs/acceptance/security_privacy_review_checklist.md`, new threat model under `docs/acceptance/`
 **Done when:** expired keys fail; rate limits and safe errors tested; audit log never records memory text; isolation matrix runs in CI; threat model written with owners.
-**Status:** Not started
+**Status:** In progress on `batch4/security-hardening-current`. D-074 implements metadata-only memory/handoff API audit with strict allowlists and atomic mutation/audit transactions; tests are pending exact-head CI. R3.3 wrong-scope and selected cross-tenant/project tests are added, and memory delete/supersede now enforce project scope. Cross-project handoff isolation remains blocked on an additive schema migration and fail-closed legacy-packet policy. R3.1 credential expiry/rotation/store remains blocked on a detailed design. R3.4 threat model is builder-prepared only. Audit retention and R3.5 independent review remain open; G2 stays closed.
 
 ### Gate G2 — independent review (R3.5, external)
 Remote binding stays off until a reviewer other than the builder signs the checklist. Not a build phase.
@@ -228,21 +228,21 @@ Update the **Status** line when a batch closes (after review), together with `ST
 **Items:** R2.2 (yours), R2.4, R2.5, R2.7. Builder writes the harness only; no retrieval changes.
 **Files touched:** `scripts/build_real_history_cases.py`, `scripts/evaluate_real_history.py`, new runner under `eval/`, new A/B harness under `eval/`, `docs/benchmarks/`, `.gitignore` (`eval/real/`)
 **Done when:** 20–40 real cases frozen before any run; aggregate-only reports for every baseline; agent A/B results with a stated sample size; G1 verdict recorded as a decision (graph ON by default, or OFF and optional).
-**Status:** Not started. Blocked on your frozen cases.
+**Status:** Partially implemented, acceptance blocked. PR #82's paired A/B analyzer is merged. PR #86's comparative fixture baselines and D-072 64-case synthetic suite are merged; run #1206 passed. Real-history comparators are not all integrated, no real-data run exists, and G1 remains blocked on 20–40 owner-frozen de-identified, consented cases under private `eval/real/`.
 
 ### Phase 3 — Scale and storage (batch 3) → v0.8
 **Goal:** usable on large stores, safe across upgrades.
 **Items:** R5.1, R5.2, R5.3, R5.4. Graph-specific work only if G1 kept graph on.
 **Files touched:** `src/agm/retrieve.py`, `src/agm/embed.py`, `src/agm/db.py`, `src/agm/events.py`, `src/agm/diagnostics.py`, `tests/test_replay.py`, `docs/architecture.md`
 **Done when:** p95 retrieval target met at 100k nodes with the measurements recorded; switching embedders cannot mix vectors; old event logs replay on new code in CI.
-**Status:** Not started
+**Status:** Blocked on G1. No 10k/100k/1M measurements, vector migration, event-log versioning or R5 implementation is started. Do not begin before the owner records the G1 decision.
 
 ### Phase 4 — Security hardening (batch 4)
 **Goal:** everything needed for an independent review.
 **Items:** R3.1 (remaining), R3.2 (remaining), R3.3, R3.4.
 **Files touched:** `src/agm/agent_keys.py`, `src/agm/api.py`, `src/agm/trust.py`, `src/agm/guard.py`, `tests/` (isolation matrix), `docs/acceptance/security_privacy_review_checklist.md`, new threat model under `docs/acceptance/`
 **Done when:** expired keys fail; rate limits and safe errors tested; audit log never records memory text; isolation matrix runs in CI; threat model written with owners.
-**Status:** Not started
+**Status:** In progress on `batch4/security-hardening-current`. D-074 implements metadata-only memory/handoff API audit with strict allowlists and atomic mutation/audit transactions; tests are pending exact-head CI. R3.3 wrong-scope and selected cross-tenant/project tests are added, and memory delete/supersede now enforce project scope. Cross-project handoff isolation remains blocked on an additive schema migration and fail-closed legacy-packet policy. R3.1 credential expiry/rotation/store remains blocked on a detailed design. R3.4 threat model is builder-prepared only. Audit retention and R3.5 independent review remain open; G2 stays closed.
 
 ### Gate G2 — independent review (R3.5, external)
 Remote binding stays off until a reviewer other than the builder signs the checklist. Not a build phase.
