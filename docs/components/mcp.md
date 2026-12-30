@@ -2,16 +2,16 @@
 
 **Purpose:** expose AGM's existing REST-backed memory and handoff operations as native MCP tools for local agent hosts. The adapter is intentionally thin and does not open a second storage or authorization path.
 
-**Decision:** D-069 supersedes D-042. MCP is an optional dependency and STDIO-only. The default REST endpoint is loopback; do not expose the API on a non-loopback interface before G2 passes.
+**Decisions:** D-069 defines the optional STDIO adapter. D-073 retains STDIO as default, selects Streamable HTTP as the only planned optional remote transport and prefers OAuth 2.1. Static bearer fallback is not approved. Non-loopback binding remains prohibited until G2 and separate deployment approval.
 
-**Future transport design:** `docs/acceptance/mcp_transport_design_proposal.md` is a proposed, unaccepted design for Streamable HTTP and credential lifecycle. It does not change D-069 or D-070. No remote listener or dashboard credential manager is authorized; G2 remains closed.
+**Transport design:** `docs/acceptance/mcp_transport_design_proposal.md` records the D-073-approved direction and remaining prerequisites. `src/agm/mcp_config.py` provides transport-neutral configuration, but Streamable HTTP is not implemented and selecting it fails closed. D-070 remains binding: no remote listener or dashboard credential manager; G2 remains closed.
 
 ## Implementation
 
 - `src/agm/mcp_server.py` creates the MCP server and delegates all calls to `AgmClient`.
 - `src/agm/cli.py` exposes `agm serve-mcp`.
 - Install with `python -m pip install -e ".[mcp]"` or include the dev extra.
-- Configure `AGM_API_KEY`, and optionally `AGM_BASE_URL` and `AGM_TIMEOUT` as supported by the client.
+- Configure `AGM_API_KEY`, and optionally `AGM_BASE_URL` and `AGM_TIMEOUT` as supported by the client. `AGM_MCP_TRANSPORT` defaults to `stdio`; `AGM_MCP_HOST` defaults to `127.0.0.1`; `AGM_MCP_PORT` defaults to `8766`. Future HTTP config requires `AGM_MCP_OAUTH_ISSUER` and `AGM_MCP_OAUTH_AUDIENCE`.
 - Tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, `handoff_resume`.
 - There is deliberately no delete or explicit supersede MCP tool. A fact correction uses the normal write path, which retains the core trust-gap check.
 
@@ -36,7 +36,7 @@ Status: **NOT VERIFIED**. Follow `docs/acceptance/third_party_host_validation.md
 
 ## Known boundaries
 
-- STDIO only; no HTTP/SSE MCP endpoint or public tunnel is implemented.
+- STDIO is the only implemented transport; Streamable HTTP settings are configuration-only and selecting that mode fails closed. No HTTP/SSE endpoint or public tunnel is implemented.
 - Host process lifecycle and environment configuration are the host operator's responsibility.
 - Tool schemas and output formatting should be tested with at least one independent host before claiming host acceptance.
 - The adapter's five tools are not equivalent to every REST operation; destructive operations remain intentionally absent.
