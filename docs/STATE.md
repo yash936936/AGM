@@ -20,8 +20,8 @@ Last updated 2026-12-31. Entry point: context.md.
 ## Current work ledger
 | Priority | Loop | Status | Acceptance / blocker |
 |---|---|---|---|
-| P0 | D-073 synthetic-only policy and docs reconciliation | in progress | Policy drafted in this PR; reconcile all active docs and evaluator entry points; exact-head CI required |
-| P0 | PR #90/#91 reconciliation | pending | PR #90 must remove real-history framing; #91 must reflect D-073 |
+| P0 | D-073 synthetic-only policy and docs reconciliation | in progress | Policy, protocol and active docs implemented; legacy real-history CLI entry points fail closed; exact-head CI required |
+| P0 | PR #90/#91 reconciliation | blocked | Comments posted. PR #90 requires branch/code revision; PR #91 requires state/docs reconciliation before either can merge |
 | P1 | Expanded synthetic generator and held-out evaluation | in progress | Versioned scenarios, fixed seeds, lineage-safe split, schema/manifest tests, aggregate report |
 | P1 | Batch 4 security review and isolation matrix | blocked | PR #89 CI is not independent review; qualified external reviewer and signed pinned-SHA disposition required |
 | P2 | Retrieval/scale benchmark | pending | Synthetic scale workloads at 10k/100k/1M, baseline comparison and measured results |
