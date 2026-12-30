@@ -9,14 +9,14 @@ Rule that shapes the order: **evidence before features.** The paired synthetic B
 |---|---|---|---|---|
 | 0 | Cleanup  | 2–3 days | one working copy, tidy repo | none |
 | 1 | Retrieval correctness | 2–3 wks | v0.7.x tag, new baselines | none |
-| 2 | Real-data evidence | 2–3 wks | benchmark reports on your cases, harness for agent A/B | **G1** |
+| 2 | Synthetic-only evidence | 2–3 wks | versioned development, regression and held-out synthetic reports | **Synthetic evidence gate** |
 | 3 | Scale and storage | 2–3 wks | **v0.8** | none |
 | 4 | Security hardening | 3 wks | threat model, isolation matrix, audit log | external review (R3.5) |
 | 5 | Remote deploy + host acceptance | 2–3 wks | **v0.9** | **G2** |
 | 6 | Release | 2 wks | **v1.0** | four release gates |
 | 7 | Optional integrations | n/a | teams and roles, PostgreSQL | triggers in ROADMAP R6; MCP is implemented separately under D-069 |
 
-The UI is now an owner-prioritized parallel workstream under D-054, ahead of the remaining roadmap batches. Total roadmap timing excludes this UI work. Batches 2 and 4/5 depend on things only you can do (cases, a reviewer, a deploy account).
+The UI is now an owner-prioritized parallel workstream under D-054, ahead of the remaining roadmap batches. Total roadmap timing excludes this UI work. Batch 2 uses generated synthetic data only. Batch 4/5 still require an independent security reviewer and owner deployment decisions.
 
 ## Owner-prioritized UI workstream (D-054)
 
@@ -36,6 +36,10 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Non-goals until separately approved:** public backend deployment, remote binding, CORS expansion, LLM calls from AGM, REST mutation execution for active-memory proposals, raw memory event payload exposure, new dependencies, or weakening tenant/scope enforcement.
 
+## Synthetic-only evaluation policy (D-073)
+
+All evaluation uses generated synthetic data and synthetic conversations. Real chats, production memory records and de-identified real-chat samples are prohibited. The former real-history G1 gate is retired. D-072's 64-case corpus is regression-only, not held out. Batch 2 must produce separate development, frozen regression and lineage-separated held-out synthetic corpora, with reproducible seeds/manifests, baseline comparisons, aggregate-only reports and explicit limits on claims. See `docs/acceptance/synthetic_evaluation_protocol.md`. PR #90's real-history integration must be revised before merge.
+
 ## MCP integration acceptance (D-069)
 
 **Implementation status:** Built and merged in PR #77. The optional `mcp` extra provides a STDIO MCP server over `AgmClient`; it exposes five tools: `memory_recall`, `memory_remember`, `memory_history`, `handoff_save`, and `handoff_resume`. The adapter does not own storage, trust, redaction, tenant scoping, or authorization. The REST server remains the enforcement point.
@@ -44,7 +48,7 @@ The original dashboard delivery under D-054/D-055 is complete. The following pha
 
 **Dashboard guidance:** PR #83 merged into `main` as `d632bef4c7ce3d50c8903cbc9c109b36258863e2`. It adds a read-only local MCP setup page and hardens synthetic graph export and core revocation behavior. Exact-head CI run #1183 passed the UI build and all eight Ubuntu/Windows Python 3.11–3.14 jobs; security audit #47 passed. This does not establish independent host acceptance.
 
-**Remaining acceptance:** run the matrix in `docs/acceptance/third_party_host_validation.md` with at least one named independent host and disposable synthetic data; capture host/version, exact AGM SHA, sanitized logs, and results. ChatGPT Free does not provide the custom MCP server connection needed to count ChatGPT as this host. Do not expose AGM beyond loopback or use production/real user memories for this test. Mark host acceptance NOT VERIFIED until evidence is reviewed.
+**Remaining acceptance:** run the matrix in `docs/acceptance/third_party_host_validation.md` with at least two named independent hosts and disposable synthetic data; capture host/version, exact AGM SHA, sanitized logs, and results. Real or de-identified chats are prohibited. ChatGPT Free does not provide the custom MCP server connection needed to count ChatGPT as this host. Do not expose AGM beyond loopback or use production/real user memories for this test. Mark host acceptance NOT VERIFIED until evidence is reviewed.
 
 ## MCP-first AI integration workstream (proposed; gated)
 
