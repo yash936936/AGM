@@ -380,3 +380,95 @@ def test_unhandled_api_errors_keep_security_headers(tmp_path: Path) -> None:
     assert duplicate.headers["x-frame-options"] == "DENY"
     assert duplicate.headers["referrer-policy"] == "no-referrer"
     assert duplicate.headers["cross-origin-opener-policy"] == "same-origin"
+
+
+def test_memory_and_handoff_audit_is_metadata_only_and_scoped(tmp_path: Path) -> None:
+    scopes = ["memory:read", "memory:write", "memory:delete", "admin"]
+    client, _, _ = _client(tmp_path, scopes=scopes)
+    canary = "PRIVATE_MEMORY_AUDIT_CANARY_9f31"
+    with client:
+        written = client.post("/v1/memory", headers=_headers(), json={
+            "kind": "fact", "entity": "Audit Canary Entity", "attribute": "audit_marker",
+            "value": canary, "text": f"Private text {canary}",
+        })
+        assert written.status_code == 200, written.text
+        original_id = written.json()["item_id"]
+
+        retrieved = client.post("/v1/memory/retrieve", headers=_headers(), json={
+            "query": canary, "entity": "Audit Canary Entity",
+        })
+        assert retrieved.status_code == 200, retrieved.text
+
+        history = client.get("/v1/memory/history?entity=Audit%20Canary%20Entity", headers=_headers())
+        assert history.status_code == 200, history.text
+
+        context = client.post("/v1/active/context", headers=_headers(), json={"query": canary})
+        assert context.status_code == 200, context.text
+
+        corrected = client.post(f"/v1/memory/{original_id}/supersede", headers=_headers(), json={
+            "item": {
+                "kind": "fact", "entity": "Audit Canary Entity", "attribute": "audit_marker",
+                "value": "replacement", "text": "Replacement value",
+            },
+            "reason": "audit regression test",
+        })
+        assert corrected.status_code == 200, corrected.text
+        replacement_id = corrected.json()["item_id"]
+        deleted = client.delete(f"/v1/memory/{replacement_id}", headers=_headers())
+        assert deleted.status_code == 200, deleted.text
+
+        saved = client.post("/v1/handoff", headers=_headers(), json={
+            "session_id": "audit-session", "task_state": {"goal": f"Private handoff {canary}"},
+        })
+        assert saved.status_code == 200, saved.text
+        packet_id = saved.json()["id"]
+        resumed = client.post(f"/v1/handoff/{packet_id}/resume", headers=_headers(), json={
+            "target_model": "audit-test-model", "token_budget": 100,
+        })
+        assert resumed.status_code == 200, resumed.text
+        readback = client.post(f"/v1/handoff/{packet_id}/readback", headers=_headers(), json={
+            "readback": {"goal": f"Private handoff {canary}", "decisions": [], "open_items": []},
+        })
+        assert readback.status_code == 200, readback.text
+
+        audit = client.get("/v1/admin/audit", headers=_headers())
+        assert audit.status_code == 200, audit.text
+        records = audit.json()
+
+    actions = {row["action"] for row in records}
+    assert {
+        "memory.written", "memory.retrieved", "memory.history_read",
+        "memory.context_read", "memory.superseded", "memory.deleted",
+        "handoff.saved", "handoff.resumed", "handoff.readback",
+    }.issubset(actions)
+    serialized = __import__("json").dumps(records, sort_keys=True)
+    assert canary not in serialized
+    assert "Private text" not in serialized
+    assert all(set(row["metadata"]).issubset({
+        "status", "result_count", "abstained", "removed_count", "passed",
+    }) for row in records)
+    assert all(row["target_id"] != canary for row in records)
+
+
+def test_memory_write_rolls_back_when_metadata_audit_append_fails(tmp_path: Path) -> None:
+    import sqlite3
+
+    client, db_path, _ = _client(tmp_path)
+    with client:
+        with sqlite3.connect(db_path) as conn:
+            conn.execute(
+                """CREATE TRIGGER fail_memory_write_audit
+                   BEFORE INSERT ON agm_admin_audit
+                   WHEN NEW.action = 'memory.written'
+                   BEGIN SELECT RAISE(ABORT, 'simulated audit write failure'); END"""
+            )
+            conn.commit()
+
+        response = client.post("/v1/memory", headers=_headers(), json={
+            "kind": "episode", "text": "This write must roll back with its audit row.",
+        })
+        assert response.status_code == 500, response.text
+
+    with sqlite3.connect(db_path) as conn:
+        assert conn.execute("SELECT COUNT(*) FROM events").fetchone()[0] == 0
+        assert conn.execute("SELECT COUNT(*) FROM nodes").fetchone()[0] == 0
