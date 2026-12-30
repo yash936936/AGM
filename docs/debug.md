@@ -1,3 +1,13 @@
+## DBG-035 — MCP config test assertion wording mismatch — 2026-12-30
+
+**Evidence:** GitHub Actions run #1228 on head `b45aedb21e6eb5ad3a89bff0344a0b6ae13890a6`. Ubuntu/Python 3.11 ran 392 tests: 391 passed and one failed. The failure was `test_mcp_config_rejects_non_loopback_binding[None]`: implementation correctly rejected a missing host with `MCP host must be a non-empty loopback address.`, while the test incorrectly required the exact phrase `Non-loopback`.
+
+**Fix:** Relaxed the assertion to match the shared `loopback` term. No runtime behavior changed.
+
+**Verification:** Exact-head Python matrix rerun pending.
+
+---
+
 ## DBG-034 — Fix tablet footer negative-margin overflow — 2026-12-30
 
 **Evidence:** GitHub Actions run #1226 on head `2e371c4bb321e12872448057aa1d82f6583d0348`. Diagnostic output identified the only overflowing element as `.footer`: left 199px, right 784px, width 585px at a 768px viewport.
