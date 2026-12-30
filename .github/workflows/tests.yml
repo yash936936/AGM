@@ -39,15 +39,27 @@ jobs:
       - name: Run expanded synthetic paired retrieval benchmark
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
         run: python -m eval.benchmark_runner examples/benchmark_acceptance.synthetic.v2.jsonl --output "$RUNNER_TEMP/synthetic-v2-report.json"
+      - name: Build synthetic development, regression and held-out datasets
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        run: python scripts/build_synthetic_eval_suite.py --output-dir "$RUNNER_TEMP/agm-synthetic-suite" --repeats 8
+      - name: Evaluate held-out synthetic dataset
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        run: python -m eval.benchmark_runner "$RUNNER_TEMP/agm-synthetic-suite/heldout.jsonl" --output "$RUNNER_TEMP/heldout-synthetic-report.json"
       - name: Print expanded synthetic benchmark report
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
         run: cat "$RUNNER_TEMP/synthetic-v2-report.json"
-      - name: Upload expanded synthetic benchmark report
+      - name: Print held-out synthetic benchmark report
+        if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
+        run: cat "$RUNNER_TEMP/heldout-synthetic-report.json"
+      - name: Upload synthetic evaluation reports and manifest
         if: matrix.os == 'ubuntu-latest' && matrix.python-version == '3.14'
         uses: actions/upload-artifact@v4
         with:
           name: synthetic-eval-report-${{ github.sha }}
-          path: ${{ runner.temp }}/synthetic-v2-report.json
+          path: |
+            ${{ runner.temp }}/synthetic-v2-report.json
+            ${{ runner.temp }}/heldout-synthetic-report.json
+            ${{ runner.temp }}/agm-synthetic-suite/manifest.json
           retention-days: 14
       - name: Run REST integration smoke client
         run: python examples/rest_smoke_client.py
