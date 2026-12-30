@@ -24,7 +24,7 @@ Last updated 2026-12-30. Entry point: context.md.
 - R3.1: key expiry, rotation and managed credential store remain unimplemented pending a numbered local credential lifecycle/migration decision. D-073 does not approve static bearer fallback for remote MCP.
 - R3.2: D-074 adds metadata-only audit for memory write/retrieve/history/supersede/delete, active context, writer revocation and handoff save/resume/readback. Actions, generated target IDs, status values and metadata keys are allowlisted. Queries, entity/attribute names, values, memory text, task state, prompt context, request bodies, endpoints and credentials are excluded.
 - Memory mutations and their audit append share one SQLite transaction. Read operations append before returning data. Tests cover content-canary exclusion, allowlist rejection and rollback when audit append fails. Exact-head CI pending; audit retention and independent exception/log review remain open.
-- R3.3: insufficient-scope tests cover every authenticated REST route. Cross-tenant/project guessed-ID tests cover memory, session and connection resources; handoff has cross-tenant coverage. Memory delete and supersede now enforce project scope. Cross-project handoff remains blocked because packets/events lack project identity; requires an additive migration and fail-closed legacy-packet policy.
+- R3.3: insufficient-scope tests cover every authenticated REST route. Cross-tenant/project guessed-ID tests cover memory, sessions, connections and handoff. Memory delete/supersede enforce project scope. D-075 adds project identity to new handoff events and packets; resume/readback filter by tenant+project. Legacy packets remain NULL and inaccessible, with no default-project backfill. Exact-head CI pending.
 - R3.4: builder-prepared threat model at `docs/acceptance/threat_model.md`; checklist includes source-inspected evidence but remains NOT PERFORMED. This is not independent review.
 - R3.5/G2: no independent reviewer sign-off. G2 remains CLOSED; no non-loopback bind or remote MCP listener.
 
@@ -36,7 +36,7 @@ Last updated 2026-12-30. Entry point: context.md.
 
 ## Next
 1. Verify PR #89 at its exact head; fix any test or security-audit failures.
-2. Finish R3.3 with a numbered handoff schema migration and fail-closed legacy-packet behavior.
+2. Verify D-075 handoff migration and legacy fail-closed tests at exact head; keep legacy packets inaccessible unless an owner-approved recovery process is designed.
 3. Obtain approval for the local key expiry/rotation/store design; do not implement an unapproved credential format.
 4. Owner freezes 20–40 private real-history cases; finish E1 comparator integration, run Batch 2 and record G1.
 5. Obtain independent security/privacy review before G2 or any remote exposure.
