@@ -32,11 +32,13 @@ Last updated 2026-12-30. Entry point: context.md.
 - No remote binding or public backend deployment before independent review and owner approval.
 
 
-## MCP-first integration
-- MCP-A transport/credential proposal drafted at `docs/acceptance/mcp_transport_design_proposal.md`. It recommends retaining the REST-backed AgmClient path, local STDIO, and a separately gated Streamable HTTP option.
-- Proposal is NOT ACCEPTED. D-070 remains binding; no runtime transport, token issuer, key-schema change, or dashboard credential manager is authorized.
-- Existing key registry has hashed credentials and scopes, but no first-class expiry/revoke/rotate/client metadata. Existing agent-key defaults include memory:delete and are not suitable unchanged for MCP credentials.
-- MCP-B onward not started. G2 remains closed; independent MCP host acceptance remains NOT VERIFIED.
+## MCP integration (D-069, D-070, D-073)
+- D-073 approves STDIO as the default, Streamable HTTP as the only planned optional remote transport, and OAuth 2.1 as the preferred remote authentication design. Static bearer fallback is not approved.
+- Added transport-neutral `MCPConfig`: STDIO default; loopback-only host validation; HTTPS issuer validation for future Streamable HTTP. The CLI remains STDIO-only and fails closed if HTTP is selected.
+- Existing five MCP tools remain thin AgmClient/REST wrappers. Existing STDIO behavior is intended to remain compatible; exact-head tests are pending.
+- Detailed OAuth issuer/claims mapping, token lifecycle, credential metadata and deployment policy require a follow-up numbered decision. No HTTP listener, token issuer/API or dashboard credential manager exists.
+- Dashboard MCP guide remains read-only under D-070. Independent host acceptance NOT VERIFIED.
+- G2 remains closed; non-loopback binding and remote deployment are prohibited.
 
 ## Next
 1. Obtain an independent review of PR #86 and explicit owner merge authorization.
