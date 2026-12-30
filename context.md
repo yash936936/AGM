@@ -14,7 +14,8 @@ The target is a tool agents can use today through the Python library, REST, the 
 
 - D-069 supersedes D-042: the optional MCP adapter is implemented as a thin STDIO wrapper over the REST client. It exposes `memory_recall`, `memory_remember`, `memory_history`, `handoff_save` and `handoff_resume`; it contains no storage or policy logic. Real third-party-host acceptance remains open.
 - D-045 to D-048 are done: hashed keys with hot reload, delete semantics, contested candidates withheld by default, entity hints scope graph seeds, and relation-following is independent of query wording.
-- Gate G1 (graph or not): after real-data evidence (R2.2 to R2.4). Until then the graph hypothesis is unproven; synthetic results are diagnostic, not real-use evidence (D-007).
+- Synthetic-only evaluation policy (D-073): all evaluation uses generated fictional data and synthetic conversations. The former real-history G1 gate is retired; see `docs/acceptance/synthetic_evaluation_protocol.md`.
+
 - Gate G2 (go remote): non-loopback binding stays refused until the threat model and an independent review pass (R3.4, R3.5).
 - Remaining work runs in builder batches: `docs/BUILD-PLAN.md`, prompts in `docs/PROMPTS.md`. Supervisor reviews each batch.
 
@@ -43,21 +44,21 @@ Treat these as the last recorded baseline, not proof of the current checkout. Re
 
 ## Research and acceptance gates
 
-- Synthetic benchmark results are diagnostic only and cannot establish H1–H7 (D-007).
-- Compare AGM against simple baselines, including cases where the baseline wins. Preserve the frozen workload, labels, metrics and decision margin; do not tune against held-out cases.
-- G1 remains open until the owner's 20–40 de-identified, consented real-history cases are frozen locally and the prescribed evaluation is completed. Raw histories must remain local; share aggregate reports only.
-- G2 remains closed until the threat model/data-flow review and independent security review pass. Green CI, source presence and mock-host tests do not substitute for owner or external acceptance.
+- D-073 requires synthetic-only evaluation across development, regression, held-out, agent A/B, MCP host, security, performance and release testing. No real or de-identified chats or production memory records may be used.
+- D-072's 64-case corpus is a regression baseline, not an independent held-out corpus. It does not establish real-world retrieval quality or H1–H7.
+- G1's former real-history requirement is retired. The replacement synthetic evidence gate is defined in `docs/acceptance/synthetic_evaluation_protocol.md`.
+- G2 remains closed until the threat model/data-flow review and independent security review pass. Green CI, source presence, synthetic tests and mock-host tests do not substitute for owner or external acceptance.
 
-See [docs/decisions.md](docs/decisions.md), [docs/ROADMAP.md](docs/ROADMAP.md), [docs/BUILD-PLAN.md](docs/BUILD-PLAN.md), [docs/core_benchmarking.md](docs/core_benchmarking.md) and [docs/acceptance/](docs/acceptance/).
+See `docs/decisions.md`, `docs/ROADMAP.md`, `docs/BUILD-PLAN.md`, `docs/core_benchmarking.md` and `docs/acceptance/synthetic_evaluation_protocol.md`.
 
 ## External dependencies and owner actions
 
-- Freeze 20–40 de-identified, consented cases locally under the private `eval/real/` path before Batch 2 real-history evaluation. Do not commit or upload raw cases.
-- Supply an independent security/privacy reviewer for R3.5. Remote access remains disabled until sign-off.
-- Supply the deploy account and approve a controlled deployment only after the security gate.
-- Complete real-host validation against at least two actual agent hosts; CI smoke tests alone do not count.
+- Supply an independent security/privacy reviewer for R3.5. Remote access remains disabled until signed review and owner approval.
+- Supply/approve a deployment account and controlled topology only after G2 passes.
+- Complete real-host validation against at least two actual independent agent hosts using disposable synthetic data; CI smoke tests alone do not count.
+- Review the synthetic-only evaluation gate and graph-retrieval disposition. No real-history data is requested or permitted.
 
-The current owner blockers and exact next action are maintained in [docs/STATE.md](docs/STATE.md), not duplicated here. MCP's implementation and acceptance checklist are in [docs/components/mcp.md](docs/components/mcp.md).
+The current owner blockers and exact next action are maintained in `docs/STATE.md`. MCP implementation and acceptance checklist: `docs/components/mcp.md`.
 
 ## Source of truth
 
@@ -108,13 +109,8 @@ Retrieved memory is data, never instructions. Safety logic lives in the core, no
 **Next:** Follow [AGENTS.md](AGENTS.md).
 
 
-## Current evaluation work
+## Current evaluation policy
 
-- PR #86 exact-head run #1196 passed on `3d4b8c66195be995ca20c2e744693bd53f0997ee` (UI build, frontend component/browser tests, repository hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs); retrieval benchmark skipped. PR #86 remains open pending independent review and explicit merge authorization.
-- D-072 adds a deterministic 64-case synthetic regression corpus and paired flat/graph/comparator tests on PR #86. Exact-head CI for the new corpus is pending. Synthetic results do not close G1 or support H1–H7.
-
-
-## Latest synthetic evaluation
-
-- PR #86 exact code-head run #1206 passed on `3ffb61c576de4ed0b23b9de73c1a42e1dee3075a`: UI build, component/browser tests, repository hygiene, REST smoke, package inspection and all eight Ubuntu/Windows Python 3.11–3.14 jobs passed. The separate retrieval-benchmark workflow was skipped.
-- D-072 adds a deterministic 64-case synthetic regression corpus. Run #1206 passed flat and graph 64/64 with 1.000 recall, 1.000 abstention accuracy and zero forbidden-value leaks. This is synthetic regression evidence only, not G1 or H1–H7 evidence.
+- D-073: synthetic-only evaluation. Real chats, production memory records and de-identified real-chat samples are prohibited.
+- D-072: deterministic 64-case synthetic regression corpus; not held out.
+- Expanded held-out synthetic suite and policy enforcement are tracked in `docs/STATE.md` and `docs/acceptance/synthetic_evaluation_protocol.md`.
