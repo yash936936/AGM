@@ -8,15 +8,18 @@
 
 ---
 
-## DBG-033 — Handoff packets lack project identity — 2026-12-30
+## DBG-033 — Handoff packets lacked project identity; fail-closed migration implemented — 2026-12-30
 
-**Finding:** The `packets` table and `handoff_save` source-event payload store tenant identity but not project identity. Handoff resume/readback therefore cannot enforce cross-project isolation.
+**Root cause:** The \`packets\` table and \`handoff_save\` source-event payload stored tenant identity but not project identity. Handoff resume/readback could therefore be reached by a guessed packet ID from another project in the same tenant.
 
-**Safety decision:** Do not add a project predicate to the existing table before a schema migration; it would break existing databases. Do not backfill legacy packets to the default project because their originating project cannot be reliably reconstructed.
+**Fix:** D-075 adds a nullable \`project\` column through an idempotent SQLite migration, records project in new handoff events, restores it during replay, and filters resume/readback by packet ID, tenant and project. An index supports the scope-first lookup.
 
-**Status:** Cross-project handoff isolation remains open. It requires an additive schema migration, project identity in new handoff events, project-filtered packet reads, and a fail-closed policy for legacy packets. No handoff runtime change is claimed.
+**Legacy policy:** Existing packet rows and historical events without project remain \`NULL\`. They are preserved but inaccessible through resume/readback. No default-project backfill is attempted because the original project cannot be reconstructed safely.
+
+**Verification:** Added direct tests for cross-project denial, replayed project identity, old-schema migration and legacy fail-closed behavior; REST isolation matrix now checks both cross-tenant and cross-project handoff IDs. Exact-head CI pending; local pytest NOT RUN under \`docs/script.md\`.
 
 ---
+
 
 ## DBG-032 — Memory delete and supersede ID lookups omitted project scope — 2026-12-30
 
