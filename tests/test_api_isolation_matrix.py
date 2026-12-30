@@ -84,7 +84,8 @@ def test_every_authenticated_route_rejects_an_identity_without_scope(api: TestCl
 @pytest.mark.parametrize("identity", ["other-project", "other-tenant"])
 def test_guessed_resource_ids_do_not_cross_project_or_tenant(api: TestClient, identity: str):
     written = api.post("/v1/memory", headers=_headers(), json={
-        "kind": "episode", "text": "private owner memory marker",
+        "kind": "fact", "entity": "private-owner", "attribute": "marker", "value": "private owner memory marker",
+        "text": "private owner memory marker",
     })
     assert written.status_code == 200, written.text
     memory_id = written.json()["item_id"]
@@ -109,7 +110,7 @@ def test_guessed_resource_ids_do_not_cross_project_or_tenant(api: TestClient, id
     packet_id = packet.json()["id"]
 
     foreign = _headers(identity)
-    assert api.get("/v1/memory/history?entity=owner", headers=foreign).json() == []
+    assert api.get("/v1/memory/history?entity=private-owner", headers=foreign).json() == []
     retrieved = api.post("/v1/memory/retrieve", headers=foreign, json={
         "query": "private owner memory marker", "k": 10,
     })
