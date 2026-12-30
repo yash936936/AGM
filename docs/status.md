@@ -5,7 +5,7 @@
 - B2-R2.4: **partially implemented**. The standalone keyword baseline remains a separate command; the runbook now explains how to compare its report with AGM and the three integrated comparators.
 - B2-R2.5: **operator-run capture template and analyzer**. `examples/agent_ab_runs.template.jsonl` documents the aggregate-safe input schema; the paired A/B report tool validates complete pairs and summarizes already-run with/without-AGM outcomes. It does not launch agents. No agent A/B runs have been performed.
 - B2-G1: **blocked**. No private real-history cases supplied, frozen or evaluated. Synthetic fixture results do not close G1.
-- Exact-head CI for this integration is pending. Local pytest NOT RUN.
+- Exact-head run #1275 passed UI and all eight Ubuntu/Windows Python 3.11–3.14 jobs; retrieval benchmark skipped. Local pytest NOT RUN.
 
 **Changed:** scripts/evaluate_real_history.py, tests/test_real_history_eval.py, docs/acceptance/real_history_evaluation_protocol.md, docs/acceptance/real_history_local_runbook.md, docs/BUILD-PLAN.md, docs/STATE.md.
 
