@@ -7,7 +7,7 @@ import pytest
 
 from agm import Ctx, MemoryStore
 from agm.hub_state import (
-    close_session, create_connection, create_session, delete_connection,
+    append_memory_audit, close_session, create_connection, create_session, delete_connection,
     list_admin_audit, list_connections, list_sessions, test_connection as probe_connection,
 )
 
@@ -229,3 +229,37 @@ def test_delete_rolls_back_when_audit_append_fails(tmp_path):
         assert list_connections(store.conn, _ctx())[0]["id"] == created["id"]
         records = list_admin_audit(store.conn, _ctx())
         assert [row["action"] for row in records] == ["connection.created"]
+
+
+def test_memory_audit_accepts_only_generated_ids_and_allowlisted_metadata(tmp_path):
+    with MemoryStore(str(tmp_path / "hub-memory-audit.db")) as store:
+        owner = _ctx()
+        foreign = _ctx(project="project-b")
+        append_memory_audit(
+            store.conn, owner, action="memory.retrieved",
+            metadata={"result_count": 2, "abstained": False},
+        )
+        store.conn.commit()
+
+        rows = list_admin_audit(store.conn, owner)
+        assert len(rows) == 1
+        assert rows[0]["action"] == "memory.retrieved"
+        assert rows[0]["target_id"] == "collection"
+        assert rows[0]["metadata"] == {"abstained": False, "result_count": 2}
+        assert list_admin_audit(store.conn, foreign) == []
+
+        with pytest.raises(ValueError, match="metadata"):
+            append_memory_audit(
+                store.conn, owner, action="memory.retrieved",
+                metadata={"query": "private query text"},
+            )
+        with pytest.raises(ValueError, match="target_id"):
+            append_memory_audit(
+                store.conn, owner, action="memory.deleted",
+                target_id="PRIVATE_MEMORY_TEXT",
+            )
+        with pytest.raises(ValueError, match="status"):
+            append_memory_audit(
+                store.conn, owner, action="memory.written",
+                metadata={"status": "private text"},
+            )
