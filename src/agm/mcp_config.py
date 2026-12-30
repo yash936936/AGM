@@ -28,12 +28,14 @@ class MCPConfig:
             raise ValueError("AGM_MCP_TRANSPORT must be 'stdio' or 'streamable-http'.")
         if not isinstance(self.port, int) or isinstance(self.port, bool) or not 1 <= self.port <= 65535:
             raise ValueError("AGM_MCP_PORT must be an integer from 1 to 65535.")
-        if self.host.strip().lower() not in {"127.0.0.1", "localhost", "::1"}:
+        if not isinstance(self.host, str) or self.host.strip().lower() not in {"127.0.0.1", "localhost", "::1"}:
             raise ValueError("Non-loopback MCP binding is disabled until G2 security approval.")
-        if not self.oauth_audience.strip():
+        if not isinstance(self.oauth_audience, str) or not self.oauth_audience.strip():
             raise ValueError("MCP OAuth audience must not be empty.")
         if self.transport == "streamable-http":
-            parsed = urlparse(self.oauth_issuer or "")
+            if not isinstance(self.oauth_issuer, str):
+                raise ValueError("Streamable HTTP requires an HTTPS OAuth 2.1 issuer URL without user-info, query or fragment.")
+            parsed = urlparse(self.oauth_issuer)
             if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password or parsed.query or parsed.fragment:
                 raise ValueError("Streamable HTTP requires an HTTPS OAuth 2.1 issuer URL without user-info, query or fragment.")
 
