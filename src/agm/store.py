@@ -458,10 +458,11 @@ class MemoryStore:
     def _apply_handoff_payload(self, event_id: int, payload: dict[str, Any], event_row: sqlite3.Row) -> None:
         self.conn.execute(
             """INSERT OR REPLACE INTO packets
-               (id, tenant, session_id, task_state, key_episode_ids, snapshot_event_id, created_at)
-               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+               (id, tenant, project, session_id, task_state, key_episode_ids, snapshot_event_id, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
             (
-                str(payload["packet_id"]), str(payload["tenant_id"]), str(payload["session_id"]),
+                str(payload["packet_id"]), str(payload["tenant_id"]), payload.get("project"),
+                str(payload["session_id"]),
                 json.dumps(payload.get("task_state", {}), sort_keys=True, separators=(",", ":")),
                 json.dumps(payload.get("key_episode_ids", []), separators=(",", ":")),
                 payload.get("snapshot_event_id", event_id - 1), str(event_row["created_at"]),
@@ -1626,7 +1627,8 @@ class MemoryStore:
         ).fetchall()]
         packet_id = "p_" + uuid.uuid4().hex
         payload = {
-            "packet_id": packet_id, "tenant_id": ctx.tenant_id, "session_id": session_id,
+            "packet_id": packet_id, "tenant_id": ctx.tenant_id, "project": ctx.project,
+            "session_id": session_id,
             "task_state": task_state.model_dump(mode="json"), "key_episode_ids": key_episodes,
             "snapshot_event_id": snapshot_event_id,
         }
@@ -1643,7 +1645,8 @@ class MemoryStore:
         if not target_model.strip():
             raise ValueError("target_model must be non-empty")
         packet = self.conn.execute(
-            "SELECT * FROM packets WHERE id = ? AND tenant = ?", (packet_id, ctx.tenant_id)
+            "SELECT * FROM packets WHERE id = ? AND tenant = ? AND project = ?",
+            (packet_id, ctx.tenant_id, ctx.project)
         ).fetchone()
         if packet is None:
             raise KeyError(packet_id)
@@ -1711,7 +1714,8 @@ class MemoryStore:
 
     def handoff_readback(self, ctx: Ctx, packet_id: str, readback: Readback) -> ReadbackReport:
         packet = self.conn.execute(
-            "SELECT * FROM packets WHERE id = ? AND tenant = ?", (packet_id, ctx.tenant_id)
+            "SELECT * FROM packets WHERE id = ? AND tenant = ? AND project = ?",
+            (packet_id, ctx.tenant_id, ctx.project)
         ).fetchone()
         if packet is None:
             raise KeyError(packet_id)
