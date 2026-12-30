@@ -1,3 +1,19 @@
+## DBG-032 — NVIDIA theme exposed tablet-width horizontal overflow — 2026-12-30
+
+**Task:** Apply the NVIDIA dashboard theme and run responsive Chromium validation.
+
+**Evidence:** GitHub Actions run #1222 on head `3d7e624a4a7a80fc1ada0c31b595fe309759219b`. The responsive browser test at the 768px viewport measured `document.documentElement.scrollWidth = 776` and `clientWidth = 768`. The other three Playwright tests passed. Type-check/build and component tests passed in the same UI job.
+
+**Finding:** A horizontal overflow of 8px is confirmed at the tablet breakpoint. The test output does not identify the overflowing element, so the exact source is not yet proven.
+
+**Fix attempted:** Added a 761–900px layout rule to reduce content/topbar gutters, permit top-action wrapping, constrain the overview and connection panel, and allow the form footer/control row to wrap. This is a targeted layout correction, not yet verified.
+
+**Verification:** Rerun pending after the fix commit. Do not mark the responsive loop passed until the exact-head Chromium test succeeds.
+
+**Residual risk:** The precise overflow source remains unidentified until the rerun confirms the fix or produces a narrower failure.
+
+---
+
 ## DBG-031 — Multiple fixture timestamps opened nested SQLite transactions in the evaluator — 2026-12-30
 
 **Task:** Run the expanded D-072 synthetic corpus through the paired flat/graph benchmark.
