@@ -67,9 +67,7 @@ def build_server(client: AgmClient) -> MCPServer:
         result = client.retrieve(query, entity=entity, k=max(1, min(k, _MAX_K)))
         if result.get("abstain") or not result.get("items"):
             return f"Nothing stored answers this. {result.get('abstain_reason') or ''}".strip()
-        weak = str(result.get("notice", "")).startswith("Weak match")
-        header = f"{result['notice']}" if weak else _NOTICE
-        return "\n".join([header, *map(_line, result["items"])])
+        return "\n".join([_NOTICE, *map(_line, result["items"])])
 
     @server.tool()
     @_explain

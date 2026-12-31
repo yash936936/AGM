@@ -17,11 +17,14 @@ def test_small_store_is_flat_and_answers_paraphrase():
     assert [i.value for i in result.items] == ["Python"] and not result.route.expand_used
 
 
-def test_unconfirmed_answers_are_labelled_or_withheld():
-    store = make()
-    weak = auto_retrieve(store, CTX, "what is the Atlas budget")
-    assert weak.abstain or weak.notice.startswith("Weak match")
-    assert auto_retrieve(store, CTX, "when is the offsite").abstain
+def test_guesses_never_reach_the_caller_but_fields_are_named():
+    result = auto_retrieve(make(), CTX, "what is the Atlas budget")
+    assert result.abstain and not result.items
+    assert "language, owner" in result.abstain_reason and "Priya" not in result.abstain_reason
+
+
+def test_near_spelling_counts_as_a_match():
+    assert auto_retrieve(make(), CTX, "Atlas langauge").items[0].value == "Python"
 
 
 def test_large_store_switches_to_graph(monkeypatch):

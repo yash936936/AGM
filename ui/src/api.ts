@@ -98,7 +98,7 @@ export async function checkHealth(baseUrl: string): Promise<ApiHealth> {
 export async function retrieveMemories(
   baseUrl: string,
   apiKey: string,
-  payload: { query: string; k: number; expand: boolean; include_contested: boolean }
+  payload: { query: string; k: number; expand?: boolean; include_contested: boolean }
 ): Promise<RetrieveResponse> {
   return request<RetrieveResponse>(baseUrl, apiKey, "/v1/memory/retrieve", {
     method: "POST",

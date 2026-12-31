@@ -31,3 +31,6 @@ label.check-row { display: inline-flex; flex-direction: row; align-items: center
 label.check-row input { width: 16px; height: 16px; min-height: 0; margin: 0; }
 .token-card p { font-size: 13px; }
 .token-card strong { font-size: 14px; }
+
+select { font: inherit; color: inherit; background: #151515; border: 1px solid #333; border-radius: 6px; padding: 4px 8px; max-width: 100%; }
+.toggle-row { flex-wrap: wrap; }

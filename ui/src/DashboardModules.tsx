@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLive } from "./useLive";
 import {
   ApiError,
   buildActiveContext,
@@ -230,6 +231,8 @@ function Sessions({ baseUrl, apiKey }: Omit<Props, "page">) {
   };
 
   useEffect(() => { void refresh(); }, [baseUrl, apiKey]);
+  // Quiet background refresh: no spinner, and a failed poll keeps the last good list.
+  useLive(() => { void listSessions(baseUrl, apiKey).then(setSessions, () => undefined); }, Boolean(apiKey));
 
   const create = async () => {
     setSessionError("");
@@ -383,6 +386,10 @@ function EventTimeline({ baseUrl, apiKey }: Omit<Props, "page">) {
       setLoading(false);
     }
   };
+
+  useLive(() => {
+    if (entity.trim()) void fetchMemoryHistory(baseUrl, apiKey, entity.trim(), attribute).then(setItems, () => undefined);
+  }, items !== null);
 
   return (
     <div className="module-stack">
