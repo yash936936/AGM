@@ -1,0 +1,39 @@
+name: windows-installer
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22" }
+      - run: npm ci && npm run build
+        working-directory: ui
+      - run: python -m pip install ".[mcp]" "pyinstaller>=6.10,<7"
+      - run: pyinstaller --noconfirm --name AGM --console --add-data "ui/dist;ui" --collect-submodules agm --collect-submodules uvicorn --collect-submodules mcp.server --collect-submodules mcp.client --collect-data mcp --copy-metadata mcp packaging/agm_app.py
+      - name: Smoke test the packaged app
+        shell: pwsh
+        run: |
+          $env:AGM_HOME = "$env:RUNNER_TEMP\agm"
+          $p = Start-Process dist\AGM\AGM.exe -ArgumentList background -PassThru
+          Start-Sleep 15
+          $ok = (Invoke-RestMethod http://127.0.0.1:8765/healthz).status
+          $page = (Invoke-WebRequest http://127.0.0.1:8765/ -UseBasicParsing).StatusCode
+          Stop-Process $p
+          if ($ok -ne "ok" -or $page -ne 200) { exit 1 }
+      - run: choco install innosetup -y --no-progress
+      - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\agm.iss'
+        shell: pwsh
+      - uses: actions/upload-artifact@v4
+        with: { name: AGM-Setup, path: dist/AGM-Setup.exe }
+      - if: startsWith(github.ref, 'refs/tags/')
+        run: gh release create "${{ github.ref_name }}" dist/AGM-Setup.exe --title "AGM ${{ github.ref_name }}" --notes "Early alpha. Windows installer (unsigned)."
+        env:
+          GH_TOKEN: ${{ github.token }}

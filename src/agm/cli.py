@@ -225,6 +225,9 @@ def main(argv: list[str] | None = None) -> int:
     start.add_argument("--port", type=int, default=8765)
     start.set_defaults(host="127.0.0.1")
 
+    desk = subparsers.add_parser("app", help="run as the desktop app (automatic setup and sign-in)")
+    desk.add_argument("--no-browser", action="store_true")
+
     subparsers.add_parser("serve-mcp", help="run the MCP stdio wrapper over a running AGM API (needs the mcp extra)")
 
     from .cli_client import add_client_commands
@@ -271,6 +274,9 @@ def main(argv: list[str] | None = None) -> int:
         return _bootstrap_owner(args)
     if args.command == "start":
         return _start(args)
+    if args.command == "app":
+        from .desktop import serve
+        return serve(open_browser=not args.no_browser)
     if args.command == "serve-api":
         return _serve_api(args)
     if args.command == "serve-mcp":

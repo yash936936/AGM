@@ -8,7 +8,6 @@ from __future__ import annotations
 import asyncio
 import logging
 import math
-import sys
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -23,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from .active_memory_policy import MemoryProposal
 from .active_memory_turn import begin_active_memory_turn, review_active_memory_proposals
 from .auto_retrieve import auto_retrieve
+from .desktop import mcp_launch, register_setup_routes
 from .config import key_digest, KeyIdentity, KeyRegistry, ReloadingKeyRegistry, database_path, ensure_loopback_host, load_key_registry
 from .models import Ctx, Readback, RetrieveResult, TaskState, WriteItem, WriteResult
 from .store import MemoryStore
@@ -132,6 +132,7 @@ def create_app(
     rate_limit_requests: int = 600,
     rate_limit_window_seconds: float = 60.0,
     ui_dir: str | Path | None = None,
+    setup_owner_key: str | None = None,
 ) -> FastAPI:
     """App factory used by the CLI and isolated API tests."""
     if isinstance(rate_limit_requests, bool) or not isinstance(rate_limit_requests, int) or rate_limit_requests < 1:
@@ -614,7 +615,7 @@ def create_app(
             scopes = check_token_request(identity, payload.scopes, payload.ttl_hours)
             session = create_session(conn, identity.ctx, payload.label)
             # The server's own interpreter: MCP hosts often cannot find "agm" on PATH.
-            launch = {"command": sys.executable, "args": ["-m", "agm", "serve-mcp"]}
+            launch = mcp_launch()
             return {**session, **issue_token(conn, identity, session["id"], scopes, payload.ttl_hours), "mcp": launch}
         except (ValueError, KeyError, PermissionError) as exc:
             raise api_error(exc) from exc
@@ -692,6 +693,9 @@ def create_app(
             return {"deleted": delete_connection(request_store(request).conn, identity.ctx, connection_id)}
         except (ValueError, KeyError) as exc:
             raise api_error(exc) from exc
+
+    if setup_owner_key:
+        register_setup_routes(app, setup_owner_key)
 
     if ui_dir is not None and (Path(ui_dir) / "index.html").is_file():
         from fastapi.staticfiles import StaticFiles

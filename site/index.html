@@ -14,6 +14,7 @@ body.win [data-os=mac],body.mac [data-os=win]{display:none}
 <h1>Give your AI agents a shared memory</h1>
 <p>AGM (Adaptive Graph Memory) runs on your own computer. Agents connect to it through MCP, each with a token you can revoke.</p>
 <p class="soft">This is an early alpha. It can miss stored facts or return unrelated ones, so check anything important. Stored memories stay in your AGM database, but whatever an agent recalls is sent to that agent’s model provider.</p>
+<p><b>Windows, no commands:</b> <a href="https://github.com/yash936936/AGM/releases/latest">download AGM-Setup.exe</a>, install it, and press Connect. The steps below are the manual route.</p>
 <div class="switch" role="group" aria-label="Your system"><button type="button" data-pick="win" aria-pressed="true">Windows (Command Prompt)</button><button type="button" data-pick="mac" aria-pressed="false">macOS or Linux</button></div>
 <ol><li><h2>Install the tools</h2><p>You need <a href='https://git-scm.com/downloads'>Git</a>, <a href='https://www.python.org/downloads/'>Python 3.11 or newer</a> and <a href='https://nodejs.org/'>Node.js 22 or newer</a>. Node builds the dashboard.</p></li><li><h2>Download and install AGM</h2><div class="cmd" data-os="win"><pre><code>git clone https://github.com/yash936936/AGM.git
 cd AGM
