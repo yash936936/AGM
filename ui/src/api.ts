@@ -1,3 +1,4 @@
+import { demoRequest, isHosted } from "./demo";
 export type ApiHealth = { status: string; service: string };
 
 export type RetrievedMemory = {
@@ -43,6 +44,13 @@ export async function request<T>(
   path: string,
   init: RequestInit = {}
 ): Promise<T> {
+  if (isHosted()) {
+    try {
+      return demoRequest(path, init) as T;
+    } catch (error) {
+      throw new ApiError(error instanceof Error ? error.message : "Demo request failed.");
+    }
+  }
   let base: URL;
   try {
     base = new URL(baseUrl);

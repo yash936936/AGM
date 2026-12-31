@@ -31,9 +31,24 @@ jobs:
       - run: choco install innosetup -y --no-progress
       - run: '& "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" packaging\agm.iss'
         shell: pwsh
+      - name: Install the installer twice (second time while AGM is running) and run it
+        shell: pwsh
+        run: |
+          $dir = "$env:RUNNER_TEMP\install test\AGM"
+          $env:AGM_HOME = "$env:RUNNER_TEMP\agm2"
+          foreach ($round in 1,2) {
+            $s = Start-Process dist\AGM-Setup.exe -ArgumentList "/VERYSILENT","/SUPPRESSMSGBOXES","/NORESTART","/DIR=`"$dir`"","/LOG=setup$round.log" -Wait -PassThru
+            if ($s.ExitCode -ne 0) { Get-Content "setup$round.log"; exit 1 }
+            Start-Process "$dir\AGM.exe" -ArgumentList background
+            Start-Sleep 15
+            if ((Invoke-RestMethod http://127.0.0.1:8765/healthz).status -ne "ok") { exit 1 }
+          }
+          Stop-Process -Name AGM -Force
+      - run: Compress-Archive -Path dist\AGM -DestinationPath dist\AGM-portable.zip
+        shell: pwsh
       - uses: actions/upload-artifact@v4
-        with: { name: AGM-Setup, path: dist/AGM-Setup.exe }
+        with: { name: AGM-Setup, path: "dist/AGM-Setup.exe\ndist/AGM-portable.zip" }
       - if: startsWith(github.ref, 'refs/tags/')
-        run: gh release create "${{ github.ref_name }}" dist/AGM-Setup.exe --title "AGM ${{ github.ref_name }}" --notes "Early alpha. Windows installer (unsigned)."
+        run: gh release create "${{ github.ref_name }}" dist/AGM-Setup.exe dist/AGM-portable.zip --title "AGM ${{ github.ref_name }}" --notes "Early alpha. Windows installer (unsigned)."
         env:
           GH_TOKEN: ${{ github.token }}

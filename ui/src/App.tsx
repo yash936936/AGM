@@ -4,11 +4,14 @@ import DashboardModules from "./DashboardModules";
 import MemoryEditor from "./MemoryEditor";
 import McpPanel from "./McpPanel";
 import SetupPanel from "./SetupPanel";
+import GetPanel from "./GetPanel";
+import { isHosted } from "./demo";
 import { request } from "./api";
 
-type Page = "Overview" | "Memory explorer" | "Retrieval lab" | "Event timeline" | "Active memory" | "Sessions" | "Connections" | "Graph explorer" | "MCP" | "Setup";
+type Page = "Overview" | "Memory explorer" | "Retrieval lab" | "Event timeline" | "Active memory" | "Sessions" | "Connections" | "Graph explorer" | "MCP" | "Setup" | "Get AGM";
 
 const navigation: { label: Page; group: string }[] = [
+  { label: "Get AGM", group: "Workspace" },
   { label: "Setup", group: "Workspace" },
   { label: "Overview", group: "Workspace" },
   { label: "Memory explorer", group: "Workspace" },
@@ -22,10 +25,10 @@ const navigation: { label: Page; group: string }[] = [
 ];
 
 function App() {
-  const [page, setPage] = useState<Page>("Overview");
+  const [page, setPage] = useState<Page>(() => isHosted() ? "Get AGM" : "Overview");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [baseUrl, setBaseUrl] = useState(() => window.location.origin);
-  const [apiKey, setApiKey] = useState("");
+  const [apiKey, setApiKey] = useState(() => isHosted() ? "demo" : "");
   const [health, setHealth] = useState<ApiHealth | null>(null);
   const [connectionError, setConnectionError] = useState("");
   const [checking, setChecking] = useState(false);
@@ -200,6 +203,7 @@ function App() {
         </header>
 
         <div className="content">
+          {isHosted() && <p className="demo-banner">Live demo: sample data that stays in this browser tab and resets on reload. Search here is simplified. <button type="button" onClick={() => setPage("Get AGM")}>Get the real app</button></p>}
           <section className="page-heading">
             <div><h1>{page === "Overview" ? "Memory" : page}</h1>{page !== "Overview" && <p>{pageDescription(page)}</p>}</div>
           </section>
@@ -251,6 +255,8 @@ function App() {
               <div className="panel query-panel"><div className="panel-heading"><div><h3>Query memory</h3><p>Send a real retrieval request to your AGM instance.</p></div><span className="panel-icon">⌕</span></div><label htmlFor="memory-query">YOUR QUESTION</label><textarea id="memory-query" rows={4} value={query} onChange={event => setQuery(event.target.value)} placeholder="What do I know about the Atlas project?" onKeyDown={event => { if (event.key === "Enter" && (event.metaKey || event.ctrlKey)) void runSearch(); }} /><div className="toggle-row"><label className="switch-label">Mode <select value={mode} onChange={event => setMode(event.target.value as "auto" | "graph" | "flat")}><option value="auto">Auto (same as agents)</option><option value="graph">Graph</option><option value="flat">Flat</option></select></label><label className="switch-label"><input type="checkbox" checked={includeContested} onChange={event => setIncludeContested(event.target.checked)} /><span className="switch" />Include contested</label></div><button className="primary-button full-button" onClick={() => void runSearch()} disabled={searching || !query.trim()}>{searching ? "Retrieving…" : "Run retrieval"} <span>↗</span></button>{searchError && <div className="inline-error">{searchError}</div>}<p className="query-hint">Uses POST /v1/memory/retrieve · Ctrl/⌘ + Enter to run</p></div>
               <div className="results-panel"><div className="results-heading"><div><h3>Retrieved context</h3><p>{result ? `${result.items.length} item(s) returned` : "Results will appear here"}</p></div>{result && <span className={result.abstain ? "status-tag warn" : "status-tag good"}>{result.abstain ? "ABSTAINED" : "ANSWERABLE"}</span>}</div>{result ? <><div className="route-summary"><span>Seeds <b>{result.route.seed_n}</b></span><span>Expanded <b>{result.route.expanded_n}</b></span><span>Graph <b>{result.route.expand_used ? "Used" : "Off"}</b></span></div>{result.abstain && <div className="abstain-note">AGM abstained{result.abstain_reason ? `: ${result.abstain_reason}` : "."}</div>}{result.items.map(item => <article className="memory-result" key={item.id}><div className="result-meta"><span>{item.kind}</span><span>{item.via ?? "seed"}</span>{item.trust_tier && <span>{item.trust_tier}</span>}</div><p>{item.text}</p><div className="result-footer"><span>{item.entity ? `${item.entity}${item.attribute ? ` · ${item.attribute}` : ""}` : "Unscoped memory"}</span><code>{item.id.slice(0, 12)}</code></div>{item.contested_with && <div className="contested-note">Conflict flagged: {item.contested_with}</div>}</article>)}<div className="untrusted-notice">◇ {result.notice}</div></> : <div className="empty-results"><div className="empty-symbol">⌕</div><strong>No retrieval run yet</strong><p>Enter a question to inspect the memories AGM selects and the route it takes.</p></div>}</div>
             </section>
+          ) : page === "Get AGM" ? (
+            <GetPanel />
           ) : page === "Setup" ? (
             <SetupPanel baseUrl={baseUrl} apiKey={apiKey} />
           ) : page === "MCP" ? (
@@ -273,6 +279,7 @@ function pageDescription(page: Page): string {
     "Event timeline": "Review event metadata without exposing raw event payloads.",
     "Active memory": "Inspect context assembly and proposal review decisions.",
     "Sessions": "Manage local sessions and model handoff packets.",
+    "Get AGM": "Download, install and get help.",
     "Setup": "Connect your AI apps to AGM.",
     "Connections": "Review connected agents, scopes and access boundaries.",
     "Graph explorer": "Explore seed and expanded memory records grouped by entity.",
