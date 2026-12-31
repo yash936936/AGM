@@ -104,7 +104,7 @@ class AgmClient:
 
     def retrieve(
         self, query: str, *, entity: str | None = None, as_of: str | None = None, k: int = 8,
-        expand: bool = True, include_superseded: bool = False, high_stakes: bool = False,
+        expand: bool | None = None, include_superseded: bool = False, high_stakes: bool = False,
         include_contested: bool = False,
     ) -> dict[str, Any]:
         body = {"query": query, "entity": entity, "as_of": as_of, "k": k, "expand": expand,

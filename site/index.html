@@ -1,0 +1,43 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Set up AGM on your computer</title>
+<style>
+:root{color-scheme:light;--bg:#f3f6fa;--ink:#172033;--soft:#56637a;--line:#ccd5e3;--code:#14203a;--codeink:#e6edfb;--link:#2849c7}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#111a2c;--ink:#e8eefb;--soft:#a3b0c9;--line:#2c3a57;--code:#080e1c;--codeink:#e6edfb;--link:#93acff}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:48px 20px}h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.1;letter-spacing:-.03em;margin:0 0 16px}h2{font-size:1.2rem;margin:0 0 8px}
+a{color:var(--link)}.soft{color:var(--soft)}ol{padding-left:1.4em;margin:32px 0}li{padding:24px 0 8px 8px;border-top:1px solid var(--line)}li::marker{font-weight:700}
+.switch{display:flex;gap:8px;margin-top:28px}button{font:inherit;cursor:pointer;background:transparent;color:inherit;border:1px solid var(--line);border-radius:6px;padding:6px 14px}
+.switch button[aria-pressed=true]{background:var(--ink);color:var(--bg)}:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.cmd{background:var(--code);color:var(--codeink);border-radius:8px;padding:12px;margin:12px 0}.cmd pre{margin:0 0 8px;overflow-x:auto;font-size:13px}.cmd button{font-size:13px;border-color:#52618a}
+code{font-family:ui-monospace,Consolas,monospace}
+body.win [data-os=mac],body.mac [data-os=win]{display:none}
+</style></head><body class="win"><main>
+<h1>Give your AI agents a shared memory</h1>
+<p>AGM (Adaptive Graph Memory) runs on your own computer. Agents connect to it through MCP, each with a token you can revoke.</p>
+<p class="soft">This is an early alpha. It can miss stored facts or return unrelated ones, so check anything important. Stored memories stay in your AGM database, but whatever an agent recalls is sent to that agent’s model provider.</p>
+<div class="switch" role="group" aria-label="Your system"><button type="button" data-pick="win" aria-pressed="true">Windows (Command Prompt)</button><button type="button" data-pick="mac" aria-pressed="false">macOS or Linux</button></div>
+<ol><li><h2>Install the tools</h2><p>You need <a href='https://git-scm.com/downloads'>Git</a>, <a href='https://www.python.org/downloads/'>Python 3.11 or newer</a> and <a href='https://nodejs.org/'>Node.js 22 or newer</a>. Node builds the dashboard.</p></li><li><h2>Download and install AGM</h2><div class="cmd" data-os="win"><pre><code>git clone https://github.com/yash936936/AGM.git
+cd AGM
+py -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install -e &quot;.[mcp]&quot;
+cd ui &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; cd ..</code></pre><button type="button">Copy</button></div><div class="cmd" data-os="mac"><pre><code>git clone https://github.com/yash936936/AGM.git
+cd AGM
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e &quot;.[mcp]&quot;
+cd ui &amp;&amp; npm install &amp;&amp; npm run build &amp;&amp; cd ..</code></pre><button type="button">Copy</button></div></li><li><h2>Start it</h2><div class="cmd" data-os="win"><pre><code>agm start</code></pre><button type="button">Copy</button></div><div class="cmd" data-os="mac"><pre><code>agm start</code></pre><button type="button">Copy</button></div><p>The first run prints your <b>owner key</b> once. Save it somewhere private. Keep this window open, then open <code>http://127.0.0.1:8765</code> and paste the key.</p></li><li><h2>Connect an agent</h2><p>In the dashboard, open <b>Sessions</b>, create one session per agent and copy its configuration into that agent’s MCP settings. For Claude Desktop, that is <code>claude_desktop_config.json</code> (Settings, Developer, Edit config). Restart the agent afterwards.</p><p>If the file already lists other servers, add only the <code>agm</code> entry inside <code>mcpServers</code>.</p></li><li><h2>Check that it works</h2><p>Ask one agent to remember “the Atlas deadline is Friday”. Ask another, “what is the Atlas deadline?” Both need their own session from the same key.</p></li><li><h2>Start it again later</h2><div class="cmd" data-os="win"><pre><code>cd AGM
+.venv\Scripts\activate.bat
+agm start</code></pre><button type="button">Copy</button></div><div class="cmd" data-os="mac"><pre><code>cd AGM
+source .venv/bin/activate
+agm start</code></pre><button type="button">Copy</button></div><p>Run it from the same folder: your keys file is there.</p></li></ol>
+<h2>If something fails</h2>
+<p><b>“agm” is not recognized:</b> activate the environment again (second command in the last step).</p>
+<p><b>The dashboard says the API is unreachable:</b> check that <code>agm start</code> is still running, and use the local address, not a hosted copy of the dashboard.</p>
+<p><b>No owner key appeared:</b> it was shown on an earlier run. Keys live in <code>agm.keys.json</code>; do not share that file.</p>
+<p><a href="https://github.com/yash936936/AGM">Source code and issues on GitHub</a></p>
+</main><script>
+function pick(os){document.body.className=os;document.querySelectorAll("[data-pick]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.pick===os))}
+document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>pick(b.dataset.pick));
+if(!/Win/.test(navigator.userAgent))pick("mac");
+document.querySelectorAll(".cmd button").forEach(b=>b.onclick=()=>navigator.clipboard.writeText(b.previousElementSibling.textContent).then(()=>b.textContent="Copied",()=>b.textContent="Select the text to copy"));
+</script></body></html>

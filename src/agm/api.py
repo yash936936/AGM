@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from .active_memory_policy import MemoryProposal
 from .active_memory_turn import begin_active_memory_turn, review_active_memory_proposals
+from .auto_retrieve import auto_retrieve
 from .config import key_digest, KeyIdentity, KeyRegistry, ReloadingKeyRegistry, database_path, ensure_loopback_host, load_key_registry
 from .models import Ctx, Readback, RetrieveResult, TaskState, WriteItem, WriteResult
 from .store import MemoryStore
@@ -40,7 +41,7 @@ class RetrieveRequest(RequestModel):
     entity: str | None = None
     as_of: str | None = None
     k: int = Field(default=8, ge=0, le=100)
-    expand: bool = True
+    expand: bool | None = None  # None: flat while small, graph when large
     include_superseded: bool = False
     high_stakes: bool = False
     include_contested: bool = False
@@ -378,11 +379,13 @@ def create_app(
     ) -> RetrieveResult:
         try:
             store_obj = request_store(request)
-            result = store_obj.retrieve(
-                identity.ctx, payload.query, entity=payload.entity, as_of=payload.as_of,
-                k=payload.k, expand=payload.expand, include_superseded=payload.include_superseded,
-                high_stakes=payload.high_stakes, include_contested=payload.include_contested,
-            )
+            options = dict(entity=payload.entity, as_of=payload.as_of, k=payload.k,
+                           include_superseded=payload.include_superseded, high_stakes=payload.high_stakes,
+                           include_contested=payload.include_contested)
+            if payload.expand is None:
+                result = auto_retrieve(store_obj, identity.ctx, payload.query, **options)
+            else:
+                result = store_obj.retrieve(identity.ctx, payload.query, expand=payload.expand, **options)
             record_memory_read(
                 store_obj, identity, action="memory.retrieved",
                 metadata={"result_count": len(result.items), "abstained": result.abstain},

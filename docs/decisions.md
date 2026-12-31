@@ -632,3 +632,7 @@
 ## D-074 — Per-session tokens and local-hardening changes
 
 Sessions issue hashed, expiring `agms_` tokens that cannot exceed the issuing key (trust capped at `trusted_agent`, same writer_id). New agent keys no longer get `memory:delete` unless `--allow-delete` is used; existing keys are unchanged. The API rejects non-loopback Host headers. Handoffs with instruction-like text are refused. An attribute named in a query overrides the synonym-guessed slot.
+
+## D-075 — Adaptive retrieval
+
+When a REST or MCP caller does not set `expand`, projects with up to `AGM_GRAPH_THRESHOLD` (default 500, untested) active memories use flat retrieval and larger ones use the graph; relational and time or trust filtered queries always use the graph path. Results that do not clearly answer are labelled "Weak match" rather than dropped. The library default is unchanged.
