@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import re
 from difflib import SequenceMatcher
+from functools import lru_cache
 
 from .retrieve import _ENTITY_SUMMARY_RE, _STOP_WORDS, _UNTRUSTED_NOTICE, _query_relation_intent
 from .models import RetrieveResult, RetrieveRoute
@@ -28,6 +29,7 @@ _FILLER = _STOP_WORDS | set(
 _GENERIC = {"service", "site", "team", "app", "project", "system", "server"}
 
 
+@lru_cache(maxsize=65536)
 def _concept(word: str) -> str:
     for index, group in enumerate(_GROUPS):
         words = group.split()
@@ -42,17 +44,23 @@ def _concept(word: str) -> str:
 
 def _words(text: str) -> list[str]:
     text = text.casefold().replace("on-call", "oncall").replace("time zone", "timezone")
-    return [w for w in re.findall(r"[a-z0-9]+", text) if len(w) > 1]
+    return [w for w in re.findall(r"[a-z0-9]+", text) if len(w) > 1 or w.isdigit()]
 
 
-def _concepts(text: str) -> set[str]:
-    return {_concept(w) for w in _words(text) if w not in _FILLER}
+@lru_cache(maxsize=65536)
+def _concepts(text: str) -> frozenset[str]:
+    return frozenset(_concept(w) for w in _words(text) if w not in _FILLER)
+
+
+@lru_cache(maxsize=65536)
+def _similar(a: str, b: str) -> bool:
+    return SequenceMatcher(None, a, b).ratio() >= 0.83
 
 
 def _near(asked: set[str], stored: set[str]) -> set[str]:
     """Asked words that match stored ones exactly or by spelling (licence/license, typos)."""
     return {a for a in asked if a in stored or (len(a) > 4 and any(
-        len(b) > 4 and SequenceMatcher(None, a, b).ratio() >= 0.83 for b in stored))}
+        len(b) > 4 and _similar(a, b) for b in stored))}
 
 
 def relevant(query: str, rows) -> list[tuple[float, object]]:
@@ -85,12 +93,65 @@ def relevant(query: str, rows) -> list[tuple[float, object]]:
     return sorted((p for p in scored if p[0] >= best * 0.7), key=lambda p: (-p[0], str(p[1]["id"])))
 
 
+_VERBS = r"(?:uses|depends on|relies on|calls|links to)"
+_NESTED = re.compile(
+    rf"\b(?:what|thing|service|system|one)\s+(?:that\s+)?(?:the\s+)?([\w-]+(?: [\w-]+){{0,2}}?)\s+{_VERBS}\b")
+
+
+def _follow_links(store, ctx, query: str, k: int) -> RetrieveResult | None:
+    """Answer "... the service X uses ..." from the entities X links to (up to two hops).
+
+    None means this is not that kind of question, or X has no links, so normal retrieval applies.
+    """
+    text = " ".join(query.casefold().split())
+    match = _NESTED.search(text)
+    if not match:
+        return None
+    words, anchor = match.group(1).split(), None
+    for start in range(len(words)):  # "service svc-1" -> "svc-1"
+        try:
+            anchor = store._resolve_entity_id(ctx.tenant_id, " ".join(words[start:]))
+        except ValueError:  # ambiguous alias
+            return None
+        if anchor is not None:
+            break
+    if anchor is None:
+        return None
+    frontier = {anchor}
+    for _ in range(min(2, len(re.findall(_VERBS, text)))):
+        marks = ",".join("?" * len(frontier))
+        frontier = {row[0] for row in store.conn.execute(
+            f"""SELECT DISTINCT e.dst FROM edges e JOIN nodes n ON n.event_id = e.event_id AND n.entity_id = e.src
+                WHERE e.type = 'relates' AND e.src IN ({marks})
+                  AND n.tenant = ? AND n.project = ? AND n.status = 'active'""",
+            (*frontier, ctx.tenant_id, ctx.project))}
+        if not frontier:
+            return None
+    marks = ",".join("?" * len(frontier))
+    rows = store.conn.execute(
+        f"SELECT * FROM nodes WHERE entity_id IN ({marks}) AND tenant = ? AND project = ? "
+        "AND status = 'active' ORDER BY event_id DESC", (*frontier, ctx.tenant_id, ctx.project)).fetchall()
+    asked = _concepts(_NESTED.sub(" ", text)) - _concepts(" ".join(re.findall(_VERBS, text)))
+    if asked:
+        rows = [row for row in rows if asked & _concepts(row["attribute"] or "")]
+    items = [store._row_node(row, 1.0).model_copy(update={"via": "expand"}) for row in rows[:k]]
+    return RetrieveResult(
+        items=items,
+        route=RetrieveRoute(seed_n=0, expanded_n=len(items), widened=False, expand_used=True),
+        abstain=not items, abstain_reason=None if items else "The linked entity has no stored answer for this.",
+        notice=_UNTRUSTED_NOTICE)
+
+
 def auto_retrieve(store, ctx, query: str, **options) -> RetrieveResult:
     threshold = int(os.environ.get("AGM_GRAPH_THRESHOLD", DEFAULT_GRAPH_THRESHOLD))
     size = store.conn.execute(
         "SELECT COUNT(*) FROM nodes WHERE tenant = ? AND project = ? AND status = 'active'",
         (ctx.tenant_id, ctx.project)).fetchone()[0]
     special = any(options.get(key) for key in ("as_of", "include_superseded", "high_stakes", "include_contested"))
+    if not special and not options.get("entity"):
+        linked = _follow_links(store, ctx, query, options.get("k", 8))
+        if linked is not None:
+            return linked
     if _query_relation_intent(query) or special:
         return store.retrieve(ctx, query, expand=True, **options)
     k = options.get("k", 8)

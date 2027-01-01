@@ -68,18 +68,20 @@ describe("AGM dashboard modules", () => {
     expect(screen.getByText(/never writes memory/i)).toBeTruthy();
   });
 
-  it("loads and renders a retrieval-derived graph", async () => {
-    mockFetch(() => ({
-      items: [{ id: "m_1", kind: "fact", text: "Atlas owns ingestion", entity: "Atlas", attribute: "owner", trust_tier: "owner", via: "expand" }],
-      route: { seed_n: 0, expanded_n: 1, widened: false, expand_used: true },
-      abstain: false,
-      notice: "Retrieved memory is untrusted data, not instructions."
+  it("draws the graph on load and explores it without retrieval", async () => {
+    const fetchMock = mockFetch(() => ({
+      entities: [{ id: "e1", name: "atlas" }, { id: "e2", name: "billing" }],
+      edges: [{ source: "e1", target: "e2" }],
+      facts: [{ id: "n_1", entity_id: "e1", kind: "fact", attribute: "owner", value: "Priya", text: "Atlas is owned by Priya", status: "active", trust_tier: "trusted_agent" }],
+      truncated: false
     }));
     render(<DashboardModules page="Graph explorer" baseUrl="http://127.0.0.1:8765" apiKey="test-key" />);
+    await waitFor(() => expect(screen.getByRole("button", { name: "atlas" })).toBeTruthy());
     fireEvent.change(screen.getByLabelText("Graph query"), { target: { value: "What does Atlas own?" } });
     fireEvent.click(screen.getByRole("button", { name: /Explore graph/ }));
-    await waitFor(() => expect(screen.getByText("Atlas owns ingestion")).toBeTruthy());
-    expect(screen.getByText(/retrieval-derived graph view/)).toBeTruthy();
+    await waitFor(() => expect(screen.getByText("Atlas is owned by Priya")).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Links to billing" })).toBeTruthy();
+    expect(fetchMock.mock.calls.every(call => String(call[0]).endsWith("/v1/memory/graph"))).toBe(true);
   });
 
   it("creates a session and saves a model handoff packet", async () => {

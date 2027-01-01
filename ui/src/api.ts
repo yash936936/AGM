@@ -127,7 +127,17 @@ export type MemoryHistoryItem = {
   writer_id: string;
   trust_tier: string;
   contested_with?: string | null;
+  status?: string;
 };
+
+export type GraphData = {
+  entities: { id: string; name: string }[];
+  edges: { source: string; target: string }[];
+  facts: { id: string; entity_id: string; kind: string; attribute: string | null; value: string | null; text: string; status: string; trust_tier: string }[];
+  truncated: boolean;
+};
+
+export const fetchGraph = (baseUrl: string, apiKey: string) => request<GraphData>(baseUrl, apiKey, "/v1/memory/graph");
 
 export async function fetchMemoryHistory(
   baseUrl: string,

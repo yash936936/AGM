@@ -1095,7 +1095,8 @@ class MemoryStore:
             entity_id
             for entity_id, labels in labels_by_entity.items()
             if any(
-                re.search(r"(?<![\w-])" + re.escape(label.casefold()) + r"(?![\w-])", query.casefold())
+                label.casefold() in query.casefold()
+                and re.search(r"(?<![\w-])" + re.escape(label.casefold()) + r"(?![\w-])", query.casefold())
                 for label in labels
             )
         }
@@ -1207,10 +1208,41 @@ class MemoryStore:
         )
         params: list[Any] = [ctx.tenant_id, ctx.project, canonical, canonical]
         if attribute is not None:
-            sql += " AND n.attribute = ?"
+            sql += " AND lower(n.attribute) = lower(?)"
             params.append(attribute)
         sql += " ORDER BY n.event_id ASC, n.id ASC"
         return [self._row_node(row) for row in self.conn.execute(sql, tuple(params)).fetchall()]
+
+    def graph(self, ctx: Ctx, limit: int = 500) -> dict[str, Any]:
+        """Read-only entity graph: newest current and contested facts plus the relations they support."""
+        rows = self.conn.execute(
+            """SELECT n.id, n.entity_id, n.event_id, n.kind, n.attribute, n.value, n.text, n.tier, n.status,
+                      e.canonical AS entity
+               FROM nodes n JOIN entities e ON e.id = n.entity_id
+               WHERE n.tenant = ? AND n.project = ? AND n.status IN ('active', 'contested')
+               ORDER BY n.event_id DESC LIMIT ?""",
+            (ctx.tenant_id, ctx.project, limit + 1),
+        ).fetchall()
+        truncated, rows = len(rows) > limit, rows[:limit]
+        entities = {r["entity_id"]: r["entity"] for r in rows}
+        # A relation counts only while the fact that stated it is current.
+        support = {(r["event_id"], r["entity_id"]) for r in rows if r["status"] == "active"}
+        edges: set[tuple[str, str]] = set()
+        for edge in self.conn.execute(
+            """SELECT ed.src, ed.dst, ed.event_id, e.canonical AS target FROM edges ed
+               JOIN entities e ON e.id = ed.dst WHERE ed.type = 'relates' AND e.tenant = ?""",
+            (ctx.tenant_id,),
+        ).fetchall():
+            if (edge["event_id"], edge["src"]) in support and edge["src"] != edge["dst"]:
+                entities.setdefault(edge["dst"], edge["target"])
+                edges.add((edge["src"], edge["dst"]))
+        keys = ("id", "kind", "attribute", "value", "text", "status")
+        return {
+            "entities": [{"id": i, "name": n} for i, n in sorted(entities.items(), key=lambda p: p[1])],
+            "edges": [{"source": a, "target": b} for a, b in sorted(edges)],
+            "facts": [{**{k: r[k] for k in keys}, "entity_id": r["entity_id"], "trust_tier": r["tier"]} for r in rows],
+            "truncated": truncated,
+        }
 
     @_atomic_mutation(checkpoint=True)
     def delete(self, ctx: Ctx, item_id: str) -> DeleteResult:
@@ -1667,7 +1699,7 @@ class MemoryStore:
         sections: list[str] = []
         pinned_rows = self.conn.execute(
             """SELECT n.text FROM nodes n WHERE n.tenant = ? AND n.project = ? AND n.pinned = 1
-               AND n.status IN ('active', 'contested') ORDER BY n.event_id ASC, n.id ASC""",
+               AND n.status = 'active' ORDER BY n.event_id ASC, n.id ASC""",
             (ctx.tenant_id, ctx.project),
         ).fetchall()
         if pinned_rows:

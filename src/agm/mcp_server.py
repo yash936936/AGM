@@ -77,13 +77,17 @@ def build_server(client: AgmClient) -> MCPServer:
         entity: str | None = None,
         attribute: str | None = None,
         value: str | None = None,
+        related_to: list[str] | None = None,
     ) -> str:
         """Store one item. A fact needs entity, attribute and value; writing a new
-        value for the same entity and attribute is how you correct it."""
+        value for the same entity and attribute is how you correct it. related_to
+        names other entities this one depends on or links to; it needs entity."""
         if kind == "fact" and not (entity and attribute and value):
             raise ToolError("A fact needs entity, attribute and value.")
         item = {"kind": kind, "text": text, "entity": entity,
                 "attribute": attribute.strip().lower() if attribute else None, "value": value}
+        if related_to:
+            item["relations"] = [{"rel": "related_to", "target": t} for t in related_to]
         result = client.write({k: v for k, v in item.items() if v is not None})
         parts = [f"{result.get('status')}: {result.get('item_id')}"]
         if result.get("status") == "contested":

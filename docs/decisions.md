@@ -636,3 +636,11 @@ Sessions issue hashed, expiring `agms_` tokens that cannot exceed the issuing ke
 ## D-075 — Adaptive retrieval
 
 When a REST or MCP caller does not set `expand`, projects with up to `AGM_GRAPH_THRESHOLD` (default 500, untested) active memories use flat retrieval and larger ones use the graph; relational and time or trust filtered queries always use the graph path. Only clear or near-spelling matches are returned; otherwise the reply names stored fields, without values. The library default is unchanged.
+
+## D-076: Read-only graph endpoint and history status (2027-01-01)
+
+Added `GET /v1/memory/graph` (`memory:read`, tenant/project scoped, quarantined content excluded) and a `status` field on history rows. MCP `memory_remember` accepts optional `related_to`, so agents can create links. Handoff context no longer includes contested pinned claims. History attribute filtering ignores case.
+
+## D-077: Link following in default retrieval; more one-click apps (2027-01-01)
+
+Auto retrieval answers "the service X uses" questions from linked entities (two hops at most, fixed phrasings). Setup can configure Codex/ChatGPT desktop, Claude Code, VS Code, Windsurf and Gemini CLI. Web apps stay unsupported until gate G2.

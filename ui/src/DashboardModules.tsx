@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { useLive } from "./useLive";
+import GraphExplorer from "./GraphExplorer";
 import {
   ApiError,
   buildActiveContext,
@@ -12,7 +13,6 @@ import {
   listSessions,
   resumeHandoff,
   reviewMemoryProposals,
-  retrieveMemories,
   saveHandoff,
   submitHandoffReadback,
   testConnection,
@@ -24,7 +24,6 @@ import {
   type HandoffResume,
   type MemoryHistoryItem,
   type ReadbackReport,
-  type RetrievedMemory,
   type NewSession,
   type SessionRecord,
   type TaskState
@@ -501,49 +500,3 @@ function Connections({ baseUrl, apiKey }: Omit<Props, "page">) {
   );
 }
 
-function GraphExplorer({ baseUrl, apiKey }: Omit<Props, "page">) {
-  const [query, setQuery] = useState("");
-  const [items, setItems] = useState<RetrievedMemory[]>([]);
-  const [error, setError] = useState("");
-  const [loading, setLoading] = useState(false);
-  const entities = useMemo(() => [...new Set(items.map(item => item.entity || "Unscoped records"))], [items]);
-
-  const explore = async () => {
-    if (!query.trim()) return;
-    setLoading(true);
-    setError("");
-    setItems([]);
-    try {
-      const result = await retrieveMemories(baseUrl, apiKey, { query: query.trim(), k: 20, expand: true, include_contested: true });
-      setItems(result.items);
-    } catch (reason) {
-      setError(messageOf(reason));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  return (
-    <div className="module-stack">
-      <section className="panel module-card">
-        <div className="panel-heading"><div><h2>Explore retrieved graph context</h2><p>Search a topic and inspect the records returned by graph-enabled retrieval.</p></div><span className="panel-icon">⌘</span></div>
-        <div className="module-inline-form"><input aria-label="Graph query" value={query} onChange={event => setQuery(event.target.value)} placeholder="e.g. What depends on the Atlas project?" /><button className="primary-button" onClick={() => void explore()} disabled={loading || !query.trim()}>{loading ? "Exploring…" : "Explore graph"} <span>↗</span></button></div>
-        <ErrorText>{error}</ErrorText>
-      </section>
-      {items.length > 0 && <section className="panel module-card">
-        <div className="module-stats"><div><span>Records</span><strong>{items.length}</strong></div><div><span>Entities</span><strong>{entities.length}</strong></div><div><span>Expanded</span><strong>{items.filter(item => item.via === "expand").length}</strong></div></div>
-        <div className="graph-board">
-          <div className="graph-root">AGM retrieval</div>
-          <div className="graph-clusters">{entities.map(entity => <section className="graph-cluster" key={entity}>
-            <div className="graph-entity">{entity}</div>
-            {items.filter(item => (item.entity || "Unscoped records") === entity).map(item => <article className="graph-fact" key={item.id}>
-              <span className={item.via === "expand" ? "graph-link expanded" : "graph-link"} />
-              <div><strong>{item.attribute || item.kind}</strong><p>{item.text}</p><small>{item.via || "seed"} · {item.trust_tier} · {item.id.slice(0, 12)}</small></div>
-            </article>)}
-          </section>)}</div>
-        </div>
-      </section>}
-      <p className="module-note">This view groups retrieval results by entity and marks seed versus expanded records. The current REST API does not expose a raw edge-list endpoint, so this is a retrieval-derived graph view, not a complete database graph inspector.</p>
-    </div>
-  );
-}

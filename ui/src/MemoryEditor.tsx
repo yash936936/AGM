@@ -19,6 +19,11 @@ function canonicalEntity(value: string): string {
   return value.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
+// The winning fact also carries contested_with, so the status decides when the server sends it.
+function isContested(item: MemoryHistoryItem): boolean {
+  return item.status ? item.status === "contested" : Boolean(item.contested_with);
+}
+
 function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : "The memory operation failed.";
 }
@@ -37,7 +42,7 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const writeConflict = (historyItems ?? []).some(item =>
-    item.kind === "fact" && !item.valid_to && !item.contested_with &&
+    item.kind === "fact" && !item.valid_to && !isContested(item) &&
     canonicalEntity(item.entity ?? "") === canonicalEntity(entity) &&
     canonicalEntity(item.attribute ?? "") === canonicalEntity(attribute) &&
     (item.value ?? "").trim() !== value.trim()
@@ -78,7 +83,7 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
   };
 
   const selectForCorrection = (item: MemoryHistoryItem) => {
-    if (canonicalEntity(item.entity ?? "") !== canonicalEntity(entity) || item.valid_to || item.contested_with) return;
+    if (canonicalEntity(item.entity ?? "") !== canonicalEntity(entity) || item.valid_to || isContested(item)) return;
     setSelectedId(item.id);
     setSelectedEntity(item.entity ?? "");
     setReplacementAttribute(item.attribute ?? "");
@@ -154,9 +159,9 @@ export default function MemoryEditor({ baseUrl, apiKey, entity, historyItems, on
         <h3>Current fact records</h3>
         {historyItems.filter(item => !item.valid_to && item.kind === "fact" && canonicalEntity(item.entity ?? "") === canonicalEntity(entity)).map(item => (
           <article className="memory-action-row" key={item.id}>
-            <div><strong>{item.entity} · {item.attribute}</strong><p>{item.text}</p><code>{item.id}</code></div>
+            <div><strong>{item.entity} · {item.attribute}{isContested(item) ? " (contested)" : ""}</strong><p>{item.text}</p><code>{item.id}</code></div>
             <div className="connection-actions">
-              {!item.contested_with && <button className="secondary-button" onClick={() => selectForCorrection(item)} disabled={busy || !apiKey.trim()}>Correct / supersede</button>}
+              {!isContested(item) && <button className="secondary-button" onClick={() => selectForCorrection(item)} disabled={busy || !apiKey.trim()}>Correct / supersede</button>}
               <button className="secondary-button danger-button" onClick={() => void remove(item)} disabled={busy || !apiKey.trim()}>Hard delete</button>
             </div>
           </article>

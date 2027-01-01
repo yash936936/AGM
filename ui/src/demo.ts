@@ -38,6 +38,10 @@ export function demoRequest(path: string, init: RequestInit = {}): unknown {
     const items = search(body.query);
     return { items, route: { seed_n: items.length, expanded_n: 0, widened: false, expand_used: body.expand === true }, abstain: !items.length, abstain_reason: items.length ? null : "No stored memory clearly answers this.", notice: "Demo data." };
   }
+  if (p === "/v1/memory/graph") {
+    const live = rows.filter(r => !r.valid_to);
+    return { entities: [...new Set(live.map(r => r.entity))].map(e => ({ id: e, name: e })), edges: [], facts: live.map(r => ({ ...r, entity_id: r.entity, status: "active" })), truncated: false };
+  }
   if (p === "/v1/memory/history") return rows.filter(r => r.entity.toLowerCase() === url.searchParams.get("entity")?.toLowerCase() && (!url.searchParams.get("attribute") || r.attribute === url.searchParams.get("attribute")));
   if (part[2] === "memory" && part[4] === "supersede") return add(body.item);
   if (part[2] === "memory" && method === "DELETE") {

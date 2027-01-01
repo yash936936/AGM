@@ -377,6 +377,8 @@ def _mentioned_entity_ids(
     mentioned: set[str] = set()
     for entity_id, labels in names.items():
         for label in labels:
+            if label.casefold() not in lowered:  # cheap check first: one regex per entity is slow
+                continue
             pattern = r"(?<![\w-])" + re.escape(label.casefold()) + r"(?![\w-])"
             if re.search(pattern, lowered):
                 mentioned.add(entity_id)

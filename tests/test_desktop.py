@@ -40,3 +40,22 @@ def test_unwritable_standard_folder_falls_back(tmp_path, monkeypatch):
     (tmp_path / "fallback" / "owner.key").write_text("k", encoding="utf-8")
     monkeypatch.setattr(desktop, "data_dir_candidates", lambda: [tmp_path / "new", tmp_path / "fallback"])
     assert desktop.data_dir() == tmp_path / "fallback"
+
+
+def test_new_app_configs_keep_existing_settings(tmp_path, monkeypatch):
+    import tomllib
+
+    monkeypatch.setenv("AGM_HOME", str(tmp_path))
+    codex = tmp_path / "config.toml"
+    codex.write_text('# mine\nmodel = "x"\n[mcp_servers.other]\ncommand = "o"\n', encoding="utf-8")
+    desktop.write_agent_config(codex, "first", "codex")
+    desktop.write_agent_config(codex, "second", "codex")  # reconnect replaces, never duplicates
+    text = codex.read_text(encoding="utf-8")
+    parsed = tomllib.loads(text)
+    assert "# mine" in text and parsed["model"] == "x" and set(parsed["mcp_servers"]) == {"other", "agm"}
+    assert parsed["mcp_servers"]["agm"]["env"]["AGM_API_KEY"] == "second" and desktop.is_connected(codex)
+
+    code = tmp_path / "mcp.json"
+    desktop.write_agent_config(code, "t", "vscode")
+    assert json.loads(code.read_text(encoding="utf-8"))["servers"]["agm"]["type"] == "stdio"
+    assert desktop.is_connected(code)

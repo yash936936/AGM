@@ -25,5 +25,9 @@ export default function SetupPanel({ baseUrl, apiKey }: { baseUrl: string; apiKe
       <button className="primary-button" onClick={() => connect(app)}>{app.connected ? "Reconnect" : "Connect"}</button>
     </div>)}
     <p role="status">{message}</p>
+    <div className="token-card">
+      <strong>Claude website and ChatGPT website</strong>
+      <p>Not available yet. Web apps can only reach a server on the public internet, and AGM stays on this computer until its security review passes.</p>
+    </div>
   </div>;
 }

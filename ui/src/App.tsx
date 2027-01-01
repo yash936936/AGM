@@ -282,7 +282,7 @@ function pageDescription(page: Page): string {
     "Get AGM": "Download, install and get help.",
     "Setup": "Connect your AI apps to AGM.",
     "Connections": "Review connected agents, scopes and access boundaries.",
-    "Graph explorer": "Explore seed and expanded memory records grouped by entity.",
+    "Graph explorer": "See how remembered entities link together.",
     "MCP": "Configure the local STDIO adapter for independent agent hosts."
   };
   return descriptions[page];

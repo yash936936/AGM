@@ -3,10 +3,12 @@
 
 import json
 import os
+import re
 import secrets
 import subprocess
 import sys
 import time
+import tomllib
 import urllib.request
 import webbrowser
 from pathlib import Path
@@ -69,24 +71,77 @@ def agent_configs() -> dict[str, tuple[str, Path]]:
     else:
         base = home / ".config"
     return {"claude": ("Claude Desktop", base / "Claude" / "claude_desktop_config.json"),
-            "cursor": ("Cursor", home / ".cursor" / "mcp.json")}
+            "cursor": ("Cursor", home / ".cursor" / "mcp.json"),
+            "codex": ("Codex and ChatGPT desktop",
+                      Path(os.environ.get("CODEX_HOME") or home / ".codex") / "config.toml"),
+            "claude-code": ("Claude Code", home / ".claude.json"),
+            "vscode": ("VS Code", base / "Code" / "User" / "mcp.json"),
+            "windsurf": ("Windsurf", home / ".codeium" / "windsurf" / "mcp_config.json"),
+            "gemini": ("Gemini CLI", home / ".gemini" / "settings.json")}
 
 
-def write_agent_config(path: Path, token: str) -> None:
-    """Add only the agm entry; keep everything else, and back up what was there."""
-    config = {}
-    if path.exists() and path.read_text(encoding="utf-8-sig").strip():
-        text = path.read_text(encoding="utf-8-sig")
-        config = json.loads(text)  # an unreadable file is left untouched
-        if not isinstance(config, dict) or not isinstance(config.get("mcpServers", {}), dict):
-            raise ValueError("unexpected configuration layout")
-        path.with_name(path.name + ".agm-backup").write_text(text, encoding="utf-8")
-    config.setdefault("mcpServers", {})["agm"] = {
-        **mcp_launch(), "env": {"AGM_BASE_URL": URL, "AGM_API_KEY": token, "AGM_HOME": str(data_dir())}}
+def _agent_env(token: str) -> dict[str, str]:
+    return {"AGM_BASE_URL": URL, "AGM_API_KEY": token, "AGM_HOME": str(data_dir())}
+
+
+def _replace(path: Path, previous: str | None, text: str) -> None:
+    """Back up what was there, then swap the new file in atomically."""
+    if previous is not None:
+        path.with_name(path.name + ".agm-backup").write_text(previous, encoding="utf-8")
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".agm-tmp")
-    temporary.write_text(json.dumps(config, indent=2), encoding="utf-8")
+    temporary.write_text(text, encoding="utf-8")
     os.replace(temporary, path)
+
+
+def _write_toml(path: Path, token: str) -> None:
+    """Codex config: replace only the agm tables and keep the rest of the text, comments included."""
+    previous = path.read_text(encoding="utf-8-sig") if path.exists() else None
+    tomllib.loads(previous or "")  # an unreadable file is left untouched
+    kept, ours = [], False
+    for line in (previous or "").splitlines():
+        if line.lstrip().startswith("["):
+            ours = re.match(r"\s*\[\s*mcp_servers\s*\.\s*[\"']?agm[\"']?\s*(\.|\])", line) is not None
+        if not ours:
+            kept.append(line)
+    launch = mcp_launch()
+    block = ["[mcp_servers.agm]", f"command = {json.dumps(launch['command'])}", f"args = {json.dumps(launch['args'])}",
+             "", "[mcp_servers.agm.env]", *(f"{k} = {json.dumps(v)}" for k, v in _agent_env(token).items())]
+    text = "\n".join(kept).rstrip()
+    text = (text + "\n\n" if text else "") + "\n".join(block) + "\n"
+    tomllib.loads(text)  # refuses layouts this cannot merge safely, such as an inline agm table
+    _replace(path, previous, text)
+
+
+def is_connected(path: Path) -> bool:
+    try:
+        text = path.read_text(encoding="utf-8-sig")
+        if path.suffix == ".toml":
+            return "agm" in tomllib.loads(text).get("mcp_servers", {})
+        config = json.loads(text)
+        return "agm" in {**config.get("mcpServers", {}), **config.get("servers", {})}
+    except (OSError, ValueError, AttributeError, TypeError):
+        return False
+
+
+def write_agent_config(path: Path, token: str, app_id: str = "claude") -> None:
+    """Add only the agm entry; keep everything else, and back up what was there."""
+    if path.suffix == ".toml":
+        _write_toml(path, token)
+        return
+    previous = path.read_text(encoding="utf-8-sig") if path.exists() else None
+    config = {}
+    # VS Code uses "servers" with an explicit transport type; the others use "mcpServers".
+    key = "servers" if app_id == "vscode" else "mcpServers"
+    if previous and previous.strip():
+        config = json.loads(previous)  # an unreadable file is left untouched
+        if not isinstance(config, dict) or not isinstance(config.get(key, {}), dict):
+            raise ValueError("unexpected configuration layout")
+    entry = {**mcp_launch(), "env": _agent_env(token)}
+    if app_id in ("vscode", "claude-code"):
+        entry = {"type": "stdio", **entry}
+    config.setdefault(key, {})["agm"] = entry
+    _replace(path, previous, json.dumps(config, indent=2))
 
 
 def register_setup_routes(app, owner_key: str) -> None:
@@ -129,11 +184,9 @@ def register_setup_routes(app, owner_key: str) -> None:
         require_owner(request)
         out = []
         for app_id, (name, path) in agent_configs().items():
-            try:
-                connected = "agm" in json.loads(path.read_text(encoding="utf-8-sig")).get("mcpServers", {})
-            except (OSError, ValueError, AttributeError):
-                connected = False
-            out.append({"id": app_id, "name": name, "found": path.parent.is_dir(), "connected": connected})
+            # ~/.claude.json sits in the home folder, which always exists, so look for ~/.claude instead.
+            found = path.exists() or (path.parent / ".claude" if app_id == "claude-code" else path.parent).is_dir()
+            out.append({"id": app_id, "name": name, "found": found, "connected": is_connected(path)})
         return out
 
     @app.post("/v1/setup/apps/{app_id}/connect")
@@ -150,7 +203,7 @@ def register_setup_routes(app, owner_key: str) -> None:
         session = create_session(conn, identity.ctx, app_id)
         token = issue_token(conn, identity, session["id"], scopes, TOKEN_HOURS)["token"]
         try:
-            write_agent_config(path, str(token))
+            write_agent_config(path, str(token), app_id)
         except (OSError, ValueError) as exc:
             close_session(conn, identity.ctx, session["id"])
             raise HTTPException(status_code=409, detail=f"Could not update {path}. It was not changed.") from exc

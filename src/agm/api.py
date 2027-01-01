@@ -432,7 +432,7 @@ def create_app(
                     (item.id, identity.ctx.tenant_id),
                 ).fetchone()
                 if row is not None and row["status"] != "quarantined":
-                    visible.append(item.model_dump(mode="json"))
+                    visible.append({**item.model_dump(mode="json"), "status": row["status"]})
             record_memory_read(
                 store_obj, identity, action="memory.history_read",
                 metadata={"result_count": len(visible)},
@@ -440,6 +440,17 @@ def create_app(
             return visible
         except (ValueError, KeyError, NotImplementedError) as exc:
             raise api_error(exc) from exc
+
+    @app.get("/v1/memory/graph", tags=["memory"])
+    async def memory_graph(
+        request: Request,
+        identity: KeyIdentity = Depends(require_scope("memory:read")),
+    ) -> dict[str, Any]:
+        store_obj = request_store(request)
+        result = store_obj.graph(identity.ctx)
+        record_memory_read(store_obj, identity, action="memory.retrieved",
+                           metadata={"result_count": len(result["facts"])})
+        return result
 
     @app.delete("/v1/memory/{item_id}", tags=["memory"])
     async def memory_delete(
