@@ -16,14 +16,43 @@ URL = f"http://127.0.0.1:{PORT}"
 TOKEN_HOURS = 24 * 90
 
 
+def data_dir_candidates() -> list[Path]:
+    if sys.platform == "win32":
+        standard = Path(os.environ.get("LOCALAPPDATA") or Path.home() / "AppData" / "Local") / "AGM"
+    elif sys.platform == "darwin":
+        standard = Path.home() / "Library" / "Application Support" / "AGM"
+    else:
+        standard = Path.home() / ".local" / "share" / "agm"
+    beside = Path(sys.executable).resolve().parent / "agm-data"
+    return [standard, Path.home() / ".agm"] + ([beside] if getattr(sys, "frozen", False) else [])
+
+
+def _writable(folder: Path) -> bool:
+    try:
+        folder.mkdir(parents=True, exist_ok=True)
+        probe = folder / f".probe-{os.getpid()}"
+        probe.write_text("ok", encoding="utf-8")
+        probe.unlink()
+        return True
+    except OSError:
+        return False
+
+
 def data_dir() -> Path:
+    """Some PCs deny writes to AppData, so fall back instead of failing to start."""
     if os.environ.get("AGM_HOME"):
         return Path(os.environ["AGM_HOME"])
-    if sys.platform == "win32":
-        return Path(os.environ["LOCALAPPDATA"]) / "AGM"
-    if sys.platform == "darwin":
-        return Path.home() / "Library" / "Application Support" / "AGM"
-    return Path.home() / ".local" / "share" / "agm"
+    candidates = data_dir_candidates()
+    for folder in candidates:  # keep using wherever memories already live
+        try:
+            if (folder / "owner.key").exists():
+                return folder
+        except OSError:
+            continue
+    for folder in candidates:
+        if _writable(folder):
+            return folder
+    raise PermissionError("AGM cannot write to any of: " + "; ".join(map(str, candidates)))
 
 
 def mcp_launch() -> dict[str, object]:
@@ -53,7 +82,7 @@ def write_agent_config(path: Path, token: str) -> None:
             raise ValueError("unexpected configuration layout")
         path.with_name(path.name + ".agm-backup").write_text(text, encoding="utf-8")
     config.setdefault("mcpServers", {})["agm"] = {
-        **mcp_launch(), "env": {"AGM_BASE_URL": URL, "AGM_API_KEY": token}}
+        **mcp_launch(), "env": {"AGM_BASE_URL": URL, "AGM_API_KEY": token, "AGM_HOME": str(data_dir())}}
     path.parent.mkdir(parents=True, exist_ok=True)
     temporary = path.with_name(path.name + ".agm-tmp")
     temporary.write_text(json.dumps(config, indent=2), encoding="utf-8")

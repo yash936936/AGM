@@ -29,3 +29,14 @@ def test_ticket_is_single_use_and_connect_preserves_other_servers(tmp_path, monk
         target.write_text("{broken", encoding="utf-8")
         assert client.post("/v1/setup/apps/cursor/connect", headers=owner).status_code == 409
         assert target.read_text(encoding="utf-8") == "{broken"
+
+
+def test_unwritable_standard_folder_falls_back(tmp_path, monkeypatch):
+    blocker = tmp_path / "blocked"
+    blocker.write_text("a file, so no folder can be created under it", encoding="utf-8")
+    monkeypatch.delenv("AGM_HOME", raising=False)
+    monkeypatch.setattr(desktop, "data_dir_candidates", lambda: [blocker / "AGM", tmp_path / "fallback"])
+    assert desktop.data_dir() == tmp_path / "fallback"
+    (tmp_path / "fallback" / "owner.key").write_text("k", encoding="utf-8")
+    monkeypatch.setattr(desktop, "data_dir_candidates", lambda: [tmp_path / "new", tmp_path / "fallback"])
+    assert desktop.data_dir() == tmp_path / "fallback"

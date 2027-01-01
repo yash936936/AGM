@@ -13,6 +13,7 @@ export default function GetPanel() {
     </div>
     <div className="token-card">
       <h2>Help</h2>
+      <p><strong>“Access is denied” on start:</strong> install version 0.8.2 or newer, which picks another data folder automatically.</p>
       <p><strong>Installer cannot create a folder:</strong> end AGM.exe in Task Manager, then run the installer again and pick another folder. Still failing: send the “Setup Log” file from your %TEMP% folder with a GitHub issue.</p>
       <p><strong>A saved fact is not found:</strong> ask with the name and field, such as “Atlas deadline”.</p>
       <p><a href="https://github.com/yash936936/AGM#readme">macOS, Linux and manual setup</a> · <a href="https://github.com/yash936936/AGM/issues">Report a problem</a></p>

@@ -1,6 +1,6 @@
 [Setup]
 AppName=AGM
-AppVersion=0.8.1
+AppVersion=0.8.2
 AppId=AGM-local-memory
 DisableDirPage=no
 DisableProgramGroupPage=yes
